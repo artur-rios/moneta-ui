@@ -1,0 +1,8 @@
+# Localization (IR-16): Portuguese (Brazil) and English, every user-facing string from l10n/. English is the
+# template and the fallback for any other language. The generated classes are committed, as cerberus-ui does.
+arb-dir: l10n
+template-arb-file: app_en.arb
+output-dir: lib/app/l10n
+output-localization-file: app_localizations.dart
+output-class: AppLocalizations
+nullable-getter: false
