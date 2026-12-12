@@ -1,0 +1,29 @@
+# What Jenkins checks for this repository, read by the pipeline of the yggdrasil installation that deploys it
+# (yggdrasil's docs/catalog.md, "Repository pipeline file", has every field). It is data, never code: images (pinned
+# by version and digest, which Renovate keeps up to date: the owner merges those changes), commands and globs. The
+# commands are scripts under ci/ that run from the repository's root, so you can run them on your own machine too
+# (`ci-check <check>`).
+#
+# One catalog entry, the web app (`moneta-ui`: IR-18 of moneta-docs' Operations & Infrastructure Document). The image
+# the `moneta` system deploys (IR-17, the Dockerfile) is built by its deploy, which comes with that system (IR-26).
+#
+# Flutter 3.50.1 is pinned in ci/flutter-env.sh, not by the image: ghcr.io/cirruslabs/flutter has no tag newer than
+# 3.44.0, so the image supplies the build tools and the scripts fetch the SDK, checked against its checksum.
+#
+# Check it where the catalog is, in the yggdrasil checkout:
+#   python3 scripts/pipeline_config.py describe moneta-ui <this repository's checkout>
+
+checks:
+  analyze-and-test:                      # formatting, analysis, unit and widget tests with coverage (ci/analyze-and-test.sh)
+    image: ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8
+    run: ci/analyze-and-test.sh
+    archive: "coverage/lcov.info"        # read, not gated: there is no coverage threshold
+  api-client-drift:                      # the generated API client matches api/moneta.json (ci/api-client-drift.sh)
+    image: ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8
+    run: ci/api-client-drift.sh
+  integration:                           # the journeys in headless Chrome (ci/integration.sh)
+    image: ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8
+    run: ci/integration.sh
+  build-web:                             # the web build still compiles (ci/build-web.sh)
+    image: ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8
+    run: ci/build-web.sh
