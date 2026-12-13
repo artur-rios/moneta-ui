@@ -335,5 +335,21 @@
   "connectNothingToServe": "Moneta cannot take payments through this account: it takes no cards in BRL or USD.",
   "@connectNothingToServe": {"description": "FR-PA-07."},
   "connectCompanyUnavailable": "The company could not be reached. Try again later.",
-  "@connectCompanyUnavailable": {"description": "UC-08 AF-05."}
+  "@connectCompanyUnavailable": {"description": "UC-08 AF-05."},
+  "paymentOrdersTitle": "Payment orders",
+  "@paymentOrdersTitle": {"description": "UC-09."},
+  "paymentOrdersIntro": "For each method and currency, checkouts use the first account, and move to the next when a company fails.",
+  "@paymentOrdersIntro": {"description": "UC-09, BR-11."},
+  "paymentOrderEmpty": "No account serves this order yet.",
+  "@paymentOrderEmpty": {"description": "UC-09."},
+  "paymentOrderSingle": "Only one account serves this order.",
+  "@paymentOrderSingle": {"description": "UC-09 AF-04."},
+  "paymentOrdersSaved": "Payment orders saved.",
+  "@paymentOrdersSaved": {"description": "UC-09."},
+  "paymentOrdersStale": "The payment accounts changed meanwhile. Here they are again.",
+  "@paymentOrdersStale": {"description": "UC-09 AF-03."},
+  "moveUp": "Move up",
+  "@moveUp": {"description": "Moves an item up a list."},
+  "moveDown": "Move down",
+  "@moveDown": {"description": "Moves an item down a list."}
 }

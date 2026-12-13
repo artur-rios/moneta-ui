@@ -76,6 +76,16 @@ class PaymentAccountsScreen extends ConsumerWidget {
             children: [
               if (value.isEmpty) Text(l10n.paymentAccountsNone),
               for (final account in value) _AccountCard(account: account),
+              if (value.isNotEmpty)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: const Key('open-payment-orders'),
+                    onPressed: () =>
+                        context.go('/sellers/$sellerId/payment-orders'),
+                    child: Text(l10n.paymentOrdersTitle),
+                  ),
+                ),
               if (canManage)
                 ..._connectable(context, l10n, text, value, companies),
             ],
@@ -127,17 +137,16 @@ class PaymentAccountsScreen extends ConsumerWidget {
   }
 }
 
+/// A payment method as the page's language names it.
+String methodName(AppLocalizations l10n, String method) => switch (method) {
+  'Card' => l10n.methodCard,
+  'Pix' => l10n.methodPix,
+  _ => method,
+};
+
 /// "Card · BRL, USD".
 String servedLine(AppLocalizations l10n, PaymentAccount account) => [
-  account.methods
-      .map(
-        (method) => switch (method) {
-          'Card' => l10n.methodCard,
-          'Pix' => l10n.methodPix,
-          _ => method,
-        },
-      )
-      .join(', '),
+  account.methods.map((method) => methodName(l10n, method)).join(', '),
   account.currencies.join(', '),
 ].join(' · ');
 

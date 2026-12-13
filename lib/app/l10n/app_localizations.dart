@@ -1106,6 +1106,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The company could not be reached. Try again later.'**
   String get connectCompanyUnavailable;
+
+  /// UC-09.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment orders'**
+  String get paymentOrdersTitle;
+
+  /// UC-09, BR-11.
+  ///
+  /// In en, this message translates to:
+  /// **'For each method and currency, checkouts use the first account, and move to the next when a company fails.'**
+  String get paymentOrdersIntro;
+
+  /// UC-09.
+  ///
+  /// In en, this message translates to:
+  /// **'No account serves this order yet.'**
+  String get paymentOrderEmpty;
+
+  /// UC-09 AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Only one account serves this order.'**
+  String get paymentOrderSingle;
+
+  /// UC-09.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment orders saved.'**
+  String get paymentOrdersSaved;
+
+  /// UC-09 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment accounts changed meanwhile. Here they are again.'**
+  String get paymentOrdersStale;
+
+  /// Moves an item up a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// Moves an item down a list.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
 }
 
 class _AppLocalizationsDelegate
