@@ -1,0 +1,147 @@
+import 'dart:async';
+
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/l10n/app_localizations.dart';
+import '../../../app/responsive_page.dart';
+import '../../../shared/countries.dart';
+import '../../../shared/session/sellers.dart';
+import '../../../shared/session/session_controller.dart';
+
+/// A seller's area (UC-02 step 7): the seller the member acts in, the others they may switch to (AF-07), and what to
+/// set up first: a payment account (UC-08) and an integration (UC-13).
+class SellerHomeScreen extends ConsumerStatefulWidget {
+  const SellerHomeScreen({required this.sellerId, super.key});
+
+  final String sellerId;
+
+  @override
+  ConsumerState<SellerHomeScreen> createState() => _SellerHomeScreenState();
+}
+
+class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
+  @override
+  void initState() {
+    super.initState();
+    _choose();
+  }
+
+  @override
+  void didUpdateWidget(SellerHomeScreen old) {
+    super.didUpdateWidget(old);
+    if (old.sellerId != widget.sellerId) {
+      _choose();
+    }
+  }
+
+  /// Opening a seller's area is choosing it; the choice is written once the frame is built, never during it.
+  void _choose() => WidgetsBinding.instance.addPostFrameCallback((_) {
+    if (mounted) {
+      unawaited(
+        ref.read(actingSellerProvider.notifier).choose(widget.sellerId),
+      );
+    }
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final sellers = ref.watch(mySellersProvider);
+
+    return ResponsivePage(
+      children: [
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: TextButton(
+            onPressed: () =>
+                unawaited(ref.read(sessionProvider.notifier).signOut()),
+            child: Text(l10n.signOut),
+          ),
+        ),
+        switch (sellers) {
+          AsyncData(:final value) => _body(context, l10n, text, value),
+          AsyncError() => Text(l10n.sellersUnavailable),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ],
+    );
+  }
+
+  Widget _body(
+    BuildContext context,
+    AppLocalizations l10n,
+    TextTheme text,
+    List<SellerMembership> sellers,
+  ) {
+    final seller = sellers.where((s) => s.id == widget.sellerId).firstOrNull;
+    if (seller == null) {
+      return Text(l10n.notAMember, style: text.titleMedium);
+    }
+    final language = Localizations.localeOf(context).languageCode;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (sellers.length > 1)
+          DropdownMenu<String>(
+            key: const Key('seller-switcher'),
+            label: Text(l10n.chooseSeller),
+            initialSelection: seller.id,
+            onSelected: (id) {
+              if (id != null && id != seller.id) {
+                context.go('/sellers/$id');
+              }
+            },
+            dropdownMenuEntries: [
+              for (final other in sellers)
+                DropdownMenuEntry(value: other.id, label: other.name),
+            ],
+          ),
+        const SizedBox(height: 16),
+        Text(seller.name, style: text.headlineMedium),
+        const SizedBox(height: 4),
+        Text(membershipLine(l10n, seller, language), style: text.bodyLarge),
+        const SizedBox(height: 24),
+        Text(l10n.sellerFirstSteps, style: text.titleMedium),
+        const SizedBox(height: 8),
+        _Suggestion(
+          title: l10n.suggestPaymentAccount,
+          body: l10n.suggestPaymentAccountBody,
+        ),
+        _Suggestion(
+          title: l10n.suggestIntegration,
+          body: l10n.suggestIntegrationBody,
+        ),
+      ],
+    );
+  }
+}
+
+/// "Owner · Brazil", and "· Suspended" while it is.
+String membershipLine(
+  AppLocalizations l10n,
+  SellerMembership seller,
+  String language,
+) => [
+  switch (seller.role) {
+    SellerRole.owner => l10n.roleOwner,
+    SellerRole.admin => l10n.roleAdmin,
+    SellerRole.viewer => l10n.roleViewer,
+  },
+  countryName(seller.country, language),
+  if (!seller.active) l10n.sellerSuspended,
+].join(' · ');
+
+class _Suggestion extends StatelessWidget {
+  const _Suggestion({required this.title, required this.body});
+
+  final String title;
+  final String body;
+
+  @override
+  Widget build(BuildContext context) => Card(
+    child: ListTile(title: Text(title), subtitle: Text(body)),
+  );
+}

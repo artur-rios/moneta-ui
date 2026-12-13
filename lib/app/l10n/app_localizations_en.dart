@@ -211,4 +211,96 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Try again';
+
+  @override
+  String get invitationTitle => 'You\'re invited to create a seller on Moneta.';
+
+  @override
+  String invitationSentTo(String email, String date) {
+    return 'It was sent to $email and works until $date.';
+  }
+
+  @override
+  String get invitationSignInFirst =>
+      'Sign in with that address to accept it. No Heimdall account yet? Heimdall emailed that address a registration invitation: register through its link, then come back to this page.';
+
+  @override
+  String get sellerNameLabel => 'Seller name';
+
+  @override
+  String get sellerCountryLabel => 'Country';
+
+  @override
+  String get acceptInvitation => 'Create the seller';
+
+  @override
+  String get invitationDoesNotExist => 'This invitation does not exist.';
+
+  @override
+  String get invitationUsedAskNew =>
+      'This invitation was already used. Ask the platform admin for a new one.';
+
+  @override
+  String get invitationRevokedAskNew =>
+      'This invitation was revoked. Ask the platform admin for a new one.';
+
+  @override
+  String get invitationExpiredAskNew =>
+      'This invitation has expired. Ask the platform admin for a new one.';
+
+  @override
+  String invitationOtherAddress(String email) {
+    return 'This invitation was sent to $email. Sign in with that address.';
+  }
+
+  @override
+  String get fieldTooLong => 'At most 100 characters';
+
+  @override
+  String get countryUnknown => 'Choose a country from the list';
+
+  @override
+  String get sellerFirstSteps => 'To start billing:';
+
+  @override
+  String get suggestPaymentAccount => 'Connect a payment account';
+
+  @override
+  String get suggestPaymentAccountBody =>
+      'Link your Stripe account, so your customers\' payments reach you.';
+
+  @override
+  String get suggestIntegration => 'Create an integration';
+
+  @override
+  String get suggestIntegrationBody =>
+      'Give your app an API key and a webhook address, so it can open checkouts.';
+
+  @override
+  String get roleOwner => 'Owner';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get roleViewer => 'Viewer';
+
+  @override
+  String get sellerSuspended => 'Suspended';
+
+  @override
+  String get notAMember => 'You are not a member of this seller.';
+
+  @override
+  String get yourSellers => 'Your sellers';
+
+  @override
+  String get noSellersYet =>
+      'You\'re not a member of any seller yet. Open your invitation\'s link to create or join one.';
+
+  @override
+  String get chooseSeller => 'Seller';
+
+  @override
+  String get sellersUnavailable => 'Your sellers could not be loaded.';
 }

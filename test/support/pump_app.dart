@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/app/app.dart';
 import 'package:moneta_ui/app/router.dart';
+import 'package:moneta_ui/shared/preferences.dart';
 import 'package:moneta_ui/shared/session/session.dart';
 
 import 'fake_api.dart';
@@ -15,6 +16,7 @@ Future<ProviderContainer> pumpApp(
   Session? session,
   MemorySessionStore? store,
   Locale locale = const Locale('en', 'US'),
+  MemoryPreferences? preferences,
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -28,6 +30,7 @@ Future<ProviderContainer> pumpApp(
         api,
         store: store ?? MemorySessionStore(session),
         session: session,
+        preferences: preferences,
       ),
     ],
   );

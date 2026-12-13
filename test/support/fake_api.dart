@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:moneta_ui/shared/api.dart';
+import 'package:moneta_ui/shared/preferences.dart';
 import 'package:moneta_ui/shared/session/session.dart';
 import 'package:moneta_ui/shared/session/session_controller.dart';
 
@@ -108,6 +109,7 @@ List<Override> fakeApiOverrides(
   FakeApi api, {
   MemorySessionStore? store,
   Session? session,
+  MemoryPreferences? preferences,
 }) => [
   dioProvider.overrideWith((ref) {
     final dio = buildDio(ref)..httpClientAdapter = api;
@@ -117,6 +119,7 @@ List<Override> fakeApiOverrides(
   sessionStoreProvider.overrideWithValue(store ?? MemorySessionStore(session)),
   initialSessionProvider.overrideWithValue(session),
   clockProvider.overrideWithValue(() => testNow),
+  preferencesProvider.overrideWithValue(preferences ?? MemoryPreferences()),
 ];
 
 Map<String, Object?> envelope(Object? data, {List<String> errors = const []}) =>
@@ -127,3 +130,18 @@ Map<String, Object?> envelope(Object? data, {List<String> errors = const []}) =>
       'success': errors.isEmpty,
       'timestamp': testNow.toIso8601String(),
     };
+
+/// A seller in `GET /api/me/sellers`' list.
+Map<String, Object?> membership(
+  String id,
+  String name, {
+  String role = 'Owner',
+  String state = 'Active',
+  String country = 'BR',
+}) => {
+  'sellerId': id,
+  'name': name,
+  'country': country,
+  'state': state,
+  'role': role,
+};

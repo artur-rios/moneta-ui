@@ -117,7 +117,7 @@ void main() {
       await tester.tap(find.byKey(const Key('sign-in-submit')));
       await tester.pumpAndSettle();
 
-      expect(api.requests.last.body, {
+      expect(api.requests.lastWhere((r) => r.path.endsWith('/verify')).body, {
         'challengeToken': 'challenge-1',
         'code': '123456',
       });
@@ -157,7 +157,7 @@ void main() {
       await tester.tap(find.byKey(const Key('sign-in-submit')));
       await tester.pumpAndSettle();
 
-      expect(api.requests.last.body, {
+      expect(api.requests.lastWhere((r) => r.path.endsWith('/verify')).body, {
         'challengeToken': 'challenge-1',
         'recoveryCode': 'abcd-efgh',
       });

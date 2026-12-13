@@ -213,6 +213,99 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get retry => 'Tentar de novo';
+
+  @override
+  String get invitationTitle =>
+      'Você foi convidado a criar um vendedor no Moneta.';
+
+  @override
+  String invitationSentTo(String email, String date) {
+    return 'Ele foi enviado para $email e vale até $date.';
+  }
+
+  @override
+  String get invitationSignInFirst =>
+      'Entre com esse endereço para aceitá-lo. Ainda não tem conta no Heimdall? O Heimdall enviou a esse endereço um convite de cadastro: cadastre-se pelo link dele e depois volte a esta página.';
+
+  @override
+  String get sellerNameLabel => 'Nome do vendedor';
+
+  @override
+  String get sellerCountryLabel => 'País';
+
+  @override
+  String get acceptInvitation => 'Criar o vendedor';
+
+  @override
+  String get invitationDoesNotExist => 'Este convite não existe.';
+
+  @override
+  String get invitationUsedAskNew =>
+      'Este convite já foi usado. Peça um novo ao administrador da plataforma.';
+
+  @override
+  String get invitationRevokedAskNew =>
+      'Este convite foi revogado. Peça um novo ao administrador da plataforma.';
+
+  @override
+  String get invitationExpiredAskNew =>
+      'Este convite expirou. Peça um novo ao administrador da plataforma.';
+
+  @override
+  String invitationOtherAddress(String email) {
+    return 'Este convite foi enviado para $email. Entre com esse endereço.';
+  }
+
+  @override
+  String get fieldTooLong => 'No máximo 100 caracteres';
+
+  @override
+  String get countryUnknown => 'Escolha um país da lista';
+
+  @override
+  String get sellerFirstSteps => 'Para começar a cobrar:';
+
+  @override
+  String get suggestPaymentAccount => 'Conectar uma conta de pagamento';
+
+  @override
+  String get suggestPaymentAccountBody =>
+      'Vincule sua conta Stripe, para que os pagamentos dos seus clientes cheguem até você.';
+
+  @override
+  String get suggestIntegration => 'Criar uma integração';
+
+  @override
+  String get suggestIntegrationBody =>
+      'Dê ao seu aplicativo uma chave de API e um endereço de webhook, para que ele possa abrir checkouts.';
+
+  @override
+  String get roleOwner => 'Proprietário';
+
+  @override
+  String get roleAdmin => 'Administrador';
+
+  @override
+  String get roleViewer => 'Leitor';
+
+  @override
+  String get sellerSuspended => 'Suspenso';
+
+  @override
+  String get notAMember => 'Você não é membro deste vendedor.';
+
+  @override
+  String get yourSellers => 'Seus vendedores';
+
+  @override
+  String get noSellersYet =>
+      'Você ainda não é membro de nenhum vendedor. Abra o link do seu convite para criar um ou participar dele.';
+
+  @override
+  String get chooseSeller => 'Vendedor';
+
+  @override
+  String get sellersUnavailable => 'Não foi possível carregar seus vendedores.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
