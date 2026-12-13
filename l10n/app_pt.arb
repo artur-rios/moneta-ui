@@ -167,5 +167,13 @@
   "connectLiveOutsideProduction": "Estas são credenciais de produção. Fora da produção, conecte a conta de teste da empresa.",
   "connectSandboxInProduction": "Estas são credenciais de teste. Na produção, conecte a conta real da empresa.",
   "connectNothingToServe": "A Moneta não consegue receber por esta conta: ela não aceita cartões em BRL nem em USD.",
-  "connectCompanyUnavailable": "Não foi possível falar com a empresa. Tente mais tarde."
+  "connectCompanyUnavailable": "Não foi possível falar com a empresa. Tente mais tarde.",
+  "paymentOrdersTitle": "Ordem das contas",
+  "paymentOrdersIntro": "Para cada forma de pagamento e moeda, os checkouts usam a primeira conta e passam para a seguinte quando uma empresa falha.",
+  "paymentOrderEmpty": "Nenhuma conta atende esta ordem ainda.",
+  "paymentOrderSingle": "Só uma conta atende esta ordem.",
+  "paymentOrdersSaved": "Ordem das contas salva.",
+  "paymentOrdersStale": "As contas de pagamento mudaram enquanto isso. Aqui estão de novo.",
+  "moveUp": "Subir",
+  "moveDown": "Descer"
 }

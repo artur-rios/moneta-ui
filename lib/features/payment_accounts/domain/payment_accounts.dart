@@ -85,7 +85,51 @@ final class ConnectUnavailable extends ConnectResult {
   const ConnectUnavailable();
 }
 
-/// `/api/payment-companies` and `/api/sellers/{sellerId}/payment-accounts`.
+/// An account's place in a payment order.
+class OrderedAccount {
+  const OrderedAccount({required this.id, required this.company});
+
+  final String id;
+  final String company;
+}
+
+/// A payment order (UC-09): the accounts a method and currency's checkouts use, first to last.
+class PaymentOrder {
+  const PaymentOrder({
+    required this.method,
+    required this.currency,
+    required this.accounts,
+  });
+
+  final String method;
+  final String currency;
+  final List<OrderedAccount> accounts;
+
+  PaymentOrder withAccounts(List<OrderedAccount> accounts) =>
+      PaymentOrder(method: method, currency: currency, accounts: accounts);
+}
+
+/// Saving the payment orders.
+sealed class SaveOrdersResult {
+  const SaveOrdersResult();
+}
+
+final class OrdersSaved extends SaveOrdersResult {
+  const OrdersSaved();
+}
+
+/// The API refused them; [message] says why, as the API wrote it.
+final class OrdersRefused extends SaveOrdersResult {
+  const OrdersRefused(this.message);
+
+  final String message;
+}
+
+final class OrdersUnavailable extends SaveOrdersResult {
+  const OrdersUnavailable();
+}
+
+/// `/api/payment-companies`, `/api/sellers/{sellerId}/payment-accounts` and `/api/sellers/{sellerId}/payment-orders`.
 abstract interface class PaymentAccountsRepository {
   Future<List<PaymentCompany>> companies();
 
@@ -95,5 +139,12 @@ abstract interface class PaymentAccountsRepository {
     String sellerId,
     String company,
     Map<String, String> credentials,
+  );
+
+  Future<List<PaymentOrder>> orders(String sellerId);
+
+  Future<SaveOrdersResult> saveOrders(
+    String sellerId,
+    List<PaymentOrder> orders,
   );
 }

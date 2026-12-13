@@ -87,6 +87,56 @@ class ApiPaymentAccountsRepository implements PaymentAccountsRepository {
     }
   }
 
+  @override
+  Future<List<PaymentOrder>> orders(String sellerId) async {
+    final data = (await _api.paymentOrders.paymentOrdersList(
+      sellerId: sellerId,
+    )).data;
+    return [
+      for (final order in data?.orders ?? <api.PaymentOrderView>[])
+        PaymentOrder(
+          method: order.method?.toJson() ?? '',
+          currency: order.currency ?? '',
+          accounts: [
+            for (final account
+                in order.accounts ?? <api.PaymentOrderAccountView>[])
+              OrderedAccount(
+                id: account.id ?? '',
+                company: account.company ?? '',
+              ),
+          ],
+        ),
+    ];
+  }
+
+  @override
+  Future<SaveOrdersResult> saveOrders(
+    String sellerId,
+    List<PaymentOrder> orders,
+  ) async {
+    try {
+      await _api.paymentOrders.paymentOrdersChange(
+        sellerId: sellerId,
+        body: api.ChangePaymentOrdersCommand(
+          orders: [
+            for (final order in orders)
+              api.PaymentOrderInput(
+                method: api.PaymentMethodKind.fromJson(order.method),
+                currency: order.currency,
+                accounts: [for (final account in order.accounts) account.id],
+              ),
+          ],
+        ),
+      );
+      return const OrdersSaved();
+    } on Object catch (error) {
+      final failure = ApiFailure.from(error);
+      return failure.errors.isEmpty
+          ? const OrdersUnavailable()
+          : OrdersRefused(failure.errors.join('\n'));
+    }
+  }
+
   static PaymentAccount _account(
     String? id,
     String? company,

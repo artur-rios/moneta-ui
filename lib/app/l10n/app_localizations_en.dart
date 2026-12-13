@@ -595,4 +595,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get connectCompanyUnavailable =>
       'The company could not be reached. Try again later.';
+
+  @override
+  String get paymentOrdersTitle => 'Payment orders';
+
+  @override
+  String get paymentOrdersIntro =>
+      'For each method and currency, checkouts use the first account, and move to the next when a company fails.';
+
+  @override
+  String get paymentOrderEmpty => 'No account serves this order yet.';
+
+  @override
+  String get paymentOrderSingle => 'Only one account serves this order.';
+
+  @override
+  String get paymentOrdersSaved => 'Payment orders saved.';
+
+  @override
+  String get paymentOrdersStale =>
+      'The payment accounts changed meanwhile. Here they are again.';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
 }

@@ -50,3 +50,8 @@ All notable changes to this project are documented here. The format follows
   account at each company not connected yet, at `/sellers/<id>/payment-accounts/connect/<company>`: the page asks
   for the credentials the company needs, secrets hidden as they are typed, and says why when the company or Moneta
   refuses them.
+- A seller's payment orders (UC-09, moneta-docs#10) at `/sellers/<id>/payment-orders`, linked from the payment
+  accounts: for cards in BRL and in USD, the accounts checkouts use first to last. An Owner of an active seller moves
+  them up and down and saves; an order with a single account, or none, says so and cannot be moved. Admins and
+  Viewers, and everyone while the seller is suspended, see them read-only. When the API refuses the orders, the page
+  says why and reads them again.

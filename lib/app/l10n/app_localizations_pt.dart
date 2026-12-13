@@ -596,6 +596,32 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get connectCompanyUnavailable =>
       'Não foi possível falar com a empresa. Tente mais tarde.';
+
+  @override
+  String get paymentOrdersTitle => 'Ordem das contas';
+
+  @override
+  String get paymentOrdersIntro =>
+      'Para cada forma de pagamento e moeda, os checkouts usam a primeira conta e passam para a seguinte quando uma empresa falha.';
+
+  @override
+  String get paymentOrderEmpty => 'Nenhuma conta atende esta ordem ainda.';
+
+  @override
+  String get paymentOrderSingle => 'Só uma conta atende esta ordem.';
+
+  @override
+  String get paymentOrdersSaved => 'Ordem das contas salva.';
+
+  @override
+  String get paymentOrdersStale =>
+      'As contas de pagamento mudaram enquanto isso. Aqui estão de novo.';
+
+  @override
+  String get moveUp => 'Subir';
+
+  @override
+  String get moveDown => 'Descer';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
