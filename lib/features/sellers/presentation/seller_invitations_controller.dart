@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../data/seller_invitations_repository.dart';
+import '../data/api_seller_invitations_repository.dart';
+import '../domain/seller_invitation.dart';
 
 final sellerInvitationsControllerProvider =
     AsyncNotifierProvider.autoDispose<

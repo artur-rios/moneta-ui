@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart';
 
 import '../app/config.dart';
-import '../app/session/session_controller.dart';
+import 'session/session_controller.dart';
 
 /// The HTTP client every feature's data layer reaches the API through. It sends the session's token, and ends the
 /// session when the API refuses it (UC-01 AF-01: the UI returns to sign-in).

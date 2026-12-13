@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
-import '../../../app/session/session_controller.dart';
 import '../../../shared/dates.dart';
-import '../data/seller_invitations_repository.dart';
-import '../state/seller_invitations_controller.dart';
+import '../../../shared/session/session_controller.dart';
+import '../domain/seller_invitation.dart';
+import 'seller_invitations_controller.dart';
 
 /// Platform → Seller invitations (UC-01): the platform admin invites an address to create a seller, sees each
 /// invitation's state and whether its email went, and revokes open ones.

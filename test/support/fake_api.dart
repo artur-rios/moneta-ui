@@ -3,9 +3,9 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
-import 'package:moneta_ui/app/session/session.dart';
-import 'package:moneta_ui/app/session/session_controller.dart';
 import 'package:moneta_ui/shared/api.dart';
+import 'package:moneta_ui/shared/session/session.dart';
+import 'package:moneta_ui/shared/session/session_controller.dart';
 
 /// An answer the fake API gives: a status and a JSON body.
 class FakeResponse {

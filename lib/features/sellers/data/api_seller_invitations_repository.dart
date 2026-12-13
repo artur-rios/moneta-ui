@@ -2,57 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
-
-/// A seller invitation's state, as of the list's reading.
-enum InvitationStatus { open, accepted, revoked, expired }
-
-/// A seller invitation in the platform admin's list (FR-PL-05).
-class SellerInvitation {
-  const SellerInvitation({
-    required this.id,
-    required this.email,
-    required this.status,
-    required this.expiresAt,
-    this.alreadyRegistered = false,
-    this.emailPending = false,
-    this.emailGivenUp = false,
-  });
-
-  final String id;
-  final String email;
-  final InvitationStatus status;
-  final DateTime expiresAt;
-
-  /// Heimdall found the address registered: the invitee signs in rather than registers (UC-01 AF-05).
-  final bool alreadyRegistered;
-
-  /// Moneta's email waits for Hermes (AF-07).
-  final bool emailPending;
-
-  final bool emailGivenUp;
-}
-
-/// Why an invitation could not be sent or revoked.
-enum InvitationProblem {
-  invalidEmail,
-  alreadyOpen,
-  heimdallUnavailable,
-  heimdallRefused,
-  notFound,
-  alreadyUsed,
-  alreadyRevoked,
-  alreadyExpired,
-  unavailable,
-}
+import '../domain/seller_invitation.dart';
 
 final sellerInvitationsRepositoryProvider =
     Provider<SellerInvitationsRepository>(
-      (ref) => SellerInvitationsRepository(ref.watch(apiProvider)),
+      (ref) => ApiSellerInvitationsRepository(ref.watch(apiProvider)),
     );
 
-/// `/api/platform/seller-invitations` (UC-01).
-class SellerInvitationsRepository {
-  SellerInvitationsRepository(this._api);
+/// [SellerInvitationsRepository] over the generated client.
+class ApiSellerInvitationsRepository implements SellerInvitationsRepository {
+  ApiSellerInvitationsRepository(this._api);
 
   /// The API's messages the page tells apart (Moneta's SellerInvitationMessages).
   static const _heimdallRefused =
@@ -63,7 +22,7 @@ class SellerInvitationsRepository {
 
   final api.Api _api;
 
-  /// The newest invitations, up to the API's largest page.
+  @override
   Future<List<SellerInvitation>> list({InvitationStatus? status}) async {
     final page = await _api.platformSellerInvitations
         .platformSellerInvitationsList(
@@ -87,7 +46,7 @@ class SellerInvitationsRepository {
     ];
   }
 
-  /// Sends an invitation; null when it went.
+  @override
   Future<InvitationProblem?> invite(String email) async {
     try {
       await _api.platformSellerInvitations.platformSellerInvitationsInvite(
@@ -108,7 +67,7 @@ class SellerInvitationsRepository {
     }
   }
 
-  /// Revokes an open invitation; null when it was.
+  @override
   Future<InvitationProblem?> revoke(String id) async {
     try {
       await _api.platformSellerInvitations.platformSellerInvitationsRevoke(

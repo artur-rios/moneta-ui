@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../../app/session/session_controller.dart';
-import '../data/auth_repository.dart';
+import 'auth_repository.dart';
+import 'session_controller.dart';
 
 /// The sign-in page's state: the credentials step, or the second-factor step once Heimdall challenged.
 class SignInState {

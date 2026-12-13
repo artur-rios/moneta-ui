@@ -3,8 +3,8 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
-import 'app/session/session.dart';
-import 'app/session/session_controller.dart';
+import 'shared/session/session.dart';
+import 'shared/session/session_controller.dart';
 
 Future<void> main() async {
   // Path addresses (/checkout/…), not fragments: the links in emails and the payment companies' returns use them.

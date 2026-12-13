@@ -1,7 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:moneta_ui/app/session/session.dart';
-import 'package:moneta_ui/app/session/session_controller.dart';
+import 'package:moneta_ui/shared/session/session.dart';
+import 'package:moneta_ui/shared/session/session_controller.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/pump_app.dart';

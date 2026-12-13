@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/app/router.dart';
-import 'package:moneta_ui/app/session/session.dart';
+import 'package:moneta_ui/shared/session/session.dart';
 
 import '../support/fake_api.dart';
 

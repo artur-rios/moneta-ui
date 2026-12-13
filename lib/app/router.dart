@@ -2,12 +2,12 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/auth/ui/sign_in_screen.dart';
-import '../features/platform/ui/seller_invitations_screen.dart';
+import '../features/sellers/presentation/seller_invitations_screen.dart';
+import '../shared/session/session.dart';
+import '../shared/session/session_controller.dart';
+import '../shared/session/sign_in_screen.dart';
 import 'home_screen.dart';
 import 'not_found_screen.dart';
-import 'session/session.dart';
-import 'session/session_controller.dart';
 
 /// Where the app opens: the browser's address, which go_router reads itself. Overridden in tests.
 final initialLocationProvider = Provider<String?>((ref) => null);

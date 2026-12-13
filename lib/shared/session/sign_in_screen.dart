@@ -1,10 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/l10n/app_localizations.dart';
-import '../../../app/responsive_page.dart';
-import '../data/auth_repository.dart';
-import '../state/sign_in_controller.dart';
+import '../../app/l10n/app_localizations.dart';
+import '../../app/responsive_page.dart';
+import 'auth_repository.dart';
+import 'sign_in_controller.dart';
 
 /// Sign-in through Heimdall (FR-AU-01): an email and a password, then a code when Heimdall asks for a second factor.
 /// Members and the platform admin use the same form; once signed in, the router takes each where they belong.

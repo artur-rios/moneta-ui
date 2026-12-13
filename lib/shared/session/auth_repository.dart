@@ -1,8 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart';
 
-import '../../../app/session/session.dart';
-import '../../../shared/api.dart';
+import '../api.dart';
+import 'session.dart';
 
 /// Why a sign-in step did not go through.
 enum SignInProblem {
