@@ -12,12 +12,16 @@ import 'package:retrofit/retrofit.dart'
         GET,
         POST,
         DELETE,
+        PUT,
         ParseErrorLogger,
         Body,
         Headers,
         Path;
 
+import 'models/change_member_role_command.dart' show ChangeMemberRoleCommand;
 import 'models/invite_member_command.dart' show InviteMemberCommand;
+import 'models/member_command_output_data_output_response.dart'
+    show MemberCommandOutputDataOutput$Response;
 import 'models/member_invitation_command_output_data_output_response.dart'
     show MemberInvitationCommandOutputDataOutput$Response;
 import 'models/members_query_output_data_output_response.dart'
@@ -212,6 +216,188 @@ abstract class SellerMembersClient {
     @Path('sellerId') required String sellerId,
     @Path('id') required String id,
   });
+  Future<MemberCommandOutputDataOutput$Response>
+  _sellerMembersChangeRoleWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+    required ChangeMemberRoleCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/members/" +
+          _pathSegment(id) +
+          "/role",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return MemberCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Gives a member another role: Owner, Admin or Viewer. Owners only. 409 when it would leave the seller without an
+  /// Owner; 404 for a member the seller does not have; 403 while the seller is suspended.
+  @PUT('/api/sellers/{sellerId}/members/{id}/role')
+  @Headers({'Content-Type': 'application/json'})
+  Future<MemberCommandOutputDataOutput$Response> sellerMembersChangeRole({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('id') required String id,
+    @Body() required ChangeMemberRoleCommand body,
+  });
+  Future<MemberCommandOutputDataOutput$Response>
+  _sellerMembersRemoveWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" + _pathSegment(sellerId) + "/members/" + _pathSegment(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return MemberCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Removes a member, who can then do nothing more in the seller. Owners only. 409 when it would leave the seller
+  /// without an Owner; 404 for a member the seller does not have; 403 while the seller is suspended.
+  @DELETE('/api/sellers/{sellerId}/members/{id}')
+  Future<MemberCommandOutputDataOutput$Response> sellerMembersRemove({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('id') required String id,
+  });
+  Future<MemberCommandOutputDataOutput$Response>
+  _sellerMembersLeaveWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" + _pathSegment(sellerId) + "/leave",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return MemberCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// The caller leaves the seller, whatever their role, even while it is suspended. 409 when they are its last Owner.
+  @POST('/api/sellers/{sellerId}/leave')
+  Future<MemberCommandOutputDataOutput$Response> sellerMembersLeave({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+  });
 }
 
 class _SellerMembersClientWithOptions extends _SellerMembersClient {
@@ -319,6 +505,114 @@ class _SellerMembersClientWithOptions extends _SellerMembersClient {
             options: options,
             sellerId: sellerId,
             id: id,
+          );
+  }
+
+  @override
+  Future<MemberCommandOutputDataOutput$Response> sellerMembersChangeRole({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+    required ChangeMemberRoleCommand body,
+  }) {
+    return options == null
+        ? super.sellerMembersChangeRole(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
+            body: body,
+          )
+        : _sellerMembersChangeRoleWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
+            body: body,
+          );
+  }
+
+  @override
+  Future<MemberCommandOutputDataOutput$Response> sellerMembersRemove({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+  }) {
+    return options == null
+        ? super.sellerMembersRemove(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
+          )
+        : _sellerMembersRemoveWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
+          );
+  }
+
+  @override
+  Future<MemberCommandOutputDataOutput$Response> sellerMembersLeave({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+  }) {
+    return options == null
+        ? super.sellerMembersLeave(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+          )
+        : _sellerMembersLeaveWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
           );
   }
 }

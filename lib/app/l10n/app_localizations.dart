@@ -812,6 +812,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'You are already a member of this seller.'**
   String get invitationAlreadyMember;
+
+  /// The menu of a member's row.
+  ///
+  /// In en, this message translates to:
+  /// **'Member actions'**
+  String get memberActions;
+
+  /// UC-06: changes a member's role.
+  ///
+  /// In en, this message translates to:
+  /// **'Change role'**
+  String get changeRole;
+
+  /// UC-06: the role dialog's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Change {name}\'s role'**
+  String changeRoleTitle(String name);
+
+  /// Saves a change.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// UC-06.
+  ///
+  /// In en, this message translates to:
+  /// **'Role changed.'**
+  String get roleChanged;
+
+  /// UC-06: removes a member.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeMember;
+
+  /// UC-06.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove member?'**
+  String get removeMemberTitle;
+
+  /// UC-06.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} loses access to this seller at once.'**
+  String removeMemberBody(String name);
+
+  /// UC-06.
+  ///
+  /// In en, this message translates to:
+  /// **'Member removed.'**
+  String get memberRemoved;
+
+  /// UC-06: leaves the seller.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this seller'**
+  String get leaveSeller;
+
+  /// UC-06.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave {seller}?'**
+  String leaveTitle(String seller);
+
+  /// UC-06.
+  ///
+  /// In en, this message translates to:
+  /// **'You lose access to it at once. To come back, an Owner must invite you again.'**
+  String get leaveBody;
+
+  /// UC-06: confirms leaving.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leave;
+
+  /// UC-06.
+  ///
+  /// In en, this message translates to:
+  /// **'You left {seller}.'**
+  String teamLeft(String seller);
+
+  /// UC-06 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'The seller must keep an Owner: make another member an Owner first.'**
+  String get teamLastOwner;
+
+  /// UC-06 AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'You are no longer a member of this seller.'**
+  String get noLongerMember;
+
+  /// UC-06 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This member is no longer in the seller.'**
+  String get memberNotFound;
 }
 
 class _AppLocalizationsDelegate

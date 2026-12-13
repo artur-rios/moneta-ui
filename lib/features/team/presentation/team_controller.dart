@@ -34,6 +34,23 @@ class TeamController extends AsyncNotifier<Team> {
     return problem;
   }
 
+  /// Gives a member another role, then reloads the team (UC-06).
+  Future<TeamProblem?> changeRole(String memberId, SellerRole role) async {
+    final problem = await _repository.changeRole(sellerId, memberId, role);
+    await _reload();
+    return problem;
+  }
+
+  /// Removes a member, then reloads the team (UC-06).
+  Future<TeamProblem?> remove(String memberId) async {
+    final problem = await _repository.remove(sellerId, memberId);
+    await _reload();
+    return problem;
+  }
+
+  /// The person leaves the seller (UC-06); the team is not theirs to read any more.
+  Future<TeamProblem?> leave() => _repository.leave(sellerId);
+
   Future<void> _reload() async {
     state = await AsyncValue.guard(() => _repository.read(sellerId));
   }
