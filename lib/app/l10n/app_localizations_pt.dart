@@ -971,6 +971,58 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get integrationDeleted => 'Integração excluída.';
+
+  @override
+  String get webhookNone => 'Nenhum endpoint de webhook.';
+
+  @override
+  String webhookLine(String url) {
+    return 'Webhook: $url';
+  }
+
+  @override
+  String get setEndpoint => 'Definir endpoint de webhook';
+
+  @override
+  String get changeEndpoint => 'Alterar endereço';
+
+  @override
+  String get endpointUrl => 'Endereço do endpoint';
+
+  @override
+  String get endpointUrlInvalid => 'Informe um endereço https.';
+
+  @override
+  String get endpointSecretTitle => 'Seu segredo de assinatura';
+
+  @override
+  String get secretShownOnce =>
+      'Copie este segredo agora: ele não será mostrado de novo.';
+
+  @override
+  String get secretCopied => 'Segredo de assinatura copiado.';
+
+  @override
+  String get replaceSecret => 'Trocar segredo';
+
+  @override
+  String get replaceSecretTitle => 'Trocar o segredo de assinatura?';
+
+  @override
+  String get replaceSecretBody =>
+      'O segredo atual deixa de assinar na hora: atualize seu app com o novo.';
+
+  @override
+  String get removeEndpoint => 'Remover endpoint';
+
+  @override
+  String get removeEndpointTitle => 'Remover o endpoint de webhook?';
+
+  @override
+  String get removeEndpointBody => 'Nada mais é entregue a este app.';
+
+  @override
+  String get endpointRemoved => 'Endpoint de webhook removido.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

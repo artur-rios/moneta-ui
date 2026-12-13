@@ -40,8 +40,19 @@ String apiKeyLine(AppLocalizations l10n, String locale, ApiKey key) {
   );
 }
 
-/// UC-13: a seller's integrations and their API keys. Every member reads them; an Owner or Admin of an active seller
-/// creates and deletes integrations, and creates and revokes keys. A new key is shown once, in full.
+/// An absolute `https` address with a host, of at most 2000 characters (FR-EV-01).
+bool isEndpointUrl(String value) {
+  final text = value.trim();
+  final uri = Uri.tryParse(text);
+  return text.length <= 2000 &&
+      uri != null &&
+      uri.isAbsolute &&
+      uri.scheme == 'https' &&
+      uri.host.isNotEmpty;
+}
+
+/// UC-13 and UC-14: a seller's integrations, their API keys and webhook endpoints. Every member reads them; an Owner
+/// or Admin of an active seller changes them. A new key or signing secret is shown once, in full.
 class IntegrationsScreen extends ConsumerWidget {
   const IntegrationsScreen({required this.sellerId, super.key});
 
@@ -94,6 +105,12 @@ class IntegrationsScreen extends ConsumerWidget {
                   onRevoke: (key) =>
                       unawaited(_revoke(context, ref, integration, key)),
                   onDelete: () => unawaited(_delete(context, ref, integration)),
+                  onSetEndpoint: () =>
+                      unawaited(_setEndpoint(context, ref, integration)),
+                  onReplaceSecret: () =>
+                      unawaited(_replaceSecret(context, ref, integration)),
+                  onRemoveEndpoint: () =>
+                      unawaited(_removeEndpoint(context, ref, integration)),
                 ),
             ],
           ),
@@ -142,6 +159,7 @@ class IntegrationsScreen extends ConsumerWidget {
           barrierDismissible: false,
           builder: (context) => _SecretDialog(
             title: l10n.apiKeyCreatedTitle,
+            notice: l10n.apiKeyShownOnce,
             secret: secret,
             copied: l10n.apiKeyCopied,
           ),
@@ -158,6 +176,120 @@ class IntegrationsScreen extends ConsumerWidget {
       ),
     );
   }
+
+  /// UC-14 steps 1 to 3, and AF-03: the first address gets a signing secret, shown once; a new address keeps it.
+  Future<void> _setEndpoint(
+    BuildContext context,
+    WidgetRef ref,
+    Integration integration,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final repository = ref.read(integrationsRepositoryProvider);
+    String? secret;
+    final saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => _EndpointDialog(
+        initial: integration.webhookUrl ?? '',
+        save: (url) async {
+          final result = await repository.setEndpoint(
+            sellerId,
+            integration.id,
+            url,
+          );
+          if (result case IntegrationSaved(secret: final created)) {
+            secret = created;
+            return null;
+          }
+          return switch (result) {
+            IntegrationRefused(:final message) => message,
+            _ => l10n.requestUnavailable,
+          };
+        },
+      ),
+    );
+    if (!(saved ?? false)) {
+      return;
+    }
+    ref.invalidate(integrationsProvider(sellerId));
+    if (secret case final shown? when context.mounted) {
+      await _showSecret(context, l10n, shown);
+    }
+  }
+
+  /// UC-14 step 4: the old secret stops signing at once, and the new one is shown once.
+  Future<void> _replaceSecret(
+    BuildContext context,
+    WidgetRef ref,
+    Integration integration,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await _confirm(
+      context,
+      title: l10n.replaceSecretTitle,
+      body: l10n.replaceSecretBody,
+      action: l10n.replaceSecret,
+      confirmKey: 'replace-confirm',
+    );
+    if (!confirmed) {
+      return;
+    }
+    final result = await ref
+        .read(integrationsRepositoryProvider)
+        .replaceSecret(sellerId, integration.id);
+    ref.invalidate(integrationsProvider(sellerId));
+    if (result case IntegrationSaved(:final secret?)) {
+      if (context.mounted) {
+        await _showSecret(context, l10n, secret);
+      }
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(content: Text(_outcome(l10n, result, l10n.requestUnavailable))),
+    );
+  }
+
+  /// UC-14 step 5.
+  Future<void> _removeEndpoint(
+    BuildContext context,
+    WidgetRef ref,
+    Integration integration,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await _confirm(
+      context,
+      title: l10n.removeEndpointTitle,
+      body: l10n.removeEndpointBody,
+      action: l10n.removeEndpoint,
+      confirmKey: 'remove-confirm',
+    );
+    if (!confirmed) {
+      return;
+    }
+    final result = await ref
+        .read(integrationsRepositoryProvider)
+        .removeEndpoint(sellerId, integration.id);
+    messenger.showSnackBar(
+      SnackBar(content: Text(_outcome(l10n, result, l10n.endpointRemoved))),
+    );
+    ref.invalidate(integrationsProvider(sellerId));
+  }
+
+  static Future<void> _showSecret(
+    BuildContext context,
+    AppLocalizations l10n,
+    String secret,
+  ) => showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (context) => _SecretDialog(
+      title: l10n.endpointSecretTitle,
+      notice: l10n.secretShownOnce,
+      secret: secret,
+      copied: l10n.secretCopied,
+    ),
+  );
 
   /// UC-13 step 4.
   Future<void> _revoke(
@@ -260,6 +392,9 @@ class _IntegrationCard extends StatelessWidget {
     required this.onNewKey,
     required this.onRevoke,
     required this.onDelete,
+    required this.onSetEndpoint,
+    required this.onReplaceSecret,
+    required this.onRemoveEndpoint,
   });
 
   final Integration integration;
@@ -268,11 +403,15 @@ class _IntegrationCard extends StatelessWidget {
   final VoidCallback onNewKey;
   final void Function(ApiKey key) onRevoke;
   final VoidCallback onDelete;
+  final VoidCallback onSetEndpoint;
+  final VoidCallback onReplaceSecret;
+  final VoidCallback onRemoveEndpoint;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final url = integration.webhookUrl;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -313,9 +452,135 @@ class _IntegrationCard extends StatelessWidget {
                       )
                     : null,
               ),
+            const Divider(),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.webhook_outlined),
+              title: Text(
+                url == null ? l10n.webhookNone : l10n.webhookLine(url),
+              ),
+            ),
+            if (canManage)
+              Wrap(
+                spacing: 8,
+                children: [
+                  TextButton(
+                    key: Key('set-endpoint-${integration.id}'),
+                    onPressed: onSetEndpoint,
+                    child: Text(
+                      url == null ? l10n.setEndpoint : l10n.changeEndpoint,
+                    ),
+                  ),
+                  if (url != null) ...[
+                    TextButton(
+                      key: Key('replace-secret-${integration.id}'),
+                      onPressed: onReplaceSecret,
+                      child: Text(l10n.replaceSecret),
+                    ),
+                    TextButton(
+                      key: Key('remove-endpoint-${integration.id}'),
+                      onPressed: onRemoveEndpoint,
+                      child: Text(l10n.removeEndpoint),
+                    ),
+                  ],
+                ],
+              ),
           ],
         ),
       ),
+    );
+  }
+}
+
+/// The endpoint's address (FR-EV-01). [save] answers null once saved, or why not.
+class _EndpointDialog extends StatefulWidget {
+  const _EndpointDialog({required this.initial, required this.save});
+
+  final String initial;
+  final Future<String?> Function(String url) save;
+
+  @override
+  State<_EndpointDialog> createState() => _EndpointDialogState();
+}
+
+class _EndpointDialogState extends State<_EndpointDialog> {
+  final _form = GlobalKey<FormState>();
+  late final _url = TextEditingController(text: widget.initial);
+  String? _problem;
+  bool _saving = false;
+
+  @override
+  void dispose() {
+    _url.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (!(_form.currentState?.validate() ?? false)) {
+      return;
+    }
+    setState(() {
+      _saving = true;
+      _problem = null;
+    });
+    final problem = await widget.save(_url.text.trim());
+    if (!mounted) {
+      return;
+    }
+    if (problem == null) {
+      Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() {
+      _saving = false;
+      _problem = problem;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
+      title: Text(l10n.setEndpoint),
+      content: Form(
+        key: _form,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              key: const Key('endpoint-url'),
+              controller: _url,
+              autofocus: true,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: l10n.endpointUrl,
+                hintText: 'https://',
+              ),
+              validator: (value) =>
+                  isEndpointUrl(value ?? '') ? null : l10n.endpointUrlInvalid,
+            ),
+            if (_problem case final problem?) ...[
+              const SizedBox(height: 12),
+              Text(
+                problem,
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('endpoint-save'),
+          onPressed: _saving ? null : () => unawaited(_save()),
+          child: Text(l10n.save),
+        ),
+      ],
     );
   }
 }
@@ -413,15 +678,17 @@ class _NameDialogState extends State<_NameDialog> {
   }
 }
 
-/// A secret shown once, in full, with a way to copy it (UC-13 step 3, UC-14 step 3).
+/// A secret shown once, in full, with a way to copy it (UC-13 step 3, UC-14 steps 3 and 4).
 class _SecretDialog extends StatelessWidget {
   const _SecretDialog({
     required this.title,
+    required this.notice,
     required this.secret,
     required this.copied,
   });
 
   final String title;
+  final String notice;
   final String secret;
   final String copied;
 
@@ -434,7 +701,7 @@ class _SecretDialog extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(l10n.apiKeyShownOnce),
+          Text(notice),
           const SizedBox(height: 12),
           SelectableText(
             secret,

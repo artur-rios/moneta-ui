@@ -3,6 +3,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'api_key_view.dart';
+import 'webhook_endpoint_view.dart';
 
 part 'integration_view.g.dart';
 
@@ -12,7 +13,13 @@ part 'integration_view.g.dart';
   disallowUnrecognizedKeys: true,
 )
 class IntegrationView {
-  const IntegrationView({this.id, this.name, this.deletedAt, this.keys});
+  const IntegrationView({
+    this.id,
+    this.name,
+    this.deletedAt,
+    this.keys,
+    this.webhookEndpoint,
+  });
 
   factory IntegrationView.fromJson(Map<String, Object?> json) =>
       _$IntegrationViewFromJson(json);
@@ -32,6 +39,9 @@ class IntegrationView {
 
   @JsonKey(includeIfNull: false)
   final List<ApiKeyView>? keys;
+
+  @JsonKey(includeIfNull: false)
+  final WebhookEndpointView? webhookEndpoint;
 
   static DateTime? _read_deletedAt(Object? value) =>
       value == null ? null : DateTime.parse(value as String).toUtc();
