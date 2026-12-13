@@ -914,6 +914,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This member is no longer in the seller.'**
   String get memberNotFound;
+
+  /// UC-07: the seller's settings page.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settingsTitle;
+
+  /// UC-07 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Owners and Admins can change the settings.'**
+  String get settingsReadOnly;
+
+  /// UC-07: the tax number field.
+  ///
+  /// In en, this message translates to:
+  /// **'Tax number (CNPJ or CPF in Brazil)'**
+  String get settingsTaxNumberLabel;
+
+  /// UC-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspension period (days)'**
+  String get settingsSuspensionLabel;
+
+  /// UC-07, FR-ST-05.
+  ///
+  /// In en, this message translates to:
+  /// **'How long an unpaid subscription stays suspended before it is canceled: 1 to 90 days. A new period applies to subscriptions suspended from now on.'**
+  String get settingsSuspensionHelp;
+
+  /// UC-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention period (years)'**
+  String get settingsRetentionLabel;
+
+  /// UC-07, FR-ST-06.
+  ///
+  /// In en, this message translates to:
+  /// **'How long bills, payments, refunds and receipts are kept before they are deleted: at least 5 years.'**
+  String get settingsRetentionHelp;
+
+  /// UC-07, FR-ST-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers may type coupon codes on the checkout'**
+  String get settingsCouponCodes;
+
+  /// UC-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings saved.'**
+  String get settingsSaved;
+
+  /// UC-07 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid CNPJ or CPF'**
+  String get settingsTaxNumberInvalid;
+
+  /// UC-07.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 32 characters'**
+  String get settingsTaxNumberTooLong;
+
+  /// UC-07 AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 1 and 90 days'**
+  String get settingsSuspensionRange;
+
+  /// UC-07 AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Between 5 and 100 years'**
+  String get settingsRetentionRange;
+
+  /// UC-07 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn invoices off before clearing the tax number.'**
+  String get settingsTaxNumberNeeded;
 }
 
 class _AppLocalizationsDelegate

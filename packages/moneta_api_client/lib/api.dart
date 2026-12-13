@@ -12,7 +12,8 @@ import 'exports.dart'
         MeClient,
         PlatformSellerInvitationsClient,
         PlatformSellersClient,
-        SellerMembersClient;
+        SellerMembersClient,
+        SellerSettingsClient;
 
 export 'exports.dart';
 
@@ -44,4 +45,6 @@ final class Api {
       clients.PlatformSellersClient(_client);
   late final clients.SellerMembersClient sellerMembers =
       clients.SellerMembersClient(_client);
+  late final clients.SellerSettingsClient sellerSettings =
+      clients.SellerSettingsClient(_client);
 }

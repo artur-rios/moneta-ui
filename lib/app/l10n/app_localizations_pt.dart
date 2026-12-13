@@ -484,6 +484,53 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get memberNotFound => 'Este membro não está mais no vendedor.';
+
+  @override
+  String get settingsTitle => 'Configurações';
+
+  @override
+  String get settingsReadOnly =>
+      'Só Proprietários e Administradores podem alterar as configurações.';
+
+  @override
+  String get settingsTaxNumberLabel => 'Número fiscal (CNPJ ou CPF no Brasil)';
+
+  @override
+  String get settingsSuspensionLabel => 'Período de suspensão (dias)';
+
+  @override
+  String get settingsSuspensionHelp =>
+      'Quanto tempo uma assinatura não paga fica suspensa antes de ser cancelada: de 1 a 90 dias. Um novo período vale para as assinaturas suspensas daqui em diante.';
+
+  @override
+  String get settingsRetentionLabel => 'Período de retenção (anos)';
+
+  @override
+  String get settingsRetentionHelp =>
+      'Por quanto tempo cobranças, pagamentos, reembolsos e recibos são guardados antes de serem apagados: pelo menos 5 anos.';
+
+  @override
+  String get settingsCouponCodes =>
+      'Clientes podem digitar códigos de cupom no checkout';
+
+  @override
+  String get settingsSaved => 'Configurações salvas.';
+
+  @override
+  String get settingsTaxNumberInvalid => 'Informe um CNPJ ou CPF válido';
+
+  @override
+  String get settingsTaxNumberTooLong => 'No máximo 32 caracteres';
+
+  @override
+  String get settingsSuspensionRange => 'Entre 1 e 90 dias';
+
+  @override
+  String get settingsRetentionRange => 'Entre 5 e 100 anos';
+
+  @override
+  String get settingsTaxNumberNeeded =>
+      'Desligue as notas fiscais antes de apagar o número fiscal.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
