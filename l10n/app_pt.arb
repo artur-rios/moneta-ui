@@ -135,5 +135,19 @@
   "teamLeft": "Você saiu de {seller}.",
   "teamLastOwner": "O vendedor precisa manter um Proprietário: torne outro membro Proprietário antes.",
   "noLongerMember": "Você não é mais membro deste vendedor.",
-  "memberNotFound": "Este membro não está mais no vendedor."
+  "memberNotFound": "Este membro não está mais no vendedor.",
+  "settingsTitle": "Configurações",
+  "settingsReadOnly": "Só Proprietários e Administradores podem alterar as configurações.",
+  "settingsTaxNumberLabel": "Número fiscal (CNPJ ou CPF no Brasil)",
+  "settingsSuspensionLabel": "Período de suspensão (dias)",
+  "settingsSuspensionHelp": "Quanto tempo uma assinatura não paga fica suspensa antes de ser cancelada: de 1 a 90 dias. Um novo período vale para as assinaturas suspensas daqui em diante.",
+  "settingsRetentionLabel": "Período de retenção (anos)",
+  "settingsRetentionHelp": "Por quanto tempo cobranças, pagamentos, reembolsos e recibos são guardados antes de serem apagados: pelo menos 5 anos.",
+  "settingsCouponCodes": "Clientes podem digitar códigos de cupom no checkout",
+  "settingsSaved": "Configurações salvas.",
+  "settingsTaxNumberInvalid": "Informe um CNPJ ou CPF válido",
+  "settingsTaxNumberTooLong": "No máximo 32 caracteres",
+  "settingsSuspensionRange": "Entre 1 e 90 dias",
+  "settingsRetentionRange": "Entre 5 e 100 anos",
+  "settingsTaxNumberNeeded": "Desligue as notas fiscais antes de apagar o número fiscal."
 }

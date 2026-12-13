@@ -484,4 +484,51 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get memberNotFound => 'This member is no longer in the seller.';
+
+  @override
+  String get settingsTitle => 'Settings';
+
+  @override
+  String get settingsReadOnly =>
+      'Only Owners and Admins can change the settings.';
+
+  @override
+  String get settingsTaxNumberLabel => 'Tax number (CNPJ or CPF in Brazil)';
+
+  @override
+  String get settingsSuspensionLabel => 'Suspension period (days)';
+
+  @override
+  String get settingsSuspensionHelp =>
+      'How long an unpaid subscription stays suspended before it is canceled: 1 to 90 days. A new period applies to subscriptions suspended from now on.';
+
+  @override
+  String get settingsRetentionLabel => 'Retention period (years)';
+
+  @override
+  String get settingsRetentionHelp =>
+      'How long bills, payments, refunds and receipts are kept before they are deleted: at least 5 years.';
+
+  @override
+  String get settingsCouponCodes =>
+      'Customers may type coupon codes on the checkout';
+
+  @override
+  String get settingsSaved => 'Settings saved.';
+
+  @override
+  String get settingsTaxNumberInvalid => 'Enter a valid CNPJ or CPF';
+
+  @override
+  String get settingsTaxNumberTooLong => 'At most 32 characters';
+
+  @override
+  String get settingsSuspensionRange => 'Between 1 and 90 days';
+
+  @override
+  String get settingsRetentionRange => 'Between 5 and 100 years';
+
+  @override
+  String get settingsTaxNumberNeeded =>
+      'Turn invoices off before clearing the tax number.';
 }

@@ -118,10 +118,21 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
         const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: OutlinedButton(
-            key: const Key('open-team'),
-            onPressed: () => context.go('/sellers/${seller.id}/members'),
-            child: Text(l10n.teamTitle),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              OutlinedButton(
+                key: const Key('open-team'),
+                onPressed: () => context.go('/sellers/${seller.id}/members'),
+                child: Text(l10n.teamTitle),
+              ),
+              OutlinedButton(
+                key: const Key('open-settings'),
+                onPressed: () => context.go('/sellers/${seller.id}/settings'),
+                child: Text(l10n.settingsTitle),
+              ),
+            ],
           ),
         ),
         const SizedBox(height: 24),

@@ -40,3 +40,7 @@ All notable changes to this project are documented here. The format follows
   role or removes them from the member's menu, and every member can leave the seller, even a suspended one. A change
   that would leave the seller without an Owner says to make another member an Owner first; someone removed who opens
   the seller is told they are no longer a member, and their sellers are read again.
+- A seller's settings (UC-07, moneta-docs#8) at `/sellers/<id>/settings`, linked from the seller area: name, country,
+  tax number, suspension and retention periods, and whether customers may type coupon codes. Owners and Admins of an
+  active seller change and save them, each refused field saying why; Viewers, and everyone while the seller is
+  suspended, see them read-only.
