@@ -72,3 +72,7 @@ All notable changes to this project are documented here. The format follows
   its discount, duration, expiry, products and uses, for any member. Owners and Admins of an active seller create a
   coupon (a code; a percentage or a fixed amount in BRL or USD; once, a number of periods or forever; an optional
   expiry day, limit of uses and products) and archive it after confirming.
+- The integrations page (UC-13, moneta-docs#17) at `/sellers/<id>/integrations`, linked from the seller's area: each
+  integration with its active API keys (prefix, creation and last use, never the key), for any member. Owners and
+  Admins of an active seller create an integration, create a key, shown once with a way to copy it, revoke a key and
+  delete an integration, each after confirming.

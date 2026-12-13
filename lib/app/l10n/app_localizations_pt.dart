@@ -887,6 +887,90 @@ class AppLocalizationsPt extends AppLocalizations {
   String archiveCouponTitle(String code) {
     return 'Arquivar $code?';
   }
+
+  @override
+  String get integrationsTitle => 'Integrações';
+
+  @override
+  String get integrationsNone => 'Nenhuma integração ainda.';
+
+  @override
+  String get integrationsReadOnly =>
+      'Só Proprietários e Administradores podem alterar as integrações.';
+
+  @override
+  String get newIntegration => 'Nova integração';
+
+  @override
+  String get integrationName => 'Nome do aplicativo';
+
+  @override
+  String get integrationNameRequired => 'Informe o nome do aplicativo.';
+
+  @override
+  String get integrationNameTooLong => 'Use no máximo 100 caracteres.';
+
+  @override
+  String get integrationKeysNone => 'Nenhuma chave de API ativa.';
+
+  @override
+  String get newApiKey => 'Nova chave de API';
+
+  @override
+  String get apiKeyCreatedTitle => 'Sua nova chave de API';
+
+  @override
+  String get apiKeyShownOnce =>
+      'Copie esta chave agora: ela não será mostrada de novo.';
+
+  @override
+  String get apiKeyCopied => 'Chave de API copiada.';
+
+  @override
+  String get apiKeyDone => 'Já copiei';
+
+  @override
+  String apiKeyLine(String prefix, String created, String used) {
+    return '$prefix… · criada em $created · $used';
+  }
+
+  @override
+  String apiKeyLastUsed(String date) {
+    return 'Último uso em $date';
+  }
+
+  @override
+  String get apiKeyNeverUsed => 'Nunca usada';
+
+  @override
+  String get revokeApiKey => 'Revogar';
+
+  @override
+  String revokeApiKeyTitle(String prefix) {
+    return 'Revogar $prefix…?';
+  }
+
+  @override
+  String get revokeApiKeyBody =>
+      'Os aplicativos que usam esta chave são recusados a partir da próxima requisição.';
+
+  @override
+  String get apiKeyRevoked => 'Chave de API revogada.';
+
+  @override
+  String get deleteIntegration => 'Excluir';
+
+  @override
+  String deleteIntegrationTitle(String name) {
+    return 'Excluir $name?';
+  }
+
+  @override
+  String get deleteIntegrationBody =>
+      'Suas chaves de API são revogadas, e nada mais é entregue a ela.';
+
+  @override
+  String get integrationDeleted => 'Integração excluída.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

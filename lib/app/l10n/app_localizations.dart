@@ -1592,6 +1592,150 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Archive {code}?'**
   String archiveCouponTitle(String code);
+
+  /// UC-13: the integrations page.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrations'**
+  String get integrationsTitle;
+
+  /// UC-13 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'No integrations yet.'**
+  String get integrationsNone;
+
+  /// UC-13 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Owners and Admins can change integrations.'**
+  String get integrationsReadOnly;
+
+  /// UC-13 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'New integration'**
+  String get newIntegration;
+
+  /// UC-13 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'App name'**
+  String get integrationName;
+
+  /// UC-13 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the app\'s name.'**
+  String get integrationNameRequired;
+
+  /// UC-13 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at most 100 characters.'**
+  String get integrationNameTooLong;
+
+  /// UC-13 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'No active API keys.'**
+  String get integrationKeysNone;
+
+  /// UC-13 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'New API key'**
+  String get newApiKey;
+
+  /// UC-13 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Your new API key'**
+  String get apiKeyCreatedTitle;
+
+  /// UC-13 step 3, AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this key now: it will not be shown again.'**
+  String get apiKeyShownOnce;
+
+  /// UC-13 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'API key copied.'**
+  String get apiKeyCopied;
+
+  /// UC-13 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'I copied it'**
+  String get apiKeyDone;
+
+  /// An API key in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{prefix}… · created {created} · {used}'**
+  String apiKeyLine(String prefix, String created, String used);
+
+  /// When an API key was last used.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String apiKeyLastUsed(String date);
+
+  /// An API key no app has used.
+  ///
+  /// In en, this message translates to:
+  /// **'Never used'**
+  String get apiKeyNeverUsed;
+
+  /// UC-13 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get revokeApiKey;
+
+  /// UC-13 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke {prefix}…?'**
+  String revokeApiKeyTitle(String prefix);
+
+  /// UC-13 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Apps using this key are refused from their next request on.'**
+  String get revokeApiKeyBody;
+
+  /// UC-13 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'API key revoked.'**
+  String get apiKeyRevoked;
+
+  /// UC-13 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get deleteIntegration;
+
+  /// UC-13 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete {name}?'**
+  String deleteIntegrationTitle(String name);
+
+  /// UC-13 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Its API keys are revoked, and nothing is delivered to it any more.'**
+  String get deleteIntegrationBody;
+
+  /// UC-13 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Integration deleted.'**
+  String get integrationDeleted;
 }
 
 class _AppLocalizationsDelegate

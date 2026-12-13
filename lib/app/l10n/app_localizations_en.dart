@@ -884,4 +884,88 @@ class AppLocalizationsEn extends AppLocalizations {
   String archiveCouponTitle(String code) {
     return 'Archive $code?';
   }
+
+  @override
+  String get integrationsTitle => 'Integrations';
+
+  @override
+  String get integrationsNone => 'No integrations yet.';
+
+  @override
+  String get integrationsReadOnly =>
+      'Only Owners and Admins can change integrations.';
+
+  @override
+  String get newIntegration => 'New integration';
+
+  @override
+  String get integrationName => 'App name';
+
+  @override
+  String get integrationNameRequired => 'Enter the app\'s name.';
+
+  @override
+  String get integrationNameTooLong => 'Use at most 100 characters.';
+
+  @override
+  String get integrationKeysNone => 'No active API keys.';
+
+  @override
+  String get newApiKey => 'New API key';
+
+  @override
+  String get apiKeyCreatedTitle => 'Your new API key';
+
+  @override
+  String get apiKeyShownOnce =>
+      'Copy this key now: it will not be shown again.';
+
+  @override
+  String get apiKeyCopied => 'API key copied.';
+
+  @override
+  String get apiKeyDone => 'I copied it';
+
+  @override
+  String apiKeyLine(String prefix, String created, String used) {
+    return '$prefix… · created $created · $used';
+  }
+
+  @override
+  String apiKeyLastUsed(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get apiKeyNeverUsed => 'Never used';
+
+  @override
+  String get revokeApiKey => 'Revoke';
+
+  @override
+  String revokeApiKeyTitle(String prefix) {
+    return 'Revoke $prefix…?';
+  }
+
+  @override
+  String get revokeApiKeyBody =>
+      'Apps using this key are refused from their next request on.';
+
+  @override
+  String get apiKeyRevoked => 'API key revoked.';
+
+  @override
+  String get deleteIntegration => 'Delete';
+
+  @override
+  String deleteIntegrationTitle(String name) {
+    return 'Delete $name?';
+  }
+
+  @override
+  String get deleteIntegrationBody =>
+      'Its API keys are revoked, and nothing is delivered to it any more.';
+
+  @override
+  String get integrationDeleted => 'Integration deleted.';
 }
