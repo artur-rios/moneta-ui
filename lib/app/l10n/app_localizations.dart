@@ -998,6 +998,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Turn invoices off before clearing the tax number.'**
   String get settingsTaxNumberNeeded;
+
+  /// A seller's payment accounts page (UC-08).
+  ///
+  /// In en, this message translates to:
+  /// **'Payment accounts'**
+  String get paymentAccountsTitle;
+
+  /// UC-08.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment account is connected yet.'**
+  String get paymentAccountsNone;
+
+  /// UC-08 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Owners can connect and change payment accounts.'**
+  String get paymentAccountsReadOnly;
+
+  /// UC-08 step 1: the companies not connected yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect an account'**
+  String get paymentAccountsConnectOne;
+
+  /// FR-PA-06.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification address: register it at the company'**
+  String get paymentAccountsNotificationAddress;
+
+  /// UC-08.
+  ///
+  /// In en, this message translates to:
+  /// **'Address copied'**
+  String get paymentAccountsAddressCopied;
+
+  /// Copies a value.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get copy;
+
+  /// A way to pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Card'**
+  String get methodCard;
+
+  /// A way to pay.
+  ///
+  /// In en, this message translates to:
+  /// **'Pix'**
+  String get methodPix;
+
+  /// Connects a payment account (UC-08).
+  ///
+  /// In en, this message translates to:
+  /// **'Connect'**
+  String get connect;
+
+  /// UC-08 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect {company}'**
+  String connectTitle(String company);
+
+  /// FR-PA-04, FR-PA-05.
+  ///
+  /// In en, this message translates to:
+  /// **'Secrets are stored encrypted, and only their last four characters are ever shown.'**
+  String get connectSecretsNote;
+
+  /// UC-08 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'This seller already has an account at this company. Replace its credentials instead.'**
+  String get connectCompanyTaken;
+
+  /// UC-08 AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'The company rejected these credentials.'**
+  String get connectRejected;
+
+  /// UC-08 AF-06.
+  ///
+  /// In en, this message translates to:
+  /// **'These are live credentials. Outside production, connect the company\'s sandbox or test account.'**
+  String get connectLiveOutsideProduction;
+
+  /// UC-08 AF-06.
+  ///
+  /// In en, this message translates to:
+  /// **'These are sandbox or test credentials. In production, connect the company\'s live account.'**
+  String get connectSandboxInProduction;
+
+  /// FR-PA-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Moneta cannot take payments through this account: it takes no cards in BRL or USD.'**
+  String get connectNothingToServe;
+
+  /// UC-08 AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'The company could not be reached. Try again later.'**
+  String get connectCompanyUnavailable;
 }
 
 class _AppLocalizationsDelegate

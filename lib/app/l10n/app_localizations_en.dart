@@ -531,4 +531,68 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsTaxNumberNeeded =>
       'Turn invoices off before clearing the tax number.';
+
+  @override
+  String get paymentAccountsTitle => 'Payment accounts';
+
+  @override
+  String get paymentAccountsNone => 'No payment account is connected yet.';
+
+  @override
+  String get paymentAccountsReadOnly =>
+      'Only Owners can connect and change payment accounts.';
+
+  @override
+  String get paymentAccountsConnectOne => 'Connect an account';
+
+  @override
+  String get paymentAccountsNotificationAddress =>
+      'Notification address: register it at the company';
+
+  @override
+  String get paymentAccountsAddressCopied => 'Address copied';
+
+  @override
+  String get copy => 'Copy';
+
+  @override
+  String get methodCard => 'Card';
+
+  @override
+  String get methodPix => 'Pix';
+
+  @override
+  String get connect => 'Connect';
+
+  @override
+  String connectTitle(String company) {
+    return 'Connect $company';
+  }
+
+  @override
+  String get connectSecretsNote =>
+      'Secrets are stored encrypted, and only their last four characters are ever shown.';
+
+  @override
+  String get connectCompanyTaken =>
+      'This seller already has an account at this company. Replace its credentials instead.';
+
+  @override
+  String get connectRejected => 'The company rejected these credentials.';
+
+  @override
+  String get connectLiveOutsideProduction =>
+      'These are live credentials. Outside production, connect the company\'s sandbox or test account.';
+
+  @override
+  String get connectSandboxInProduction =>
+      'These are sandbox or test credentials. In production, connect the company\'s live account.';
+
+  @override
+  String get connectNothingToServe =>
+      'Moneta cannot take payments through this account: it takes no cards in BRL or USD.';
+
+  @override
+  String get connectCompanyUnavailable =>
+      'The company could not be reached. Try again later.';
 }

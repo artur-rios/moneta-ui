@@ -10,6 +10,8 @@ import 'exports.dart'
         HealthCheckClient,
         InvitationsClient,
         MeClient,
+        PaymentAccountsClient,
+        PaymentCompaniesClient,
         PlatformSellerInvitationsClient,
         PlatformSellersClient,
         SellerMembersClient,
@@ -39,6 +41,10 @@ final class Api {
     _client,
   );
   late final clients.MeClient me = clients.MeClient(_client);
+  late final clients.PaymentAccountsClient paymentAccounts =
+      clients.PaymentAccountsClient(_client);
+  late final clients.PaymentCompaniesClient paymentCompanies =
+      clients.PaymentCompaniesClient(_client);
   late final clients.PlatformSellerInvitationsClient platformSellerInvitations =
       clients.PlatformSellerInvitationsClient(_client);
   late final clients.PlatformSellersClient platformSellers =
