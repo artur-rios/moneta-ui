@@ -2,7 +2,10 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/app/config.dart';
+import 'package:moneta_ui/app/session/session_controller.dart';
 import 'package:moneta_ui/shared/api.dart';
+
+import '../support/fake_api.dart';
 
 void main() {
   test('given the configured address, when the client is built, then it calls that address', () {
@@ -23,5 +26,80 @@ void main() {
 
   test('given no build setting, when the config is read, then the local API is used', () {
     expect(AppConfig.fromEnvironment().apiUrl, 'http://localhost:8080');
+  });
+
+  group('the session', () {
+    late FakeApi api;
+    late ProviderContainer container;
+
+    void open({MemorySessionStore? store}) {
+      api = FakeApi();
+      container = ProviderContainer(
+        overrides: fakeApiOverrides(api, store: store, session: store?.session),
+      );
+      addTearDown(container.dispose);
+    }
+
+    test('given a signed-in session, when the API is called, then its token is sent', () async {
+      open(store: MemorySessionStore(testSession()));
+      api.on('GET /x', const FakeResponse(200));
+
+      await container.read(dioProvider).get<Object?>('/x');
+
+      expect(api.requests.single.headers['Authorization'], 'Bearer token-1');
+    });
+
+    test(
+      'given nobody signed in, when the API is called, then no token is sent',
+      () async {
+        open();
+        api.on('GET /x', const FakeResponse(200));
+
+        await container.read(dioProvider).get<Object?>('/x');
+
+        expect(
+          api.requests.single.headers.containsKey('Authorization'),
+          isFalse,
+        );
+      },
+    );
+
+    test('given a signed-in session, when the API refuses its token, then the session ends', () async {
+      final store = MemorySessionStore(testSession());
+      open(store: store);
+      api.on('GET /x', const FakeResponse(401));
+
+      await expectLater(
+        container.read(dioProvider).get<Object?>('/x'),
+        throwsA(isA<Object>()),
+      );
+      await Future<void>.delayed(Duration.zero);
+
+      expect(container.read(sessionProvider), isNull);
+      expect(store.session, isNull);
+    });
+
+    test('given a failed call, when its failure is read, then the status and errors come out', () async {
+      open();
+      api.on(
+        'GET /x',
+        FakeResponse(409, envelope(null, errors: ['Already open.'])),
+      );
+
+      final failure = await container
+          .read(dioProvider)
+          .get<Object?>('/x')
+          .then<ApiFailure?>((_) => null, onError: ApiFailure.from);
+
+      expect(failure?.status, 409);
+      expect(failure?.has('Already open.'), isTrue);
+    });
+
+    test(
+      'given no answer at all, when its failure is read, then the status is 0',
+      () {
+        expect(ApiFailure.from(StateError('offline')).status, 0);
+      },
+    );
   });
 }

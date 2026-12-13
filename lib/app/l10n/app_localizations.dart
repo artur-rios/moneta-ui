@@ -134,6 +134,342 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Go to the home page'**
   String get goHome;
+
+  /// The sign-in page's title and button.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signIn;
+
+  /// The button that ends the session.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out'**
+  String get signOut;
+
+  /// The email field's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get emailLabel;
+
+  /// The password field's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get passwordLabel;
+
+  /// Under the sign-in title: Moneta's accounts are Heimdall's.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with your Heimdall account.'**
+  String get signInIntro;
+
+  /// The second-factor step's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Two-step verification'**
+  String get twoFactorTitle;
+
+  /// The second-factor step's instructions.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code from your authenticator app, or the one emailed to you.'**
+  String get twoFactorIntro;
+
+  /// The second-factor code field's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get codeLabel;
+
+  /// The recovery code field's label.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery code'**
+  String get recoveryCodeLabel;
+
+  /// Switches the second-factor step to a recovery code.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a recovery code'**
+  String get useRecoveryCode;
+
+  /// Switches the second-factor step back to a code.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a code'**
+  String get useCode;
+
+  /// The second-factor step's button.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get verify;
+
+  /// Asks Heimdall to email the code again.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the code again'**
+  String get resendCode;
+
+  /// Shown after the code was sent again.
+  ///
+  /// In en, this message translates to:
+  /// **'If the code was emailed, a new one is on its way.'**
+  String get codeResent;
+
+  /// Back to the email and password.
+  ///
+  /// In en, this message translates to:
+  /// **'Start over'**
+  String get startOver;
+
+  /// Sign-in refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The email or password is incorrect.'**
+  String get signInInvalidCredentials;
+
+  /// Second factor refused.
+  ///
+  /// In en, this message translates to:
+  /// **'The code is incorrect or was already used, or the verification expired.'**
+  String get signInCodeRejected;
+
+  /// An account Heimdall accepted that Moneta does not serve.
+  ///
+  /// In en, this message translates to:
+  /// **'This account has no access to Moneta.'**
+  String get signInNoAccess;
+
+  /// Heimdall restricted the account's processing.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account\'s data processing is restricted, so Moneta cannot be used. Manage your account in Heimdall.'**
+  String get signInRestricted;
+
+  /// Rate limited.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again in a few minutes.'**
+  String get signInTooMany;
+
+  /// The API refused the form as incomplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in every field.'**
+  String get signInInvalidRequest;
+
+  /// Heimdall or the API could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in is unavailable right now. Try again later.'**
+  String get signInUnavailable;
+
+  /// A required field left empty.
+  ///
+  /// In en, this message translates to:
+  /// **'Required'**
+  String get fieldRequired;
+
+  /// The platform pages' section name.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform'**
+  String get platformTitle;
+
+  /// Platform → Seller invitations' title.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller invitations'**
+  String get sellerInvitationsTitle;
+
+  /// Under the seller invitations' title.
+  ///
+  /// In en, this message translates to:
+  /// **'Invite a person to create a seller and become its first Owner. The link works for 7 days.'**
+  String get sellerInvitationsIntro;
+
+  /// The invitation form's field.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitee\'s email'**
+  String get inviteEmailLabel;
+
+  /// The invitation form's button.
+  ///
+  /// In en, this message translates to:
+  /// **'Send invitation'**
+  String get sendInvitation;
+
+  /// After an invitation was sent.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation sent to {email}.'**
+  String invitationSent(String email);
+
+  /// The address was refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get invitationEmailInvalid;
+
+  /// The dialog when the address has an open invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation already open'**
+  String get invitationAlreadyOpenTitle;
+
+  /// The dialog's question.
+  ///
+  /// In en, this message translates to:
+  /// **'{email} already has an open invitation. Revoke it and send a new one?'**
+  String invitationAlreadyOpenBody(String email);
+
+  /// The dialog's confirming button.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke and send again'**
+  String get revokeAndResend;
+
+  /// Closes a dialog without doing anything.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// Heimdall could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Heimdall is unavailable, so nothing was sent. Try again later.'**
+  String get heimdallUnavailable;
+
+  /// Heimdall refused Moneta's application.
+  ///
+  /// In en, this message translates to:
+  /// **'Heimdall refused the invitation. In Heimdall, allow Moneta\'s application to send registration invitations, and keep Moneta\'s scope invite-only.'**
+  String get heimdallRefused;
+
+  /// The API could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'Moneta is unavailable right now. Try again later.'**
+  String get requestUnavailable;
+
+  /// Revokes an open invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke'**
+  String get revoke;
+
+  /// The revoke confirmation's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoke this invitation?'**
+  String get revokeTitle;
+
+  /// The revoke confirmation's text.
+  ///
+  /// In en, this message translates to:
+  /// **'The link sent to {email} stops working at once.'**
+  String revokeBody(String email);
+
+  /// After an invitation was revoked.
+  ///
+  /// In en, this message translates to:
+  /// **'Invitation revoked.'**
+  String get invitationRevoked;
+
+  /// Revoking a used invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was already used.'**
+  String get invitationAlreadyUsed;
+
+  /// Revoking a revoked invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was already revoked.'**
+  String get invitationAlreadyRevoked;
+
+  /// Revoking an expired invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has already expired.'**
+  String get invitationAlreadyExpired;
+
+  /// Revoking an unknown invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation no longer exists.'**
+  String get invitationNotFound;
+
+  /// The empty list.
+  ///
+  /// In en, this message translates to:
+  /// **'No seller invitations yet.'**
+  String get noInvitations;
+
+  /// An open invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get stateOpen;
+
+  /// An accepted invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get stateAccepted;
+
+  /// A revoked invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Revoked'**
+  String get stateRevoked;
+
+  /// An expired invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get stateExpired;
+
+  /// An invitation's expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String expiresOn(String date);
+
+  /// Moneta's email waits for Hermes (UC-01 AF-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Email not sent yet'**
+  String get emailNotYetSent;
+
+  /// Moneta's email was given up.
+  ///
+  /// In en, this message translates to:
+  /// **'Email could not be sent'**
+  String get emailGivenUp;
+
+  /// Heimdall found the address registered.
+  ///
+  /// In en, this message translates to:
+  /// **'Already has an account'**
+  String get alreadyRegistered;
+
+  /// The list failed.
+  ///
+  /// In en, this message translates to:
+  /// **'The invitations could not be loaded.'**
+  String get listUnavailable;
+
+  /// Retries a failed load.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get retry;
 }
 
 class _AppLocalizationsDelegate
