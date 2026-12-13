@@ -106,5 +106,14 @@
   "sellerNotFound": "Este vendedor não existe.",
   "sellerAlreadySuspended": "Este vendedor já está suspenso.",
   "sellerAlreadyActive": "Este vendedor já está ativo.",
-  "sellerSuspendedReadOnly": "O operador do Moneta suspendeu este vendedor. Você pode ver tudo, mas não pode alterar nada até que ele seja reativado."
+  "sellerSuspendedReadOnly": "O operador do Moneta suspendeu este vendedor. Você pode ver tudo, mas não pode alterar nada até que ele seja reativado.",
+  "teamTitle": "Equipe",
+  "teamMembers": "Membros",
+  "teamOpenInvitations": "Convites em aberto",
+  "teamNoInvitations": "Nenhum convite em aberto.",
+  "teamRoleLabel": "Papel",
+  "teamAlreadyMember": "Este endereço já é membro do vendedor.",
+  "teamAlreadyInvited": "Este endereço já tem um convite em aberto.",
+  "teamRoleForbids": "Seu papel não permite isso.",
+  "teamHeimdallRefused": "O Heimdall recusou o convite, então ele não foi enviado. Fale com o operador do Moneta."
 }

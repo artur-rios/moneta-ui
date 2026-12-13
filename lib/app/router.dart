@@ -6,6 +6,7 @@ import '../features/sellers/presentation/invitation_screen.dart';
 import '../features/sellers/presentation/platform_sellers_screen.dart';
 import '../features/sellers/presentation/seller_home_screen.dart';
 import '../features/sellers/presentation/seller_invitations_screen.dart';
+import '../features/team/presentation/team_screen.dart';
 import '../shared/session/session.dart';
 import '../shared/session/session_controller.dart';
 import '../shared/session/sign_in_screen.dart';
@@ -60,6 +61,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sellers/:sellerId',
         builder: (context, state) =>
             SellerHomeScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/members',
+        builder: (context, state) =>
+            TeamScreen(sellerId: state.pathParameters['sellerId']!),
       ),
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),

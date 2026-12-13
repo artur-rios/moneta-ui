@@ -115,6 +115,15 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
             ),
           ),
         ],
+        const SizedBox(height: 16),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: OutlinedButton(
+            key: const Key('open-team'),
+            onPressed: () => context.go('/sellers/${seller.id}/members'),
+            child: Text(l10n.teamTitle),
+          ),
+        ),
         const SizedBox(height: 24),
         Text(l10n.sellerFirstSteps, style: text.titleMedium),
         const SizedBox(height: 8),
