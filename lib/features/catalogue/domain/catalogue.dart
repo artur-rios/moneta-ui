@@ -138,3 +138,95 @@ abstract interface class CatalogueRepository {
 
   Future<PriceResult> archivePrice(String sellerId, String priceId);
 }
+
+/// A seller's coupon (UC-18): a percentage or a fixed amount off, for once, a number of periods or forever. It never
+/// changes; [products] empty means every product.
+class Coupon {
+  const Coupon({
+    required this.id,
+    required this.code,
+    required this.percentOff,
+    required this.amountOff,
+    required this.currency,
+    required this.duration,
+    required this.durationPeriods,
+    required this.expiresAt,
+    required this.maxUses,
+    required this.uses,
+    required this.archivedAt,
+    required this.products,
+  });
+
+  final String id;
+  final String code;
+  final num? percentOff;
+
+  /// In minor units of [currency].
+  final int? amountOff;
+  final String? currency;
+
+  /// `Once`, `Repeating` or `Forever`.
+  final String duration;
+  final int? durationPeriods;
+  final DateTime? expiresAt;
+  final int? maxUses;
+  final int uses;
+  final DateTime? archivedAt;
+  final List<String> products;
+
+  bool get archived => archivedAt != null;
+}
+
+/// A coupon to create.
+class CouponDraft {
+  const CouponDraft({
+    required this.code,
+    required this.percentOff,
+    required this.amountOff,
+    required this.currency,
+    required this.duration,
+    required this.durationPeriods,
+    required this.expiresAt,
+    required this.maxUses,
+    required this.products,
+  });
+
+  final String code;
+  final num? percentOff;
+  final int? amountOff;
+  final String? currency;
+  final String duration;
+  final int? durationPeriods;
+  final DateTime? expiresAt;
+  final int? maxUses;
+  final List<String> products;
+}
+
+/// Creating or archiving a coupon.
+sealed class CouponResult {
+  const CouponResult();
+}
+
+final class CouponSaved extends CouponResult {
+  const CouponSaved();
+}
+
+/// The API refused it; [message] says why, as the API wrote it.
+final class CouponRefused extends CouponResult {
+  const CouponRefused(this.message);
+
+  final String message;
+}
+
+final class CouponUnavailable extends CouponResult {
+  const CouponUnavailable();
+}
+
+/// `/api/sellers/{sellerId}/coupons`.
+abstract interface class CouponsRepository {
+  Future<List<Coupon>> coupons(String sellerId);
+
+  Future<CouponResult> create(String sellerId, CouponDraft draft);
+
+  Future<CouponResult> archive(String sellerId, String couponId);
+}

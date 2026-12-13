@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
@@ -54,6 +55,15 @@ class CatalogueScreen extends ConsumerWidget {
       children: [
         if (membership != null) Text(membership.name, style: text.labelLarge),
         Text(l10n.catalogueTitle, style: text.headlineMedium),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const Key('open-coupons'),
+            icon: const Icon(Icons.local_offer_outlined),
+            label: Text(l10n.couponsTitle),
+            onPressed: () => context.go('/sellers/$sellerId/coupons'),
+          ),
+        ),
         const SizedBox(height: 8),
         if (membership != null && !membership.active)
           Text(l10n.sellerSuspendedReadOnly)

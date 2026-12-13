@@ -7,6 +7,7 @@ import 'exports.dart'
     show
         AboutClient,
         AuthClient,
+        CouponsClient,
         HealthCheckClient,
         InvitationsClient,
         MeClient,
@@ -37,6 +38,7 @@ final class Api {
 
   late final clients.AboutClient about = clients.AboutClient(_client);
   late final clients.AuthClient auth = clients.AuthClient(_client);
+  late final clients.CouponsClient coupons = clients.CouponsClient(_client);
   late final clients.HealthCheckClient healthCheck = clients.HealthCheckClient(
     _client,
   );
