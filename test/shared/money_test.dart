@@ -40,4 +40,24 @@ void main() {
       },
     );
   });
+
+  group('parseMoney', () {
+    test('given an amount with a dot, a comma or no fraction, when parsed, then it is in minor units', () {
+      expect(parseMoney('49.90', 'BRL'), 4990);
+      expect(parseMoney(' 49,9 ', 'BRL'), 4990);
+      expect(parseMoney('12', 'USD'), 1200);
+    });
+
+    test('given blank text, letters, three decimals or a thousands separator, when parsed, then it is null', () {
+      expect(parseMoney('', 'BRL'), isNull);
+      expect(parseMoney('abc', 'BRL'), isNull);
+      expect(parseMoney('1.999', 'USD'), isNull);
+      expect(parseMoney('1.234,56', 'BRL'), isNull);
+    });
+
+    test('given minor units, when written for editing, then parsing gives them back', () {
+      expect(editableMoney(4990, 'BRL'), '49.90');
+      expect(parseMoney(editableMoney(7, 'USD'), 'USD'), 7);
+    });
+  });
 }

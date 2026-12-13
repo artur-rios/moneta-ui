@@ -38,6 +38,30 @@ String formatMoney(int minorUnits, String currency, String locale) {
   return minorUnits < 0 ? '-$written' : written;
 }
 
+/// What someone typed as an amount of [currency], in minor units: digits with an optional fraction after a dot or a
+/// comma (`49.90`, `49,9`, `12`); null for anything else, a thousands separator included. Never through a `double`.
+int? parseMoney(String text, String currency) {
+  final digits = _digits(currency);
+  final match = RegExp('^([0-9]+)(?:[.,]([0-9]{1,$digits}))?\$')
+      .firstMatch(text.trim());
+  if (match == null) {
+    return null;
+  }
+  final fraction = (match.group(2) ?? '').padRight(digits, '0');
+  return int.parse('${match.group(1)}$fraction');
+}
+
+/// [minorUnits] of [currency] as an editable field shows them, the way [parseMoney] reads them back: `49.90`.
+String editableMoney(int minorUnits, String currency) {
+  final digits = _digits(currency);
+  final scale = BigInt.from(10).pow(digits);
+  final magnitude = BigInt.from(minorUnits);
+  final fraction = (magnitude % scale).toString().padLeft(digits, '0');
+  return digits == 0
+      ? '${magnitude ~/ scale}'
+      : '${magnitude ~/ scale}.$fraction';
+}
+
 int _digits(String currency) =>
     _minorUnitDigits[currency] ??
     (throw ArgumentError.value(

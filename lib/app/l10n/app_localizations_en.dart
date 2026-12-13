@@ -705,4 +705,61 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get productArchived => 'Product archived.';
+
+  @override
+  String get addPrice => 'Add price';
+
+  @override
+  String get newPrice => 'New price';
+
+  @override
+  String get editPrice => 'Edit price';
+
+  @override
+  String get priceAmountBrl => 'Amount in BRL';
+
+  @override
+  String get priceAmountUsd => 'Amount in USD';
+
+  @override
+  String get priceAmountInvalid => 'Enter an amount like 49.90.';
+
+  @override
+  String get priceAmountRequired => 'Enter an amount in BRL, in USD or both.';
+
+  @override
+  String get priceIntervalMonthly => 'Monthly';
+
+  @override
+  String get priceIntervalYearly => 'Yearly';
+
+  @override
+  String get priceTrialDays => 'Trial days (optional)';
+
+  @override
+  String get priceTrialInvalid => 'A trial must be 1 to 365 days.';
+
+  @override
+  String get pricePerSeat => 'Charged per seat';
+
+  @override
+  String get pricePerSeatShort => 'per seat';
+
+  @override
+  String get priceUsed =>
+      'A checkout has used this price, so its terms cannot change.';
+
+  @override
+  String get priceReplace => 'Create a new price and archive this one';
+
+  @override
+  String get archivePriceTitle => 'Archive this price?';
+
+  @override
+  String get priceArchived => 'Price archived.';
+
+  @override
+  String priceTrial(int days) {
+    return '$days-day trial';
+  }
 }

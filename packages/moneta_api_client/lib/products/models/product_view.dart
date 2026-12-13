@@ -2,6 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import 'price_view.dart';
 import 'product_kind.dart';
 
 part 'product_view.g.dart';
@@ -18,6 +19,7 @@ class ProductView {
     this.description,
     this.kind,
     this.archivedAt,
+    this.prices,
   });
 
   factory ProductView.fromJson(Map<String, Object?> json) =>
@@ -46,6 +48,9 @@ class ProductView {
     toJson: ProductView._write_archivedAt,
   )
   final DateTime? archivedAt;
+
+  @JsonKey(includeIfNull: false)
+  final List<PriceView>? prices;
 
   static ProductKind? _read_kind(Object? value) =>
       value == null ? null : ProductKind.fromJson(value);

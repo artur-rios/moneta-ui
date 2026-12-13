@@ -9,7 +9,14 @@ part of 'product_view.dart';
 ProductView _$ProductViewFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    allowedKeys: const ['id', 'name', 'description', 'kind', 'archivedAt'],
+    allowedKeys: const [
+      'id',
+      'name',
+      'description',
+      'kind',
+      'archivedAt',
+      'prices',
+    ],
     disallowNullValues: const ['id', 'kind'],
   );
   return ProductView(
@@ -18,6 +25,9 @@ ProductView _$ProductViewFromJson(Map<String, dynamic> json) {
     description: json['description'] as String?,
     kind: ProductView._read_kind(json['kind']),
     archivedAt: ProductView._read_archivedAt(json['archivedAt']),
+    prices: (json['prices'] as List<dynamic>?)
+        ?.map((e) => PriceView.fromJson(e as Map<String, dynamic>))
+        .toList(),
   );
 }
 
@@ -28,4 +38,5 @@ Map<String, dynamic> _$ProductViewToJson(ProductView instance) =>
       'description': ?instance.description,
       'kind': ?ProductView._write_kind(instance.kind),
       'archivedAt': ?ProductView._write_archivedAt(instance.archivedAt),
+      'prices': ?instance.prices?.map((e) => e.toJson()).toList(),
     };

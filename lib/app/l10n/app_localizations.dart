@@ -1298,6 +1298,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Product archived.'**
   String get productArchived;
+
+  /// UC-17 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Add price'**
+  String get addPrice;
+
+  /// UC-17 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'New price'**
+  String get newPrice;
+
+  /// UC-17 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit price'**
+  String get editPrice;
+
+  /// A price's amount in reais.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in BRL'**
+  String get priceAmountBrl;
+
+  /// A price's amount in dollars.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount in USD'**
+  String get priceAmountUsd;
+
+  /// UC-17 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount like 49.90.'**
+  String get priceAmountInvalid;
+
+  /// UC-17 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount in BRL, in USD or both.'**
+  String get priceAmountRequired;
+
+  /// A plan's price charged every month.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get priceIntervalMonthly;
+
+  /// A plan's price charged every year.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get priceIntervalYearly;
+
+  /// UC-17 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial days (optional)'**
+  String get priceTrialDays;
+
+  /// UC-17 AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'A trial must be 1 to 365 days.'**
+  String get priceTrialInvalid;
+
+  /// UC-17 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged per seat'**
+  String get pricePerSeat;
+
+  /// Said of a per-seat price.
+  ///
+  /// In en, this message translates to:
+  /// **'per seat'**
+  String get pricePerSeatShort;
+
+  /// UC-17 AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'A checkout has used this price, so its terms cannot change.'**
+  String get priceUsed;
+
+  /// UC-17 AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new price and archive this one'**
+  String get priceReplace;
+
+  /// UC-17 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive this price?'**
+  String get archivePriceTitle;
+
+  /// UC-17 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Price archived.'**
+  String get priceArchived;
+
+  /// A plan's trial.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day trial'**
+  String priceTrial(int days);
 }
 
 class _AppLocalizationsDelegate
