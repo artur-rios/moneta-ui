@@ -238,15 +238,15 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invitationUsedAskNew =>
-      'This invitation was already used. Ask the platform admin for a new one.';
+      'This invitation was already used. Ask whoever invited you for a new one.';
 
   @override
   String get invitationRevokedAskNew =>
-      'This invitation was revoked. Ask the platform admin for a new one.';
+      'This invitation was revoked. Ask whoever invited you for a new one.';
 
   @override
   String get invitationExpiredAskNew =>
-      'This invitation has expired. Ask the platform admin for a new one.';
+      'This invitation has expired. Ask whoever invited you for a new one.';
 
   @override
   String invitationOtherAddress(String email) {
@@ -411,4 +411,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get teamHeimdallRefused =>
       'Heimdall refused the invitation, so it was not sent. Ask Moneta\'s operator.';
+
+  @override
+  String memberInvitationTitle(String seller, String role) {
+    return 'You\'re invited to join $seller on Moneta as $role.';
+  }
+
+  @override
+  String get joinSeller => 'Join the seller';
+
+  @override
+  String get invitationAlreadyMember =>
+      'You are already a member of this seller.';
 }

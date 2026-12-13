@@ -33,3 +33,6 @@ All notable changes to this project are documented here. The format follows
 - A seller's team (UC-04, moneta-docs#5) at `/sellers/<id>/members`: every member sees the members with their
   roles and the open invitations; an Owner of an active seller invites an address as Owner, Admin or Viewer and
   revokes open invitations. Each refusal says why.
+- A member invitation's link (UC-05, moneta-docs#6) names the seller and the role offered; signed in with the invited
+  address, the person joins the seller and its area opens. A link that can no longer be used now says to ask whoever
+  invited you for a new one, since either the platform admin or a seller's Owner may have sent it.

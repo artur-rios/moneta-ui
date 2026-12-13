@@ -20,6 +20,14 @@ Map<String, Object?> _open() => envelope({
 
 Session _member() => testSession(role: SessionRole.member);
 
+Map<String, Object?> _openToJoin() => envelope({
+  'kind': 'Member',
+  'email': 'ada@example.com',
+  'expiresAt': DateTime.utc(2026, 12, 20, 12).toIso8601String(),
+  'sellerName': "Olga's Shop",
+  'role': 'Admin',
+});
+
 Future<void> _fill(
   WidgetTester tester, {
   String name = "Ada's Shop",
@@ -104,11 +112,11 @@ void main() {
   );
 
   final unusable = <String, String>{
-    'This invitation was already used.': 'This invitation was already used. Ask the platform admin for a new one.',
+    'This invitation was already used.': 'This invitation was already used. Ask whoever invited you for a new one.',
     'This invitation was already revoked.':
-        'This invitation was revoked. Ask the platform admin for a new one.',
+        'This invitation was revoked. Ask whoever invited you for a new one.',
     'This invitation has already expired.':
-        'This invitation has expired. Ask the platform admin for a new one.',
+        'This invitation has expired. Ask whoever invited you for a new one.',
   };
   for (final MapEntry(key: error, value: message) in unusable.entries) {
     testWidgets(
@@ -273,4 +281,112 @@ void main() {
       expect(find.byType(MenuItemButton), findsWidgets);
     },
   );
+
+  group('a member invitation (UC-05)', () {
+    testWidgets(
+      'given nobody signed in, when its link is opened, then it names the seller and role and asks to sign in first',
+      (tester) async {
+        final api = FakeApi()..on(_read, FakeResponse(200, _openToJoin()));
+
+        await pumpApp(tester, api, at: '/invitations/$_token');
+
+        expect(
+          find.text("You're invited to join Olga's Shop on Moneta as Admin."),
+          findsOneWidget,
+        );
+        expect(find.byKey(const Key('invitation-sign-in')), findsOneWidget);
+        expect(find.byKey(const Key('seller-name')), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'given the invitee signed in, when they join, then the seller is theirs and its area opens as the one acted in',
+      (tester) async {
+        var joined = false;
+        final api = FakeApi()
+          ..on(_read, FakeResponse(200, _openToJoin()))
+          ..route(_accept, (_) {
+            joined = true;
+            return FakeResponse(
+              201,
+              envelope(membership('s-7', "Olga's Shop", role: 'Admin')),
+            );
+          })
+          ..route(
+            'GET /api/me/sellers',
+            (_) => FakeResponse(
+              200,
+              envelope({
+                'sellers': [
+                  if (joined) membership('s-7', "Olga's Shop", role: 'Admin'),
+                ],
+              }),
+            ),
+          );
+        final container = await pumpApp(
+          tester,
+          api,
+          at: '/invitations/$_token',
+          session: _member(),
+          preferences: MemoryPreferences(),
+        );
+
+        expect(find.byKey(const Key('seller-name')), findsNothing);
+        await tester.tap(find.byKey(const Key('accept-invitation')));
+        await tester.pumpAndSettle();
+
+        expect(
+          api.requests.firstWhere((r) => r.method == 'POST').body,
+          isEmpty,
+        );
+        expect(container.read(actingSellerProvider), 's-7');
+        expect(find.text("Olga's Shop"), findsWidgets);
+        expect(find.byKey(const Key('open-team')), findsOneWidget);
+      },
+    );
+
+    final refusals = <String, (int, String)>{
+      'This invitation was sent to another address.': (
+        403,
+        'This invitation was sent to ada@example.com. Sign in with that address.',
+      ),
+      'You are already a member of this seller.': (
+        409,
+        'You are already a member of this seller.',
+      ),
+      'This invitation was already used.': (
+        409,
+        'This invitation was already used. Ask whoever invited you for a new one.',
+      ),
+    };
+    for (final MapEntry(key: error, value: (status, message))
+        in refusals.entries) {
+      testWidgets(
+        'given the API answers "$error", when the invitee joins, then the page says so',
+        (tester) async {
+          final api = FakeApi()
+            ..on(_read, FakeResponse(200, _openToJoin()))
+            ..on(
+              _accept,
+              FakeResponse(status, envelope(null, errors: [error])),
+            );
+          await pumpApp(
+            tester,
+            api,
+            at: '/invitations/$_token',
+            session: _member(),
+          );
+
+          await tester.tap(find.byKey(const Key('accept-invitation')));
+          await tester.pumpAndSettle();
+
+          expect(find.text(message), findsOneWidget);
+          expect(
+            find.byKey(const Key('invitation-sign-out')),
+            status == 403 ? findsOneWidget : findsNothing,
+          );
+        },
+      );
+    }
+  });
 }

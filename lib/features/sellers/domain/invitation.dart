@@ -1,13 +1,29 @@
-/// An invitation link's models (UC-02), and the repository the presentation reaches the API through.
+/// An invitation link's models (UC-02, UC-05), and the repository the presentation reaches the API through.
 library;
+
+import '../../../shared/session/sellers.dart';
+
+/// What a link invites to: creating a seller (UC-02), or joining one (UC-05).
+enum InvitationKind { seller, member }
 
 /// An open invitation, as its link shows it.
 class Invitation {
-  const Invitation({required this.email, required this.expiresAt});
+  const Invitation({
+    required this.email,
+    required this.expiresAt,
+    this.kind = InvitationKind.seller,
+    this.sellerName,
+    this.role,
+  });
 
   /// The address it was sent to, which the person must sign in with.
   final String email;
   final DateTime expiresAt;
+  final InvitationKind kind;
+
+  /// The seller a member invitation joins, and the role it offers.
+  final String? sellerName;
+  final SellerRole? role;
 }
 
 /// Why an invitation cannot be read or accepted.
@@ -17,6 +33,7 @@ enum InvitationRefusal {
   revoked,
   expired,
   otherAddress,
+  alreadyMember,
   unavailable,
 }
 
@@ -51,6 +68,13 @@ final class SellerCreated extends Acceptance {
   final String sellerId;
 }
 
+/// The person joined a seller through a member invitation (UC-05).
+final class SellerJoined extends Acceptance {
+  const SellerJoined(this.sellerId);
+
+  final String sellerId;
+}
+
 final class AcceptanceRefused extends Acceptance {
   const AcceptanceRefused(this.refusal);
 
@@ -71,4 +95,7 @@ abstract interface class InvitationsRepository {
 
   /// Creates the seller named [name] in [country], an ISO 3166-1 alpha-2 code.
   Future<Acceptance> accept(String token, String name, String country);
+
+  /// Joins the seller of a member invitation, in its role.
+  Future<Acceptance> join(String token);
 }

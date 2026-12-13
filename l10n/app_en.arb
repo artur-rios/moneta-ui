@@ -138,11 +138,11 @@
   "@acceptInvitation": {"description": "Accepts the invitation."},
   "invitationDoesNotExist": "This invitation does not exist.",
   "@invitationDoesNotExist": {"description": "An unknown link (UC-02 AF-01)."},
-  "invitationUsedAskNew": "This invitation was already used. Ask the platform admin for a new one.",
+  "invitationUsedAskNew": "This invitation was already used. Ask whoever invited you for a new one.",
   "@invitationUsedAskNew": {"description": "A used link (UC-02 AF-02)."},
-  "invitationRevokedAskNew": "This invitation was revoked. Ask the platform admin for a new one.",
+  "invitationRevokedAskNew": "This invitation was revoked. Ask whoever invited you for a new one.",
   "@invitationRevokedAskNew": {"description": "A revoked link (UC-02 AF-02)."},
-  "invitationExpiredAskNew": "This invitation has expired. Ask the platform admin for a new one.",
+  "invitationExpiredAskNew": "This invitation has expired. Ask whoever invited you for a new one.",
   "@invitationExpiredAskNew": {"description": "An expired link (UC-02 AF-02)."},
   "invitationOtherAddress": "This invitation was sent to {email}. Sign in with that address.",
   "@invitationOtherAddress": {"description": "Signed in with another address (UC-02 AF-03).", "placeholders": {"email": {"type": "String"}}},
@@ -231,5 +231,11 @@
   "teamRoleForbids": "Your role does not allow this.",
   "@teamRoleForbids": {"description": "UC-04 AF-01."},
   "teamHeimdallRefused": "Heimdall refused the invitation, so it was not sent. Ask Moneta's operator.",
-  "@teamHeimdallRefused": {"description": "UC-04 AF-05, refused."}
+  "@teamHeimdallRefused": {"description": "UC-04 AF-05, refused."},
+  "memberInvitationTitle": "You're invited to join {seller} on Moneta as {role}.",
+  "@memberInvitationTitle": {"description": "UC-05: a member invitation's link.", "placeholders": {"seller": {"type": "String"}, "role": {"type": "String"}}},
+  "joinSeller": "Join the seller",
+  "@joinSeller": {"description": "UC-05: accepts a member invitation."},
+  "invitationAlreadyMember": "You are already a member of this seller.",
+  "@invitationAlreadyMember": {"description": "UC-05: the person is already a member."}
 }

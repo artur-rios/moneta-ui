@@ -3,6 +3,7 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import 'invitation_kind.dart';
+import 'member_role.dart';
 
 part 'invitation_query_output.g.dart';
 
@@ -12,7 +13,13 @@ part 'invitation_query_output.g.dart';
   disallowUnrecognizedKeys: true,
 )
 class InvitationQueryOutput {
-  const InvitationQueryOutput({this.kind, this.email, this.expiresAt});
+  const InvitationQueryOutput({
+    this.kind,
+    this.email,
+    this.expiresAt,
+    this.sellerName,
+    this.role,
+  });
 
   factory InvitationQueryOutput.fromJson(Map<String, Object?> json) =>
       _$InvitationQueryOutputFromJson(json);
@@ -36,6 +43,16 @@ class InvitationQueryOutput {
   )
   final DateTime? expiresAt;
 
+  @JsonKey(includeIfNull: false)
+  final String? sellerName;
+
+  @JsonKey(
+    includeIfNull: false,
+    fromJson: InvitationQueryOutput._read_role,
+    toJson: InvitationQueryOutput._write_role,
+  )
+  final MemberRole? role;
+
   static InvitationKind? _read_kind(Object? value) =>
       value == null ? null : InvitationKind.fromJson(value);
 
@@ -46,6 +63,11 @@ class InvitationQueryOutput {
 
   static Object? _write_expiresAt(DateTime? value) =>
       value?.toUtc().toIso8601String();
+
+  static MemberRole? _read_role(Object? value) =>
+      value == null ? null : MemberRole.fromJson(value);
+
+  static Object? _write_role(MemberRole? value) => value?.toJson();
 
   Map<String, Object?> toJson() => _$InvitationQueryOutputToJson(this);
 }

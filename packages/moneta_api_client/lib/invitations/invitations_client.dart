@@ -106,9 +106,10 @@ abstract class InvitationsClient {
     );
   }
 
-  /// Accepts a seller invitation sent to the signed-in person's Heimdall email: creates the seller, with them as its
-  /// first Owner. 403 when it was sent to another address; 409 when it was used, revoked or has expired; 503 when
-  /// Heimdall could not confirm the address.
+  /// Accepts an invitation sent to the signed-in person's Heimdall email. A seller invitation creates the seller, with
+  /// them as its first Owner, from the name and country sent; a member invitation makes them a member of its seller in
+  /// its role, and needs no body fields. 403 when it was sent to another address; 409 when it was used, revoked or
+  /// has expired, or they are already a member; 503 when Heimdall could not confirm the address.
   @POST('/api/invitations/{token}/accept')
   @Headers({'Content-Type': 'application/json'})
   Future<SellerMembershipCommandOutputDataOutput$Response> invitationsAccept({

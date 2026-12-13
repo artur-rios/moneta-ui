@@ -516,19 +516,19 @@ abstract class AppLocalizations {
   /// A used link (UC-02 AF-02).
   ///
   /// In en, this message translates to:
-  /// **'This invitation was already used. Ask the platform admin for a new one.'**
+  /// **'This invitation was already used. Ask whoever invited you for a new one.'**
   String get invitationUsedAskNew;
 
   /// A revoked link (UC-02 AF-02).
   ///
   /// In en, this message translates to:
-  /// **'This invitation was revoked. Ask the platform admin for a new one.'**
+  /// **'This invitation was revoked. Ask whoever invited you for a new one.'**
   String get invitationRevokedAskNew;
 
   /// An expired link (UC-02 AF-02).
   ///
   /// In en, this message translates to:
-  /// **'This invitation has expired. Ask the platform admin for a new one.'**
+  /// **'This invitation has expired. Ask whoever invited you for a new one.'**
   String get invitationExpiredAskNew;
 
   /// Signed in with another address (UC-02 AF-03).
@@ -794,6 +794,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Heimdall refused the invitation, so it was not sent. Ask Moneta\'s operator.'**
   String get teamHeimdallRefused;
+
+  /// UC-05: a member invitation's link.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re invited to join {seller} on Moneta as {role}.'**
+  String memberInvitationTitle(String seller, String role);
+
+  /// UC-05: accepts a member invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Join the seller'**
+  String get joinSeller;
+
+  /// UC-05: the person is already a member.
+  ///
+  /// In en, this message translates to:
+  /// **'You are already a member of this seller.'**
+  String get invitationAlreadyMember;
 }
 
 class _AppLocalizationsDelegate
