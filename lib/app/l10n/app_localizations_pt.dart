@@ -423,6 +423,67 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get invitationAlreadyMember => 'Você já é membro deste vendedor.';
+
+  @override
+  String get memberActions => 'Ações do membro';
+
+  @override
+  String get changeRole => 'Mudar papel';
+
+  @override
+  String changeRoleTitle(String name) {
+    return 'Mudar o papel de $name';
+  }
+
+  @override
+  String get save => 'Salvar';
+
+  @override
+  String get roleChanged => 'Papel alterado.';
+
+  @override
+  String get removeMember => 'Remover';
+
+  @override
+  String get removeMemberTitle => 'Remover membro?';
+
+  @override
+  String removeMemberBody(String name) {
+    return '$name perde o acesso a este vendedor na hora.';
+  }
+
+  @override
+  String get memberRemoved => 'Membro removido.';
+
+  @override
+  String get leaveSeller => 'Sair deste vendedor';
+
+  @override
+  String leaveTitle(String seller) {
+    return 'Sair de $seller?';
+  }
+
+  @override
+  String get leaveBody =>
+      'Você perde o acesso na hora. Para voltar, um Proprietário precisa convidar você de novo.';
+
+  @override
+  String get leave => 'Sair';
+
+  @override
+  String teamLeft(String seller) {
+    return 'Você saiu de $seller.';
+  }
+
+  @override
+  String get teamLastOwner =>
+      'O vendedor precisa manter um Proprietário: torne outro membro Proprietário antes.';
+
+  @override
+  String get noLongerMember => 'Você não é mais membro deste vendedor.';
+
+  @override
+  String get memberNotFound => 'Este membro não está mais no vendedor.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

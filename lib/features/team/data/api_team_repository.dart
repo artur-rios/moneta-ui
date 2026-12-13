@@ -31,15 +31,28 @@ class ApiTeamRepository implements TeamRepository {
     'This invitation has already expired.': TeamProblem.alreadyExpired,
     'Heimdall is unavailable, so the invitation was not sent. Try again later.':
         TeamProblem.heimdallUnavailable,
+    'Member not found.': TeamProblem.memberNotFound,
+    'The seller must keep an Owner: make another member an Owner first.':
+        TeamProblem.lastOwner,
+    _noLongerMember: TeamProblem.noLongerMember,
   };
+
+  static const _noLongerMember = 'You are no longer a member of this seller.';
 
   final api.Api _api;
 
   @override
   Future<Team> read(String sellerId) async {
-    final data = (await _api.sellerMembers.sellerMembersList(
-      sellerId: sellerId,
-    )).data;
+    final api.MembersQueryOutput? data;
+    try {
+      data = (await _api.sellerMembers.sellerMembersList(sellerId: sellerId))
+          .data;
+    } on Object catch (error) {
+      if (ApiFailure.from(error).has(_noLongerMember)) {
+        throw const NoLongerMember();
+      }
+      rethrow;
+    }
     return Team(
       members: [
         for (final member in data?.members ?? const <api.MemberQueryOutput>[])
@@ -92,6 +105,31 @@ class ApiTeamRepository implements TeamRepository {
     ),
   );
 
+  @override
+  Future<TeamProblem?> changeRole(
+    String sellerId,
+    String memberId,
+    SellerRole role,
+  ) => _attempt(
+    () => _api.sellerMembers.sellerMembersChangeRole(
+      sellerId: sellerId,
+      id: memberId,
+      body: api.ChangeMemberRoleCommand(role: _roleName(role)),
+    ),
+  );
+
+  @override
+  Future<TeamProblem?> remove(String sellerId, String memberId) => _attempt(
+    () => _api.sellerMembers.sellerMembersRemove(
+      sellerId: sellerId,
+      id: memberId,
+    ),
+  );
+
+  @override
+  Future<TeamProblem?> leave(String sellerId) =>
+      _attempt(() => _api.sellerMembers.sellerMembersLeave(sellerId: sellerId));
+
   Future<TeamProblem?> _attempt(Future<Object?> Function() call) async {
     try {
       await call();
@@ -115,9 +153,13 @@ class ApiTeamRepository implements TeamRepository {
     _ => SellerRole.viewer,
   };
 
-  static String _roleName(SellerRole role) => switch (role) {
-    SellerRole.owner => 'Owner',
-    SellerRole.admin => 'Admin',
-    SellerRole.viewer => 'Viewer',
-  };
+  /// The API's name of [role].
+  static String _roleName(SellerRole role) => apiRoleName(role);
 }
+
+/// "Owner", "Admin" or "Viewer", as the API names roles.
+String apiRoleName(SellerRole role) => switch (role) {
+  SellerRole.owner => 'Owner',
+  SellerRole.admin => 'Admin',
+  SellerRole.viewer => 'Viewer',
+};

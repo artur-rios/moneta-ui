@@ -423,4 +423,65 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get invitationAlreadyMember =>
       'You are already a member of this seller.';
+
+  @override
+  String get memberActions => 'Member actions';
+
+  @override
+  String get changeRole => 'Change role';
+
+  @override
+  String changeRoleTitle(String name) {
+    return 'Change $name\'s role';
+  }
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get roleChanged => 'Role changed.';
+
+  @override
+  String get removeMember => 'Remove';
+
+  @override
+  String get removeMemberTitle => 'Remove member?';
+
+  @override
+  String removeMemberBody(String name) {
+    return '$name loses access to this seller at once.';
+  }
+
+  @override
+  String get memberRemoved => 'Member removed.';
+
+  @override
+  String get leaveSeller => 'Leave this seller';
+
+  @override
+  String leaveTitle(String seller) {
+    return 'Leave $seller?';
+  }
+
+  @override
+  String get leaveBody =>
+      'You lose access to it at once. To come back, an Owner must invite you again.';
+
+  @override
+  String get leave => 'Leave';
+
+  @override
+  String teamLeft(String seller) {
+    return 'You left $seller.';
+  }
+
+  @override
+  String get teamLastOwner =>
+      'The seller must keep an Owner: make another member an Owner first.';
+
+  @override
+  String get noLongerMember => 'You are no longer a member of this seller.';
+
+  @override
+  String get memberNotFound => 'This member is no longer in the seller.';
 }

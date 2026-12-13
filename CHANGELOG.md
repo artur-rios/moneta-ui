@@ -36,3 +36,7 @@ All notable changes to this project are documented here. The format follows
 - A member invitation's link (UC-05, moneta-docs#6) names the seller and the role offered; signed in with the invited
   address, the person joins the seller and its area opens. A link that can no longer be used now says to ask whoever
   invited you for a new one, since either the platform admin or a seller's Owner may have sent it.
+- Changing a seller's team (UC-06, moneta-docs#7): on the Team page an Owner of an active seller changes a member's
+  role or removes them from the member's menu, and every member can leave the seller, even a suspended one. A change
+  that would leave the seller without an Owner says to make another member an Owner first; someone removed who opens
+  the seller is told they are no longer a member, and their sellers are read again.

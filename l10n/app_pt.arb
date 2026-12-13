@@ -118,5 +118,22 @@
   "teamHeimdallRefused": "O Heimdall recusou o convite, então ele não foi enviado. Fale com o operador do Moneta.",
   "memberInvitationTitle": "Você foi convidado a participar de {seller} no Moneta como {role}.",
   "joinSeller": "Participar do vendedor",
-  "invitationAlreadyMember": "Você já é membro deste vendedor."
+  "invitationAlreadyMember": "Você já é membro deste vendedor.",
+  "memberActions": "Ações do membro",
+  "changeRole": "Mudar papel",
+  "changeRoleTitle": "Mudar o papel de {name}",
+  "save": "Salvar",
+  "roleChanged": "Papel alterado.",
+  "removeMember": "Remover",
+  "removeMemberTitle": "Remover membro?",
+  "removeMemberBody": "{name} perde o acesso a este vendedor na hora.",
+  "memberRemoved": "Membro removido.",
+  "leaveSeller": "Sair deste vendedor",
+  "leaveTitle": "Sair de {seller}?",
+  "leaveBody": "Você perde o acesso na hora. Para voltar, um Proprietário precisa convidar você de novo.",
+  "leave": "Sair",
+  "teamLeft": "Você saiu de {seller}.",
+  "teamLastOwner": "O vendedor precisa manter um Proprietário: torne outro membro Proprietário antes.",
+  "noLongerMember": "Você não é mais membro deste vendedor.",
+  "memberNotFound": "Este membro não está mais no vendedor."
 }

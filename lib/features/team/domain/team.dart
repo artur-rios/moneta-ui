@@ -62,7 +62,15 @@ enum TeamProblem {
   alreadyExpired,
   heimdallUnavailable,
   heimdallRefused,
+  memberNotFound,
+  lastOwner,
+  noLongerMember,
   unavailable,
+}
+
+/// Reading the team of a seller the person was removed from, or left (UC-06 AF-05).
+class NoLongerMember implements Exception {
+  const NoLongerMember();
 }
 
 /// `/api/sellers/{sellerId}/members` and `/member-invitations` (UC-04).
@@ -74,4 +82,17 @@ abstract interface class TeamRepository {
 
   /// Revokes an open invitation; null when it was.
   Future<TeamProblem?> revoke(String sellerId, String invitationId);
+
+  /// Gives a member another role (UC-06); null when it was saved.
+  Future<TeamProblem?> changeRole(
+    String sellerId,
+    String memberId,
+    SellerRole role,
+  );
+
+  /// Removes a member (UC-06); null when they were.
+  Future<TeamProblem?> remove(String sellerId, String memberId);
+
+  /// The person leaves the seller (UC-06); null when they did.
+  Future<TeamProblem?> leave(String sellerId);
 }
