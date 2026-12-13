@@ -2,7 +2,13 @@
 
 import 'package:dio/dio.dart' as transport;
 
-import 'exports.dart' as clients show AboutClient, HealthCheckClient;
+import 'exports.dart'
+    as clients
+    show
+        AboutClient,
+        AuthClient,
+        HealthCheckClient,
+        PlatformSellerInvitationsClient;
 
 export 'exports.dart';
 
@@ -20,7 +26,10 @@ final class Api {
   final transport.Dio _client;
 
   late final clients.AboutClient about = clients.AboutClient(_client);
+  late final clients.AuthClient auth = clients.AuthClient(_client);
   late final clients.HealthCheckClient healthCheck = clients.HealthCheckClient(
     _client,
   );
+  late final clients.PlatformSellerInvitationsClient platformSellerInvitations =
+      clients.PlatformSellerInvitationsClient(_client);
 }

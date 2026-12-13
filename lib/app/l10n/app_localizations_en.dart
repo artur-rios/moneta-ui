@@ -27,4 +27,188 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get goHome => 'Go to the home page';
+
+  @override
+  String get signIn => 'Sign in';
+
+  @override
+  String get signOut => 'Sign out';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Password';
+
+  @override
+  String get signInIntro => 'Sign in with your Heimdall account.';
+
+  @override
+  String get twoFactorTitle => 'Two-step verification';
+
+  @override
+  String get twoFactorIntro =>
+      'Enter the code from your authenticator app, or the one emailed to you.';
+
+  @override
+  String get codeLabel => 'Code';
+
+  @override
+  String get recoveryCodeLabel => 'Recovery code';
+
+  @override
+  String get useRecoveryCode => 'Use a recovery code';
+
+  @override
+  String get useCode => 'Use a code';
+
+  @override
+  String get verify => 'Verify';
+
+  @override
+  String get resendCode => 'Send the code again';
+
+  @override
+  String get codeResent => 'If the code was emailed, a new one is on its way.';
+
+  @override
+  String get startOver => 'Start over';
+
+  @override
+  String get signInInvalidCredentials => 'The email or password is incorrect.';
+
+  @override
+  String get signInCodeRejected =>
+      'The code is incorrect or was already used, or the verification expired.';
+
+  @override
+  String get signInNoAccess => 'This account has no access to Moneta.';
+
+  @override
+  String get signInRestricted =>
+      'Your account\'s data processing is restricted, so Moneta cannot be used. Manage your account in Heimdall.';
+
+  @override
+  String get signInTooMany => 'Too many attempts. Try again in a few minutes.';
+
+  @override
+  String get signInInvalidRequest => 'Fill in every field.';
+
+  @override
+  String get signInUnavailable =>
+      'Sign-in is unavailable right now. Try again later.';
+
+  @override
+  String get fieldRequired => 'Required';
+
+  @override
+  String get platformTitle => 'Platform';
+
+  @override
+  String get sellerInvitationsTitle => 'Seller invitations';
+
+  @override
+  String get sellerInvitationsIntro =>
+      'Invite a person to create a seller and become its first Owner. The link works for 7 days.';
+
+  @override
+  String get inviteEmailLabel => 'Invitee\'s email';
+
+  @override
+  String get sendInvitation => 'Send invitation';
+
+  @override
+  String invitationSent(String email) {
+    return 'Invitation sent to $email.';
+  }
+
+  @override
+  String get invitationEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get invitationAlreadyOpenTitle => 'Invitation already open';
+
+  @override
+  String invitationAlreadyOpenBody(String email) {
+    return '$email already has an open invitation. Revoke it and send a new one?';
+  }
+
+  @override
+  String get revokeAndResend => 'Revoke and send again';
+
+  @override
+  String get cancel => 'Cancel';
+
+  @override
+  String get heimdallUnavailable =>
+      'Heimdall is unavailable, so nothing was sent. Try again later.';
+
+  @override
+  String get heimdallRefused =>
+      'Heimdall refused the invitation. In Heimdall, allow Moneta\'s application to send registration invitations, and keep Moneta\'s scope invite-only.';
+
+  @override
+  String get requestUnavailable =>
+      'Moneta is unavailable right now. Try again later.';
+
+  @override
+  String get revoke => 'Revoke';
+
+  @override
+  String get revokeTitle => 'Revoke this invitation?';
+
+  @override
+  String revokeBody(String email) {
+    return 'The link sent to $email stops working at once.';
+  }
+
+  @override
+  String get invitationRevoked => 'Invitation revoked.';
+
+  @override
+  String get invitationAlreadyUsed => 'This invitation was already used.';
+
+  @override
+  String get invitationAlreadyRevoked => 'This invitation was already revoked.';
+
+  @override
+  String get invitationAlreadyExpired => 'This invitation has already expired.';
+
+  @override
+  String get invitationNotFound => 'This invitation no longer exists.';
+
+  @override
+  String get noInvitations => 'No seller invitations yet.';
+
+  @override
+  String get stateOpen => 'Open';
+
+  @override
+  String get stateAccepted => 'Used';
+
+  @override
+  String get stateRevoked => 'Revoked';
+
+  @override
+  String get stateExpired => 'Expired';
+
+  @override
+  String expiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get emailNotYetSent => 'Email not sent yet';
+
+  @override
+  String get emailGivenUp => 'Email could not be sent';
+
+  @override
+  String get alreadyRegistered => 'Already has an account';
+
+  @override
+  String get listUnavailable => 'The invitations could not be loaded.';
+
+  @override
+  String get retry => 'Try again';
 }

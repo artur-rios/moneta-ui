@@ -27,6 +27,192 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get goHome => 'Ir para a página inicial';
+
+  @override
+  String get signIn => 'Entrar';
+
+  @override
+  String get signOut => 'Sair';
+
+  @override
+  String get emailLabel => 'Email';
+
+  @override
+  String get passwordLabel => 'Senha';
+
+  @override
+  String get signInIntro => 'Entre com a sua conta do Heimdall.';
+
+  @override
+  String get twoFactorTitle => 'Verificação em duas etapas';
+
+  @override
+  String get twoFactorIntro =>
+      'Digite o código do seu aplicativo autenticador ou o que recebeu por email.';
+
+  @override
+  String get codeLabel => 'Código';
+
+  @override
+  String get recoveryCodeLabel => 'Código de recuperação';
+
+  @override
+  String get useRecoveryCode => 'Usar um código de recuperação';
+
+  @override
+  String get useCode => 'Usar um código';
+
+  @override
+  String get verify => 'Verificar';
+
+  @override
+  String get resendCode => 'Enviar o código de novo';
+
+  @override
+  String get codeResent =>
+      'Se o código foi enviado por email, um novo está a caminho.';
+
+  @override
+  String get startOver => 'Recomeçar';
+
+  @override
+  String get signInInvalidCredentials => 'O email ou a senha estão incorretos.';
+
+  @override
+  String get signInCodeRejected =>
+      'O código está incorreto ou já foi usado, ou a verificação expirou.';
+
+  @override
+  String get signInNoAccess => 'Esta conta não tem acesso ao Moneta.';
+
+  @override
+  String get signInRestricted =>
+      'O tratamento dos dados da sua conta está restrito, por isso o Moneta não pode ser usado. Gerencie sua conta no Heimdall.';
+
+  @override
+  String get signInTooMany =>
+      'Muitas tentativas. Tente de novo em alguns minutos.';
+
+  @override
+  String get signInInvalidRequest => 'Preencha todos os campos.';
+
+  @override
+  String get signInUnavailable =>
+      'A entrada está indisponível agora. Tente de novo mais tarde.';
+
+  @override
+  String get fieldRequired => 'Obrigatório';
+
+  @override
+  String get platformTitle => 'Plataforma';
+
+  @override
+  String get sellerInvitationsTitle => 'Convites de vendedores';
+
+  @override
+  String get sellerInvitationsIntro =>
+      'Convide uma pessoa para criar um vendedor e ser o seu primeiro Proprietário. O link vale por 7 dias.';
+
+  @override
+  String get inviteEmailLabel => 'Email do convidado';
+
+  @override
+  String get sendInvitation => 'Enviar convite';
+
+  @override
+  String invitationSent(String email) {
+    return 'Convite enviado para $email.';
+  }
+
+  @override
+  String get invitationEmailInvalid => 'Digite um endereço de email válido.';
+
+  @override
+  String get invitationAlreadyOpenTitle => 'Convite já aberto';
+
+  @override
+  String invitationAlreadyOpenBody(String email) {
+    return '$email já tem um convite aberto. Revogar e enviar um novo?';
+  }
+
+  @override
+  String get revokeAndResend => 'Revogar e enviar de novo';
+
+  @override
+  String get cancel => 'Cancelar';
+
+  @override
+  String get heimdallUnavailable =>
+      'O Heimdall está indisponível, então nada foi enviado. Tente de novo mais tarde.';
+
+  @override
+  String get heimdallRefused =>
+      'O Heimdall recusou o convite. No Heimdall, permita que o aplicativo do Moneta envie convites de cadastro e mantenha o escopo do Moneta somente por convite.';
+
+  @override
+  String get requestUnavailable =>
+      'O Moneta está indisponível agora. Tente de novo mais tarde.';
+
+  @override
+  String get revoke => 'Revogar';
+
+  @override
+  String get revokeTitle => 'Revogar este convite?';
+
+  @override
+  String revokeBody(String email) {
+    return 'O link enviado para $email deixa de funcionar na hora.';
+  }
+
+  @override
+  String get invitationRevoked => 'Convite revogado.';
+
+  @override
+  String get invitationAlreadyUsed => 'Este convite já foi usado.';
+
+  @override
+  String get invitationAlreadyRevoked => 'Este convite já foi revogado.';
+
+  @override
+  String get invitationAlreadyExpired => 'Este convite já expirou.';
+
+  @override
+  String get invitationNotFound => 'Este convite não existe mais.';
+
+  @override
+  String get noInvitations => 'Nenhum convite de vendedor ainda.';
+
+  @override
+  String get stateOpen => 'Aberto';
+
+  @override
+  String get stateAccepted => 'Usado';
+
+  @override
+  String get stateRevoked => 'Revogado';
+
+  @override
+  String get stateExpired => 'Expirado';
+
+  @override
+  String expiresOn(String date) {
+    return 'Expira em $date';
+  }
+
+  @override
+  String get emailNotYetSent => 'Email ainda não enviado';
+
+  @override
+  String get emailGivenUp => 'Não foi possível enviar o email';
+
+  @override
+  String get alreadyRegistered => 'Já tem uma conta';
+
+  @override
+  String get listUnavailable => 'Não foi possível carregar os convites.';
+
+  @override
+  String get retry => 'Tentar de novo';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

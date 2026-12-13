@@ -15,3 +15,9 @@ All notable changes to this project are documented here. The format follows
 - The web image, served by nginx with `/healthz` and a Content Security Policy that allows Stripe.js on the payment
   pages alone.
 - The `analyze-and-test`, `api-client-drift`, `integration` and `build-web` CI checks.
+- Sign-in through Heimdall, with two-step verification and recovery codes, for members and the platform admin
+  (UC-01): the session is kept in secure storage, sent with every API call, and ended when it expires or the API
+  refuses it.
+- Platform → Seller invitations (UC-01, moneta-docs#2): the platform admin invites an address, sees each
+  invitation's state and whether its email went, revokes an open one, and can revoke and resend when the address
+  already has one.

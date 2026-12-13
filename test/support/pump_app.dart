@@ -1,0 +1,40 @@
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:moneta_ui/app/app.dart';
+import 'package:moneta_ui/app/router.dart';
+import 'package:moneta_ui/app/session/session.dart';
+
+import 'fake_api.dart';
+
+/// The whole app at [at], in English, over [api]; returns its provider container.
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester,
+  FakeApi api, {
+  String at = '/',
+  Session? session,
+  MemorySessionStore? store,
+  Locale locale = const Locale('en', 'US'),
+}) async {
+  tester.platformDispatcher.localesTestValue = [locale];
+  addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+  tester.view.physicalSize = const Size(1280, 1600);
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final container = ProviderContainer(
+    overrides: [
+      initialLocationProvider.overrideWithValue(at),
+      ...fakeApiOverrides(
+        api,
+        store: store ?? MemorySessionStore(session),
+        session: session,
+      ),
+    ],
+  );
+  addTearDown(container.dispose);
+  await tester.pumpWidget(
+    UncontrolledProviderScope(container: container, child: const MonetaApp()),
+  );
+  await tester.pumpAndSettle();
+  return container;
+}
