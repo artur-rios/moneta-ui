@@ -1202,6 +1202,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This payment account does not exist in this seller.'**
   String get paymentAccountGone;
+
+  /// A seller's catalogue (UC-16 to UC-18).
+  ///
+  /// In en, this message translates to:
+  /// **'Catalogue'**
+  String get catalogueTitle;
+
+  /// UC-16 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Owners and Admins can change the catalogue.'**
+  String get catalogueReadOnly;
+
+  /// UC-16.
+  ///
+  /// In en, this message translates to:
+  /// **'No products yet.'**
+  String get productsNone;
+
+  /// UC-16 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'New product'**
+  String get newProduct;
+
+  /// UC-16 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit product'**
+  String get editProduct;
+
+  /// A product's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get productName;
+
+  /// A product's description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get productDescription;
+
+  /// A product sold by subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get productKindPlan;
+
+  /// A product sold once.
+  ///
+  /// In en, this message translates to:
+  /// **'One-off'**
+  String get productKindOneOff;
+
+  /// FR-CT-02.
+  ///
+  /// In en, this message translates to:
+  /// **'A product\'s kind cannot change later.'**
+  String get productKindFixed;
+
+  /// Said of an archived product, price or coupon.
+  ///
+  /// In en, this message translates to:
+  /// **'Archived'**
+  String get archived;
+
+  /// Archives something.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive'**
+  String get archive;
+
+  /// Edits something.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// UC-16 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive {name}?'**
+  String archiveProductTitle(String name);
+
+  /// FR-CT-09.
+  ///
+  /// In en, this message translates to:
+  /// **'It is left out of new checkouts. Subscriptions on it continue.'**
+  String get archiveProductBody;
+
+  /// UC-16 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Product archived.'**
+  String get productArchived;
 }
 
 class _AppLocalizationsDelegate

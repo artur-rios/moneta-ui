@@ -60,3 +60,7 @@ All notable changes to this project are documented here. The format follows
   `/sellers/<id>/payment-accounts/<account>/credentials`, and keeps the old ones when the company refuses the new.
   **Remove** asks first, naming each order the account alone serves, which checkouts will stop offering, then reads
   the accounts and orders again.
+- The catalogue page (UC-16, moneta-docs#14) at `/sellers/<id>/catalogue`, linked from the seller's page: every
+  product with its kind and whether it is archived, for any member. Owners and Admins of an active seller create a
+  plan or a one-off product, change its name and description (its kind is fixed once created), and archive it after
+  confirming; the API's refusals show in the form.

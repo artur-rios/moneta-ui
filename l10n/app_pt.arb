@@ -183,5 +183,21 @@
   "removeAccountBody": "Ela sai de todas as ordens de pagamento. Os pagamentos já feitos por ela são mantidos.",
   "removeAccountOnlyOne": "Os checkouts deixarão de oferecer {method} em {currency}.",
   "paymentAccountRemoved": "Conta de pagamento removida.",
-  "paymentAccountGone": "Esta conta de pagamento não existe neste vendedor."
+  "paymentAccountGone": "Esta conta de pagamento não existe neste vendedor.",
+  "catalogueTitle": "Catálogo",
+  "catalogueReadOnly": "Só Proprietários e Administradores podem alterar o catálogo.",
+  "productsNone": "Nenhum produto ainda.",
+  "newProduct": "Novo produto",
+  "editProduct": "Editar produto",
+  "productName": "Nome",
+  "productDescription": "Descrição",
+  "productKindPlan": "Plano",
+  "productKindOneOff": "Avulso",
+  "productKindFixed": "O tipo de um produto não pode mudar depois.",
+  "archived": "Arquivado",
+  "archive": "Arquivar",
+  "edit": "Editar",
+  "archiveProductTitle": "Arquivar {name}?",
+  "archiveProductBody": "Ele sai dos novos checkouts. As assinaturas dele continuam.",
+  "productArchived": "Produto arquivado."
 }
