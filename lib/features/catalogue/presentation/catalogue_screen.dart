@@ -8,6 +8,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
 import '../data/api_catalogue_repository.dart';
 import '../domain/catalogue.dart';
+import 'product_prices.dart';
 
 /// A seller's products, archived ones included.
 final productsProvider = FutureProvider.autoDispose
@@ -75,38 +76,50 @@ class CatalogueScreen extends ConsumerWidget {
               if (value.isEmpty) Text(l10n.productsNone),
               for (final product in value)
                 Card(
-                  child: ListTile(
-                    title: Text(product.name),
-                    subtitle: Text(
-                      [
-                        productKindName(l10n, product.kind),
-                        if (product.archived) l10n.archived,
-                        ?product.description,
-                      ].join(' · '),
-                    ),
-                    trailing: canManage
-                        ? Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              IconButton(
-                                key: Key('edit-${product.id}'),
-                                tooltip: l10n.edit,
-                                icon: const Icon(Icons.edit),
-                                onPressed: () =>
-                                    unawaited(_edit(context, ref, product)),
-                              ),
-                              if (!product.archived)
-                                IconButton(
-                                  key: Key('archive-${product.id}'),
-                                  tooltip: l10n.archive,
-                                  icon: const Icon(Icons.archive_outlined),
-                                  onPressed: () => unawaited(
-                                    _archive(context, ref, product),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ListTile(
+                        title: Text(product.name),
+                        subtitle: Text(
+                          [
+                            productKindName(l10n, product.kind),
+                            if (product.archived) l10n.archived,
+                            ?product.description,
+                          ].join(' · '),
+                        ),
+                        trailing: canManage
+                            ? Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    key: Key('edit-${product.id}'),
+                                    tooltip: l10n.edit,
+                                    icon: const Icon(Icons.edit),
+                                    onPressed: () =>
+                                        unawaited(_edit(context, ref, product)),
                                   ),
-                                ),
-                            ],
-                          )
-                        : null,
+                                  if (!product.archived)
+                                    IconButton(
+                                      key: Key('archive-${product.id}'),
+                                      tooltip: l10n.archive,
+                                      icon: const Icon(Icons.archive_outlined),
+                                      onPressed: () => unawaited(
+                                        _archive(context, ref, product),
+                                      ),
+                                    ),
+                                ],
+                              )
+                            : null,
+                      ),
+                      ProductPrices(
+                        sellerId: sellerId,
+                        product: product,
+                        canManage: canManage,
+                        onChanged: () =>
+                            ref.invalidate(productsProvider(sellerId)),
+                      ),
+                    ],
                   ),
                 ),
             ],

@@ -64,3 +64,7 @@ All notable changes to this project are documented here. The format follows
   product with its kind and whether it is archived, for any member. Owners and Admins of an active seller create a
   plan or a one-off product, change its name and description (its kind is fixed once created), and archive it after
   confirming; the API's refusals show in the form.
+- Prices on the catalogue page (UC-17, moneta-docs#15): each product lists its prices, amounts in BRL, USD or both
+  with a plan's interval, trial and seats. Owners and Admins of an active seller add a price to a product that is not
+  archived, change it, and archive it after confirming; amounts are typed like `49.90` or `49,90`. When a checkout has
+  used a price, its form offers to create a new price with the new terms and archive the old one.

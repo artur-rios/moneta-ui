@@ -706,6 +706,64 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get productArchived => 'Produto arquivado.';
+
+  @override
+  String get addPrice => 'Adicionar preço';
+
+  @override
+  String get newPrice => 'Novo preço';
+
+  @override
+  String get editPrice => 'Editar preço';
+
+  @override
+  String get priceAmountBrl => 'Valor em BRL';
+
+  @override
+  String get priceAmountUsd => 'Valor em USD';
+
+  @override
+  String get priceAmountInvalid => 'Digite um valor como 49,90.';
+
+  @override
+  String get priceAmountRequired =>
+      'Digite um valor em BRL, em USD ou nos dois.';
+
+  @override
+  String get priceIntervalMonthly => 'Mensal';
+
+  @override
+  String get priceIntervalYearly => 'Anual';
+
+  @override
+  String get priceTrialDays => 'Dias de teste (opcional)';
+
+  @override
+  String get priceTrialInvalid => 'O teste deve ter de 1 a 365 dias.';
+
+  @override
+  String get pricePerSeat => 'Cobrado por assento';
+
+  @override
+  String get pricePerSeatShort => 'por assento';
+
+  @override
+  String get priceUsed =>
+      'Um checkout já usou este preço, então os termos dele não podem mudar.';
+
+  @override
+  String get priceReplace => 'Criar um novo preço e arquivar este';
+
+  @override
+  String get archivePriceTitle => 'Arquivar este preço?';
+
+  @override
+  String get priceArchived => 'Preço arquivado.';
+
+  @override
+  String priceTrial(int days) {
+    return '$days dias de teste';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
