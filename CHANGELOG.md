@@ -27,3 +27,6 @@ All notable changes to this project are documented here. The format follows
 - The sellers a person belongs to, listed on the home page, and each seller's area at `/sellers/<id>` with a switcher
   between them; the seller last chosen is remembered between visits.
 - Country names in Portuguese (Brazil) and English, from Unicode CLDR.
+- Platform → Sellers (UC-03, moneta-docs#4): the platform admin sees every seller's state, country, team size and
+  creation date, and suspends or reactivates it after confirming. The platform pages link to each other.
+- A suspended seller's area says that it is read-only, and why.

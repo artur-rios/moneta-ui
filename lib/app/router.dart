@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/sellers/presentation/invitation_screen.dart';
+import '../features/sellers/presentation/platform_sellers_screen.dart';
 import '../features/sellers/presentation/seller_home_screen.dart';
 import '../features/sellers/presentation/seller_invitations_screen.dart';
 import '../shared/session/session.dart';
@@ -19,6 +20,9 @@ const signInPath = '/sign-in';
 
 /// Platform → Seller invitations (UC-01).
 const sellerInvitationsPath = '/platform/seller-invitations';
+
+/// Platform → Sellers (UC-03).
+const platformSellersPath = '/platform/sellers';
 
 /// The app's routes. Each feature adds its own under its path: the checkout, the customer area's link and the
 /// invitation links arrive as deep links.
@@ -42,6 +46,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: sellerInvitationsPath,
         builder: (context, state) => const SellerInvitationsScreen(),
+      ),
+      GoRoute(
+        path: platformSellersPath,
+        builder: (context, state) => const PlatformSellersScreen(),
       ),
       GoRoute(
         path: '/invitations/:token',

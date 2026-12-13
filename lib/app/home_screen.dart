@@ -35,6 +35,13 @@ class HomeScreen extends ConsumerWidget {
               subtitle: Text(l10n.platformTitle),
               onTap: () => context.go(sellerInvitationsPath),
             ),
+          if (session.isPlatformAdmin)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(l10n.platformSellersTitle),
+              subtitle: Text(l10n.platformTitle),
+              onTap: () => context.go(platformSellersPath),
+            ),
           const _MySellers(),
         ],
       ],

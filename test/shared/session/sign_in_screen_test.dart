@@ -61,7 +61,12 @@ void main() {
       });
       expect(container.read(sessionProvider)?.role, SessionRole.platformAdmin);
       expect(store.session?.token, 'token-9');
-      expect(find.text('Seller invitations'), findsOneWidget);
+      expect(
+        find.text(
+          'Invite a person to create a seller and become its first Owner. The link works for 7 days.',
+        ),
+        findsOneWidget,
+      );
     },
   );
 

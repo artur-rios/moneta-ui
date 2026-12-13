@@ -306,6 +306,84 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get sellersUnavailable => 'Não foi possível carregar seus vendedores.';
+
+  @override
+  String get platformSellersTitle => 'Vendedores';
+
+  @override
+  String get platformSellersIntro =>
+      'Todos os vendedores, o estado de cada um e o tamanho da equipe. Suspender um vendedor interrompe seus aplicativos, checkouts e renovações; seus membros ainda podem entrar e consultar.';
+
+  @override
+  String get noSellers => 'Nenhum vendedor ainda.';
+
+  @override
+  String get stateActive => 'Ativo';
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count membros',
+      one: '1 membro',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createdOn(String date) {
+    return 'criado em $date';
+  }
+
+  @override
+  String get suspend => 'Suspender';
+
+  @override
+  String get reactivate => 'Reativar';
+
+  @override
+  String suspendTitle(String name) {
+    return 'Suspender $name?';
+  }
+
+  @override
+  String suspendBody(String name) {
+    return 'Os aplicativos e checkouts de $name serão recusados e suas assinaturas vão aguardar. Seus membros ainda podem entrar e consultar, sem alterar nada. Você pode reativá-lo depois.';
+  }
+
+  @override
+  String reactivateTitle(String name) {
+    return 'Reativar $name?';
+  }
+
+  @override
+  String reactivateBody(String name) {
+    return '$name poderá vender de novo, e as renovações que venceram nesse período serão feitas.';
+  }
+
+  @override
+  String sellerWasSuspended(String name) {
+    return '$name foi suspenso.';
+  }
+
+  @override
+  String sellerWasReactivated(String name) {
+    return '$name foi reativado.';
+  }
+
+  @override
+  String get sellerNotFound => 'Este vendedor não existe.';
+
+  @override
+  String get sellerAlreadySuspended => 'Este vendedor já está suspenso.';
+
+  @override
+  String get sellerAlreadyActive => 'Este vendedor já está ativo.';
+
+  @override
+  String get sellerSuspendedReadOnly =>
+      'O operador do Moneta suspendeu este vendedor. Você pode ver tudo, mas não pode alterar nada até que ele seja reativado.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

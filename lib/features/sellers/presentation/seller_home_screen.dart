@@ -103,6 +103,18 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
         Text(seller.name, style: text.headlineMedium),
         const SizedBox(height: 4),
         Text(membershipLine(l10n, seller, language), style: text.bodyLarge),
+        if (!seller.active) ...[
+          // UC-03 AF-06: a suspended seller is read-only to every member, and the page says why.
+          const SizedBox(height: 16),
+          Card(
+            key: const Key('seller-suspended'),
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Text(l10n.sellerSuspendedReadOnly),
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
         Text(l10n.sellerFirstSteps, style: text.titleMedium),
         const SizedBox(height: 8),

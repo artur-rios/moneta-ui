@@ -126,4 +126,37 @@ void main() {
       expect(find.text('No seller invitations yet.'), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'given a suspended seller, when its area opens, then it says the seller is read-only and why',
+    (tester) async {
+      await pumpApp(
+        tester,
+        _api([membership('s-1', 'Alpha', state: 'Suspended')]),
+        at: '/sellers/s-1',
+        session: _member(),
+      );
+
+      expect(
+        find.text(
+          "Moneta's operator suspended this seller. You can see everything, but change nothing until it is reactivated.",
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given an active seller, when its area opens, then no suspension notice shows',
+    (tester) async {
+      await pumpApp(
+        tester,
+        _api([membership('s-1', 'Alpha')]),
+        at: '/sellers/s-1',
+        session: _member(),
+      );
+
+      expect(find.byKey(const Key('seller-suspended')), findsNothing);
+    },
+  );
 }
