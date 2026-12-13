@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/app/router.dart';
-import 'package:moneta_ui/app/session/session.dart';
+import 'package:moneta_ui/shared/session/session.dart';
 
 import '../support/fake_api.dart';
 
@@ -67,4 +67,38 @@ void main() {
       expect(redirectFor(null, Uri.parse('/')), isNull);
     },
   );
+
+  test(
+    'given nobody signed in, when an invitation link is opened, then it opens',
+    () {
+      expect(redirectFor(null, Uri.parse('/invitations/abc')), isNull);
+    },
+  );
+
+  test('given nobody signed in, when a seller area is opened, then sign-in is asked first and returns there', () {
+    expect(
+      redirectFor(null, Uri.parse('/sellers/s-1')),
+      '/sign-in?from=${Uri.encodeQueryComponent('/sellers/s-1')}',
+    );
+  });
+
+  test('given a member, when their seller area is opened, then it opens', () {
+    expect(
+      redirectFor(
+        testSession(role: SessionRole.member),
+        Uri.parse('/sellers/s-1'),
+      ),
+      isNull,
+    );
+  });
+
+  test('given someone signing in from an invitation, when signed in, then they return to it', () {
+    expect(
+      redirectFor(
+        testSession(role: SessionRole.member),
+        Uri.parse('/sign-in?from=%2Finvitations%2Fabc'),
+      ),
+      '/invitations/abc',
+    );
+  });
 }

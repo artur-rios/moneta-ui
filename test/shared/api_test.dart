@@ -2,8 +2,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/app/config.dart';
-import 'package:moneta_ui/app/session/session_controller.dart';
 import 'package:moneta_ui/shared/api.dart';
+import 'package:moneta_ui/shared/session/session_controller.dart';
 
 import '../support/fake_api.dart';
 

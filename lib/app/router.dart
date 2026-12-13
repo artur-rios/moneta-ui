@@ -2,12 +2,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/auth/ui/sign_in_screen.dart';
-import '../features/platform/ui/seller_invitations_screen.dart';
+import '../features/sellers/presentation/invitation_screen.dart';
+import '../features/sellers/presentation/seller_home_screen.dart';
+import '../features/sellers/presentation/seller_invitations_screen.dart';
+import '../shared/session/session.dart';
+import '../shared/session/session_controller.dart';
+import '../shared/session/sign_in_screen.dart';
 import 'home_screen.dart';
 import 'not_found_screen.dart';
-import 'session/session.dart';
-import 'session/session_controller.dart';
 
 /// Where the app opens: the browser's address, which go_router reads itself. Overridden in tests.
 final initialLocationProvider = Provider<String?>((ref) => null);
@@ -41,6 +43,16 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: sellerInvitationsPath,
         builder: (context, state) => const SellerInvitationsScreen(),
       ),
+      GoRoute(
+        path: '/invitations/:token',
+        builder: (context, state) =>
+            InvitationScreen(token: state.pathParameters['token']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId',
+        builder: (context, state) =>
+            SellerHomeScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),
   );
@@ -52,15 +64,17 @@ final routerProvider = Provider<GoRouter>((ref) {
 });
 
 /// Where [uri] sends [session] instead, or null to stay: the platform pages are the platform admin's alone (UC-01
-/// AF-02), and they ask anyone else to sign in first (AF-01).
+/// AF-02), a seller's area needs a sign-in, and both ask for one first (UC-01 AF-01). An invitation's link is open to
+/// anyone (UC-02 AF-04).
 @visibleForTesting
 String? redirectFor(Session? session, Uri uri) {
+  // A seller's area is its members' (FR-AU-04); the API refuses anyone else's requests in it.
+  if (uri.path.startsWith('/sellers/') && session == null) {
+    return _signInFirst(uri);
+  }
   if (uri.path.startsWith('/platform')) {
     if (session == null) {
-      return Uri(
-        path: signInPath,
-        queryParameters: {'from': uri.toString()},
-      ).toString();
+      return _signInFirst(uri);
     }
     return session.isPlatformAdmin ? null : '/';
   }
@@ -70,6 +84,10 @@ String? redirectFor(Session? session, Uri uri) {
   }
   return null;
 }
+
+/// The sign-in page, returning to [uri] once signed in.
+String _signInFirst(Uri uri) =>
+    Uri(path: signInPath, queryParameters: {'from': uri.toString()}).toString();
 
 /// [from] when it is a path of this app, never another site's address.
 String? _sameSite(String? from) =>

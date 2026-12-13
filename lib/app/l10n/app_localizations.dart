@@ -470,6 +470,168 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Try again'**
   String get retry;
+
+  /// An invitation link's title (UC-02).
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re invited to create a seller on Moneta.'**
+  String get invitationTitle;
+
+  /// Under the invitation's title.
+  ///
+  /// In en, this message translates to:
+  /// **'It was sent to {email} and works until {date}.'**
+  String invitationSentTo(String email, String date);
+
+  /// Asks to sign in, or register first (UC-02 AF-04).
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with that address to accept it. No Heimdall account yet? Heimdall emailed that address a registration invitation: register through its link, then come back to this page.'**
+  String get invitationSignInFirst;
+
+  /// The seller's name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller name'**
+  String get sellerNameLabel;
+
+  /// The seller's country field.
+  ///
+  /// In en, this message translates to:
+  /// **'Country'**
+  String get sellerCountryLabel;
+
+  /// Accepts the invitation.
+  ///
+  /// In en, this message translates to:
+  /// **'Create the seller'**
+  String get acceptInvitation;
+
+  /// An unknown link (UC-02 AF-01).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation does not exist.'**
+  String get invitationDoesNotExist;
+
+  /// A used link (UC-02 AF-02).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was already used. Ask the platform admin for a new one.'**
+  String get invitationUsedAskNew;
+
+  /// A revoked link (UC-02 AF-02).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was revoked. Ask the platform admin for a new one.'**
+  String get invitationRevokedAskNew;
+
+  /// An expired link (UC-02 AF-02).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation has expired. Ask the platform admin for a new one.'**
+  String get invitationExpiredAskNew;
+
+  /// Signed in with another address (UC-02 AF-03).
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation was sent to {email}. Sign in with that address.'**
+  String invitationOtherAddress(String email);
+
+  /// A name over 100 characters.
+  ///
+  /// In en, this message translates to:
+  /// **'At most 100 characters'**
+  String get fieldTooLong;
+
+  /// A country not in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a country from the list'**
+  String get countryUnknown;
+
+  /// The seller area's first suggestions (UC-02 step 7).
+  ///
+  /// In en, this message translates to:
+  /// **'To start billing:'**
+  String get sellerFirstSteps;
+
+  /// Suggests UC-08.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect a payment account'**
+  String get suggestPaymentAccount;
+
+  /// Explains UC-08.
+  ///
+  /// In en, this message translates to:
+  /// **'Link your Stripe account, so your customers\' payments reach you.'**
+  String get suggestPaymentAccountBody;
+
+  /// Suggests UC-13.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an integration'**
+  String get suggestIntegration;
+
+  /// Explains UC-13.
+  ///
+  /// In en, this message translates to:
+  /// **'Give your app an API key and a webhook address, so it can open checkouts.'**
+  String get suggestIntegrationBody;
+
+  /// The Owner role.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get roleOwner;
+
+  /// The Admin role.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// The Viewer role.
+  ///
+  /// In en, this message translates to:
+  /// **'Viewer'**
+  String get roleViewer;
+
+  /// A seller the platform admin suspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get sellerSuspended;
+
+  /// A seller area the person is not in.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not a member of this seller.'**
+  String get notAMember;
+
+  /// The home page's list of sellers (FR-AU-04).
+  ///
+  /// In en, this message translates to:
+  /// **'Your sellers'**
+  String get yourSellers;
+
+  /// A person in no seller.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re not a member of any seller yet. Open your invitation\'s link to create or join one.'**
+  String get noSellersYet;
+
+  /// The seller switcher's label (UC-02 AF-07).
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get chooseSeller;
+
+  /// The list of sellers failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your sellers could not be loaded.'**
+  String get sellersUnavailable;
 }
 
 class _AppLocalizationsDelegate

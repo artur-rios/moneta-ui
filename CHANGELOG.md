@@ -21,3 +21,9 @@ All notable changes to this project are documented here. The format follows
 - Platform → Seller invitations (UC-01, moneta-docs#2): the platform admin invites an address, sees each
   invitation's state and whether its email went, revokes an open one, and can revoke and resend when the address
   already has one.
+- Accepting a seller invitation (UC-02, moneta-docs#3): the invitation's link shows where it was sent and until
+  when, asks to sign in (or register through Heimdall's email) with that address, and then creates the seller from
+  its name and country, the person becoming its Owner. A used, revoked, expired or unknown link says so.
+- The sellers a person belongs to, listed on the home page, and each seller's area at `/sellers/<id>` with a switcher
+  between them; the seller last chosen is remembered between visits.
+- Country names in Portuguese (Brazil) and English, from Unicode CLDR.
