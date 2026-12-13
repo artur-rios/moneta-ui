@@ -632,6 +632,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Your sellers could not be loaded.'**
   String get sellersUnavailable;
+
+  /// Platform → Sellers' title (UC-03).
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers'**
+  String get platformSellersTitle;
+
+  /// Under Platform → Sellers' title.
+  ///
+  /// In en, this message translates to:
+  /// **'Every seller, its state and its team\'s size. Suspending a seller stops its apps, checkouts and renewals; its members may still sign in and read.'**
+  String get platformSellersIntro;
+
+  /// Platform → Sellers with none.
+  ///
+  /// In en, this message translates to:
+  /// **'No sellers yet.'**
+  String get noSellers;
+
+  /// A seller that is not suspended.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get stateActive;
+
+  /// A seller's team size.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 member} other{{count} members}}'**
+  String memberCount(int count);
+
+  /// When a seller was created.
+  ///
+  /// In en, this message translates to:
+  /// **'created {date}'**
+  String createdOn(String date);
+
+  /// Suspends a seller.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend'**
+  String get suspend;
+
+  /// Reactivates a seller.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate'**
+  String get reactivate;
+
+  /// The suspend dialog's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspend {name}?'**
+  String suspendTitle(String name);
+
+  /// What suspending does (FR-PL-12 to FR-PL-14).
+  ///
+  /// In en, this message translates to:
+  /// **'{name}\'s apps and checkouts will be refused and its subscriptions will wait. Its members may still sign in and read, and change nothing. You can reactivate it later.'**
+  String suspendBody(String name);
+
+  /// The reactivate dialog's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactivate {name}?'**
+  String reactivateTitle(String name);
+
+  /// What reactivating does (FR-PL-13).
+  ///
+  /// In en, this message translates to:
+  /// **'{name} can sell again, and the renewals that came due meanwhile will run.'**
+  String reactivateBody(String name);
+
+  /// After a suspension.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was suspended.'**
+  String sellerWasSuspended(String name);
+
+  /// After a reactivation.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} was reactivated.'**
+  String sellerWasReactivated(String name);
+
+  /// A seller that is gone (UC-03 AF-02).
+  ///
+  /// In en, this message translates to:
+  /// **'This seller does not exist.'**
+  String get sellerNotFound;
+
+  /// UC-03 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This seller is already suspended.'**
+  String get sellerAlreadySuspended;
+
+  /// UC-03 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This seller is already active.'**
+  String get sellerAlreadyActive;
+
+  /// A suspended seller's area (UC-03 AF-06).
+  ///
+  /// In en, this message translates to:
+  /// **'Moneta\'s operator suspended this seller. You can see everything, but change nothing until it is reactivated.'**
+  String get sellerSuspendedReadOnly;
 }
 
 class _AppLocalizationsDelegate

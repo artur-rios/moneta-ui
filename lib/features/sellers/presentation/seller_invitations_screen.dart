@@ -6,8 +6,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/dates.dart';
-import '../../../shared/session/session_controller.dart';
 import '../domain/seller_invitation.dart';
+import 'platform_header.dart';
 import 'seller_invitations_controller.dart';
 
 /// Platform → Seller invitations (UC-01): the platform admin invites an address to create a seller, sees each
@@ -128,16 +128,7 @@ class _SellerInvitationsScreenState
 
     return ResponsivePage(
       children: [
-        Row(
-          children: [
-            Expanded(child: Text(l10n.platformTitle, style: text.labelLarge)),
-            TextButton(
-              onPressed: () =>
-                  unawaited(ref.read(sessionProvider.notifier).signOut()),
-              child: Text(l10n.signOut),
-            ),
-          ],
-        ),
+        const PlatformHeader(),
         Text(l10n.sellerInvitationsTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         Text(l10n.sellerInvitationsIntro, style: text.bodyLarge),

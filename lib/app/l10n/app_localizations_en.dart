@@ -303,4 +303,82 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sellersUnavailable => 'Your sellers could not be loaded.';
+
+  @override
+  String get platformSellersTitle => 'Sellers';
+
+  @override
+  String get platformSellersIntro =>
+      'Every seller, its state and its team\'s size. Suspending a seller stops its apps, checkouts and renewals; its members may still sign in and read.';
+
+  @override
+  String get noSellers => 'No sellers yet.';
+
+  @override
+  String get stateActive => 'Active';
+
+  @override
+  String memberCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count members',
+      one: '1 member',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String createdOn(String date) {
+    return 'created $date';
+  }
+
+  @override
+  String get suspend => 'Suspend';
+
+  @override
+  String get reactivate => 'Reactivate';
+
+  @override
+  String suspendTitle(String name) {
+    return 'Suspend $name?';
+  }
+
+  @override
+  String suspendBody(String name) {
+    return '$name\'s apps and checkouts will be refused and its subscriptions will wait. Its members may still sign in and read, and change nothing. You can reactivate it later.';
+  }
+
+  @override
+  String reactivateTitle(String name) {
+    return 'Reactivate $name?';
+  }
+
+  @override
+  String reactivateBody(String name) {
+    return '$name can sell again, and the renewals that came due meanwhile will run.';
+  }
+
+  @override
+  String sellerWasSuspended(String name) {
+    return '$name was suspended.';
+  }
+
+  @override
+  String sellerWasReactivated(String name) {
+    return '$name was reactivated.';
+  }
+
+  @override
+  String get sellerNotFound => 'This seller does not exist.';
+
+  @override
+  String get sellerAlreadySuspended => 'This seller is already suspended.';
+
+  @override
+  String get sellerAlreadyActive => 'This seller is already active.';
+
+  @override
+  String get sellerSuspendedReadOnly =>
+      'Moneta\'s operator suspended this seller. You can see everything, but change nothing until it is reactivated.';
 }
