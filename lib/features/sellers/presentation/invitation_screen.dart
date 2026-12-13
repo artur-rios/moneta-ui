@@ -8,14 +8,16 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/dates.dart';
+import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
 import '../../../shared/session/session_controller.dart';
 import '../data/api_invitations_repository.dart';
 import '../domain/invitation.dart';
 import 'invitation_controller.dart';
 
-/// An invitation's link (UC-02): what it invites to, then, signed in with the address it was sent to, the seller's
-/// name and country, and the seller created with the person as its first Owner.
+/// An invitation's link: what it invites to, then, signed in with the address it was sent to, either the seller's
+/// name and country and the seller created with the person as its first Owner (UC-02), or the seller joined in the
+/// invitation's role (UC-05).
 class InvitationScreen extends ConsumerWidget {
   const InvitationScreen({required this.token, super.key});
 
@@ -53,6 +55,7 @@ class InvitationScreen extends ConsumerWidget {
     InvitationRefusal.used => l10n.invitationUsedAskNew,
     InvitationRefusal.revoked => l10n.invitationRevokedAskNew,
     InvitationRefusal.expired => l10n.invitationExpiredAskNew,
+    InvitationRefusal.alreadyMember => l10n.invitationAlreadyMember,
     InvitationRefusal.otherAddress ||
     InvitationRefusal.unavailable => l10n.requestUnavailable,
   };
@@ -89,19 +92,21 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
       _countryProblem = null;
       _refusal = null;
     });
-    if (!(_form.currentState?.validate() ?? false)) {
+    final joining = widget.invitation.kind == InvitationKind.member;
+    if (!joining && !(_form.currentState?.validate() ?? false)) {
       return;
     }
     setState(() => _busy = true);
-    final outcome = await ref
-        .read(invitationsRepositoryProvider)
-        .accept(widget.token, _name.text, _country!);
+    final repository = ref.read(invitationsRepositoryProvider);
+    final outcome = joining
+        ? await repository.join(widget.token)
+        : await repository.accept(widget.token, _name.text, _country!);
     if (!mounted) {
       return;
     }
     switch (outcome) {
-      case SellerCreated(:final sellerId):
-        // Step 7: the new seller joins the person's list, and its area opens as the one they act in.
+      case SellerCreated(:final sellerId) || SellerJoined(:final sellerId):
+        // UC-02 step 7, UC-05 step 6: the seller joins the person's list, and its area opens as the one they act in.
         ref.invalidate(mySellersProvider);
         await ref.read(actingSellerProvider.notifier).choose(sellerId);
         if (mounted) {
@@ -138,11 +143,20 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
     final signedIn = ref.watch(sessionProvider) != null;
     final invitation = widget.invitation;
     final from = Uri.encodeQueryComponent('/invitations/${widget.token}');
+    final joining = invitation.kind == InvitationKind.member;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(l10n.invitationTitle, style: text.headlineMedium),
+        Text(
+          joining
+              ? l10n.memberInvitationTitle(
+                  invitation.sellerName ?? '',
+                  roleName(l10n, invitation.role ?? SellerRole.viewer),
+                )
+              : l10n.invitationTitle,
+          style: text.headlineMedium,
+        ),
         const SizedBox(height: 8),
         Text(
           l10n.invitationSentTo(
@@ -169,49 +183,53 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  TextFormField(
-                    key: const Key('seller-name'),
-                    controller: _name,
-                    decoration: InputDecoration(
-                      labelText: l10n.sellerNameLabel,
-                    ),
-                    validator: (value) {
-                      final name = (value ?? '').trim();
-                      if (name.isEmpty) {
-                        return l10n.fieldRequired;
-                      }
-                      if (name.length > 100) {
-                        return l10n.fieldTooLong;
-                      }
-                      return _fieldMessage(l10n, _nameProblem);
-                    },
-                  ),
-                  const SizedBox(height: 16),
-                  FormField<String>(
-                    validator: (_) => _country == null
-                        ? l10n.fieldRequired
-                        : _fieldMessage(l10n, _countryProblem),
-                    builder: (field) => DropdownMenu<String>(
-                      key: const Key('seller-country'),
-                      label: Text(l10n.sellerCountryLabel),
-                      expandedInsets: EdgeInsets.zero,
-                      enableFilter: true,
-                      requestFocusOnTap: true,
-                      menuHeight: 320,
-                      errorText: field.errorText,
-                      onSelected: (code) {
-                        setState(() => _country = code);
-                        field.didChange(code);
+                  if (!joining) ...[
+                    TextFormField(
+                      key: const Key('seller-name'),
+                      controller: _name,
+                      decoration: InputDecoration(
+                        labelText: l10n.sellerNameLabel,
+                      ),
+                      validator: (value) {
+                        final name = (value ?? '').trim();
+                        if (name.isEmpty) {
+                          return l10n.fieldRequired;
+                        }
+                        if (name.length > 100) {
+                          return l10n.fieldTooLong;
+                        }
+                        return _fieldMessage(l10n, _nameProblem);
                       },
-                      dropdownMenuEntries: [
-                        for (final country in countriesIn(locale.languageCode))
-                          DropdownMenuEntry(
-                            value: country.code,
-                            label: country.name,
-                          ),
-                      ],
                     ),
-                  ),
+                    const SizedBox(height: 16),
+                    FormField<String>(
+                      validator: (_) => _country == null
+                          ? l10n.fieldRequired
+                          : _fieldMessage(l10n, _countryProblem),
+                      builder: (field) => DropdownMenu<String>(
+                        key: const Key('seller-country'),
+                        label: Text(l10n.sellerCountryLabel),
+                        expandedInsets: EdgeInsets.zero,
+                        enableFilter: true,
+                        requestFocusOnTap: true,
+                        menuHeight: 320,
+                        errorText: field.errorText,
+                        onSelected: (code) {
+                          setState(() => _country = code);
+                          field.didChange(code);
+                        },
+                        dropdownMenuEntries: [
+                          for (final country in countriesIn(
+                            locale.languageCode,
+                          ))
+                            DropdownMenuEntry(
+                              value: country.code,
+                              label: country.name,
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                   if (_refusal case final refusal?) ...[
                     const SizedBox(height: 16),
                     Text(
@@ -242,7 +260,9 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
                   FilledButton(
                     key: const Key('accept-invitation'),
                     onPressed: _busy ? null : _accept,
-                    child: Text(l10n.acceptInvitation),
+                    child: Text(
+                      joining ? l10n.joinSeller : l10n.acceptInvitation,
+                    ),
                   ),
                 ],
               ),

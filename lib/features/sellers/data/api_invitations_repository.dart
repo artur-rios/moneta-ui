@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
+import '../../../shared/session/sellers.dart';
 import '../domain/invitation.dart';
 
 final invitationsRepositoryProvider = Provider<InvitationsRepository>(
@@ -16,6 +17,7 @@ class ApiInvitationsRepository implements InvitationsRepository {
   static const _used = 'This invitation was already used.';
   static const _revoked = 'This invitation was already revoked.';
   static const _expired = 'This invitation has already expired.';
+  static const _alreadyMember = 'You are already a member of this seller.';
   static const _nameRequired = 'Name is required.';
   static const _nameTooLong = 'Name must be at most 100 characters.';
   static const _countryRequired = 'Country is required.';
@@ -30,8 +32,20 @@ class ApiInvitationsRepository implements InvitationsRepository {
       if (data?.email == null || data?.expiresAt == null) {
         return const InvitationUnusable(InvitationRefusal.unavailable);
       }
+      final member = data!.kind == api.InvitationKind.member;
       return InvitationFound(
-        Invitation(email: data!.email!, expiresAt: data.expiresAt!),
+        Invitation(
+          email: data.email!,
+          expiresAt: data.expiresAt!,
+          kind: member ? InvitationKind.member : InvitationKind.seller,
+          sellerName: data.sellerName,
+          role: switch (data.role) {
+            api.MemberRole.owner => SellerRole.owner,
+            api.MemberRole.admin => SellerRole.admin,
+            api.MemberRole.viewer => SellerRole.viewer,
+            _ => null,
+          },
+        ),
       );
     } on Object catch (error) {
       return InvitationUnusable(_refusal(ApiFailure.from(error)));
@@ -71,6 +85,21 @@ class ApiInvitationsRepository implements InvitationsRepository {
     }
   }
 
+  @override
+  Future<Acceptance> join(String token) async {
+    try {
+      final data = (await _api.invitations.invitationsAccept(
+        token: token,
+        body: const api.AcceptSellerInvitationCommand(),
+      )).data;
+      return data?.sellerId == null
+          ? const AcceptanceRefused(InvitationRefusal.unavailable)
+          : SellerJoined(data!.sellerId!);
+    } on Object catch (error) {
+      return AcceptanceRefused(_refusal(ApiFailure.from(error)));
+    }
+  }
+
   static InvitationRefusal _refusal(ApiFailure failure) =>
       switch (failure.status) {
         404 => InvitationRefusal.notFound,
@@ -78,6 +107,7 @@ class ApiInvitationsRepository implements InvitationsRepository {
         409 when failure.has(_used) => InvitationRefusal.used,
         409 when failure.has(_revoked) => InvitationRefusal.revoked,
         409 when failure.has(_expired) => InvitationRefusal.expired,
+        409 when failure.has(_alreadyMember) => InvitationRefusal.alreadyMember,
         _ => InvitationRefusal.unavailable,
       };
 }

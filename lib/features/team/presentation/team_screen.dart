@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/dates.dart';
+import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
 import '../domain/team.dart';
 import 'team_controller.dart';
@@ -70,13 +71,6 @@ class TeamScreen extends ConsumerWidget {
     );
   }
 }
-
-/// "Owner", "Admin" or "Viewer" in the app's language.
-String roleName(AppLocalizations l10n, SellerRole role) => switch (role) {
-  SellerRole.owner => l10n.roleOwner,
-  SellerRole.admin => l10n.roleAdmin,
-  SellerRole.viewer => l10n.roleViewer,
-};
 
 String teamProblemMessage(AppLocalizations l10n, TeamProblem problem) =>
     switch (problem) {

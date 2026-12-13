@@ -241,15 +241,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get invitationUsedAskNew =>
-      'Este convite já foi usado. Peça um novo ao administrador da plataforma.';
+      'Este convite já foi usado. Peça um novo a quem convidou você.';
 
   @override
   String get invitationRevokedAskNew =>
-      'Este convite foi revogado. Peça um novo ao administrador da plataforma.';
+      'Este convite foi revogado. Peça um novo a quem convidou você.';
 
   @override
   String get invitationExpiredAskNew =>
-      'Este convite expirou. Peça um novo ao administrador da plataforma.';
+      'Este convite expirou. Peça um novo a quem convidou você.';
 
   @override
   String invitationOtherAddress(String email) {
@@ -412,6 +412,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get teamHeimdallRefused =>
       'O Heimdall recusou o convite, então ele não foi enviado. Fale com o operador do Moneta.';
+
+  @override
+  String memberInvitationTitle(String seller, String role) {
+    return 'Você foi convidado a participar de $seller no Moneta como $role.';
+  }
+
+  @override
+  String get joinSeller => 'Participar do vendedor';
+
+  @override
+  String get invitationAlreadyMember => 'Você já é membro deste vendedor.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

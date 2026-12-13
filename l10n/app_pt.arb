@@ -69,9 +69,9 @@
   "sellerCountryLabel": "País",
   "acceptInvitation": "Criar o vendedor",
   "invitationDoesNotExist": "Este convite não existe.",
-  "invitationUsedAskNew": "Este convite já foi usado. Peça um novo ao administrador da plataforma.",
-  "invitationRevokedAskNew": "Este convite foi revogado. Peça um novo ao administrador da plataforma.",
-  "invitationExpiredAskNew": "Este convite expirou. Peça um novo ao administrador da plataforma.",
+  "invitationUsedAskNew": "Este convite já foi usado. Peça um novo a quem convidou você.",
+  "invitationRevokedAskNew": "Este convite foi revogado. Peça um novo a quem convidou você.",
+  "invitationExpiredAskNew": "Este convite expirou. Peça um novo a quem convidou você.",
   "invitationOtherAddress": "Este convite foi enviado para {email}. Entre com esse endereço.",
   "fieldTooLong": "No máximo 100 caracteres",
   "countryUnknown": "Escolha um país da lista",
@@ -115,5 +115,8 @@
   "teamAlreadyMember": "Este endereço já é membro do vendedor.",
   "teamAlreadyInvited": "Este endereço já tem um convite em aberto.",
   "teamRoleForbids": "Seu papel não permite isso.",
-  "teamHeimdallRefused": "O Heimdall recusou o convite, então ele não foi enviado. Fale com o operador do Moneta."
+  "teamHeimdallRefused": "O Heimdall recusou o convite, então ele não foi enviado. Fale com o operador do Moneta.",
+  "memberInvitationTitle": "Você foi convidado a participar de {seller} no Moneta como {role}.",
+  "joinSeller": "Participar do vendedor",
+  "invitationAlreadyMember": "Você já é membro deste vendedor."
 }
