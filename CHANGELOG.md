@@ -44,3 +44,9 @@ All notable changes to this project are documented here. The format follows
   tax number, suspension and retention periods, and whether customers may type coupon codes. Owners and Admins of an
   active seller change and save them, each refused field saying why; Viewers, and everyone while the seller is
   suspended, see them read-only.
+- A seller's payment accounts (UC-08, moneta-docs#9) at `/sellers/<id>/payment-accounts`, linked from the seller
+  area. Every member sees each account's company, what it serves, its credentials (secrets by their last four
+  characters) and its notification address, with a button to copy it. An Owner of an active seller connects an
+  account at each company not connected yet, at `/sellers/<id>/payment-accounts/connect/<company>`: the page asks
+  for the credentials the company needs, secrets hidden as they are typed, and says why when the company or Moneta
+  refuses them.

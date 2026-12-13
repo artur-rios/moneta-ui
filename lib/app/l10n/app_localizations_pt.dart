@@ -531,6 +531,71 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsTaxNumberNeeded =>
       'Desligue as notas fiscais antes de apagar o número fiscal.';
+
+  @override
+  String get paymentAccountsTitle => 'Contas de pagamento';
+
+  @override
+  String get paymentAccountsNone =>
+      'Nenhuma conta de pagamento conectada ainda.';
+
+  @override
+  String get paymentAccountsReadOnly =>
+      'Só Proprietários podem conectar e alterar contas de pagamento.';
+
+  @override
+  String get paymentAccountsConnectOne => 'Conectar uma conta';
+
+  @override
+  String get paymentAccountsNotificationAddress =>
+      'Endereço de notificações: cadastre-o na empresa';
+
+  @override
+  String get paymentAccountsAddressCopied => 'Endereço copiado';
+
+  @override
+  String get copy => 'Copiar';
+
+  @override
+  String get methodCard => 'Cartão';
+
+  @override
+  String get methodPix => 'Pix';
+
+  @override
+  String get connect => 'Conectar';
+
+  @override
+  String connectTitle(String company) {
+    return 'Conectar $company';
+  }
+
+  @override
+  String get connectSecretsNote =>
+      'Os segredos são guardados criptografados, e só os quatro últimos caracteres aparecem.';
+
+  @override
+  String get connectCompanyTaken =>
+      'Este vendedor já tem uma conta nesta empresa. Substitua as credenciais dela.';
+
+  @override
+  String get connectRejected => 'A empresa recusou estas credenciais.';
+
+  @override
+  String get connectLiveOutsideProduction =>
+      'Estas são credenciais de produção. Fora da produção, conecte a conta de teste da empresa.';
+
+  @override
+  String get connectSandboxInProduction =>
+      'Estas são credenciais de teste. Na produção, conecte a conta real da empresa.';
+
+  @override
+  String get connectNothingToServe =>
+      'A Moneta não consegue receber por esta conta: ela não aceita cartões em BRL nem em USD.';
+
+  @override
+  String get connectCompanyUnavailable =>
+      'Não foi possível falar com a empresa. Tente mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

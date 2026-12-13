@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
+import '../features/payment_accounts/presentation/payment_accounts_screen.dart';
 import '../features/sellers/presentation/invitation_screen.dart';
 import '../features/sellers/presentation/platform_sellers_screen.dart';
 import '../features/sellers/presentation/seller_home_screen.dart';
@@ -67,6 +69,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sellers/:sellerId/settings',
         builder: (context, state) =>
             SettingsScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/payment-accounts',
+        builder: (context, state) =>
+            PaymentAccountsScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/payment-accounts/connect/:company',
+        builder: (context, state) => ConnectPaymentAccountScreen(
+          sellerId: state.pathParameters['sellerId']!,
+          company: state.pathParameters['company']!,
+        ),
       ),
       GoRoute(
         path: '/sellers/:sellerId/members',
