@@ -68,3 +68,7 @@ All notable changes to this project are documented here. The format follows
   with a plan's interval, trial and seats. Owners and Admins of an active seller add a price to a product that is not
   archived, change it, and archive it after confirming; amounts are typed like `49.90` or `49,90`. When a checkout has
   used a price, its form offers to create a new price with the new terms and archive the old one.
+- The coupons page (UC-18, moneta-docs#16) at `/sellers/<id>/coupons`, linked from the catalogue: every coupon with
+  its discount, duration, expiry, products and uses, for any member. Owners and Admins of an active seller create a
+  coupon (a code; a percentage or a fixed amount in BRL or USD; once, a number of periods or forever; an optional
+  expiry day, limit of uses and products) and archive it after confirming.

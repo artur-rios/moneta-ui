@@ -762,4 +762,126 @@ class AppLocalizationsEn extends AppLocalizations {
   String priceTrial(int days) {
     return '$days-day trial';
   }
+
+  @override
+  String get couponsTitle => 'Coupons';
+
+  @override
+  String get couponsNone => 'No coupons yet.';
+
+  @override
+  String get newCoupon => 'New coupon';
+
+  @override
+  String get couponCode => 'Code';
+
+  @override
+  String get couponCodeInvalid =>
+      'Use up to 50 letters, digits, hyphens and underscores.';
+
+  @override
+  String get couponKindPercent => 'Percentage';
+
+  @override
+  String get couponKindAmount => 'Fixed amount';
+
+  @override
+  String get couponPercent => 'Percentage off';
+
+  @override
+  String get couponPercentInvalid =>
+      'Enter a percentage above 0 and at most 100, like 12.5.';
+
+  @override
+  String get couponAmount => 'Amount off';
+
+  @override
+  String get couponDurationOnce => 'Once';
+
+  @override
+  String get couponDurationRepeating => 'Repeating';
+
+  @override
+  String get couponDurationForever => 'Forever';
+
+  @override
+  String get couponPeriods => 'Number of periods';
+
+  @override
+  String get couponPeriodsInvalid => 'Enter at least 1 period.';
+
+  @override
+  String get couponMaxUses => 'Limit of uses (optional)';
+
+  @override
+  String get couponMaxUsesInvalid => 'Enter at least 1.';
+
+  @override
+  String get couponSetExpiry => 'Set an expiry';
+
+  @override
+  String get couponProducts => 'Applies to (none selected: every product)';
+
+  @override
+  String get couponOnce => 'once';
+
+  @override
+  String get couponForever => 'forever';
+
+  @override
+  String get couponAllProducts => 'all products';
+
+  @override
+  String get archiveCouponBody =>
+      'It cannot be applied anew. Subscriptions using it keep it for its duration.';
+
+  @override
+  String get couponArchived => 'Coupon archived.';
+
+  @override
+  String couponPercentOff(String percent) {
+    return '$percent% off';
+  }
+
+  @override
+  String couponAmountOff(String amount) {
+    return '$amount off';
+  }
+
+  @override
+  String couponForPeriods(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'for $count periods',
+      one: 'for 1 period',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String couponUntil(String date) {
+    return 'until $date';
+  }
+
+  @override
+  String couponUses(int uses) {
+    String _temp0 = intl.Intl.pluralLogic(
+      uses,
+      locale: localeName,
+      other: '$uses uses',
+      one: '1 use',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String couponUsesOf(int uses, int max) {
+    return '$uses of $max uses';
+  }
+
+  @override
+  String archiveCouponTitle(String code) {
+    return 'Archive $code?';
+  }
 }

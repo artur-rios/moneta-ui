@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/catalogue/presentation/catalogue_screen.dart';
+import '../features/catalogue/presentation/coupons_screen.dart';
 import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
 import '../features/payment_accounts/presentation/payment_accounts_screen.dart';
 import '../features/payment_accounts/presentation/payment_orders_screen.dart';
@@ -95,6 +96,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sellers/:sellerId/payment-orders',
         builder: (context, state) =>
             PaymentOrdersScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/coupons',
+        builder: (context, state) =>
+            CouponsScreen(sellerId: state.pathParameters['sellerId']!),
       ),
       GoRoute(
         path: '/sellers/:sellerId/catalogue',

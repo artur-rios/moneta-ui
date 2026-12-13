@@ -1406,6 +1406,192 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{days}-day trial'**
   String priceTrial(int days);
+
+  /// A seller's coupons (UC-18).
+  ///
+  /// In en, this message translates to:
+  /// **'Coupons'**
+  String get couponsTitle;
+
+  /// UC-18.
+  ///
+  /// In en, this message translates to:
+  /// **'No coupons yet.'**
+  String get couponsNone;
+
+  /// UC-18 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'New coupon'**
+  String get newCoupon;
+
+  /// A coupon's code.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get couponCode;
+
+  /// UC-18 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Use up to 50 letters, digits, hyphens and underscores.'**
+  String get couponCodeInvalid;
+
+  /// A coupon taking a percentage off.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage'**
+  String get couponKindPercent;
+
+  /// A coupon taking a fixed amount off.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed amount'**
+  String get couponKindAmount;
+
+  /// UC-18 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Percentage off'**
+  String get couponPercent;
+
+  /// UC-18 AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a percentage above 0 and at most 100, like 12.5.'**
+  String get couponPercentInvalid;
+
+  /// UC-18 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount off'**
+  String get couponAmount;
+
+  /// A coupon for the first bill only.
+  ///
+  /// In en, this message translates to:
+  /// **'Once'**
+  String get couponDurationOnce;
+
+  /// A coupon for a number of periods.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating'**
+  String get couponDurationRepeating;
+
+  /// A coupon for every bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Forever'**
+  String get couponDurationForever;
+
+  /// UC-18 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Number of periods'**
+  String get couponPeriods;
+
+  /// UC-18 AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 1 period.'**
+  String get couponPeriodsInvalid;
+
+  /// UC-18 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit of uses (optional)'**
+  String get couponMaxUses;
+
+  /// UC-18.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter at least 1.'**
+  String get couponMaxUsesInvalid;
+
+  /// UC-18 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Set an expiry'**
+  String get couponSetExpiry;
+
+  /// UC-18 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Applies to (none selected: every product)'**
+  String get couponProducts;
+
+  /// Said of a coupon's duration.
+  ///
+  /// In en, this message translates to:
+  /// **'once'**
+  String get couponOnce;
+
+  /// Said of a coupon's duration.
+  ///
+  /// In en, this message translates to:
+  /// **'forever'**
+  String get couponForever;
+
+  /// Said of a coupon for every product.
+  ///
+  /// In en, this message translates to:
+  /// **'all products'**
+  String get couponAllProducts;
+
+  /// FR-CP-03.
+  ///
+  /// In en, this message translates to:
+  /// **'It cannot be applied anew. Subscriptions using it keep it for its duration.'**
+  String get archiveCouponBody;
+
+  /// UC-18 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon archived.'**
+  String get couponArchived;
+
+  /// A coupon's percentage.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% off'**
+  String couponPercentOff(String percent);
+
+  /// A coupon's fixed amount.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} off'**
+  String couponAmountOff(String amount);
+
+  /// Said of a repeating coupon.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{for 1 period} other{for {count} periods}}'**
+  String couponForPeriods(int count);
+
+  /// A coupon's expiry.
+  ///
+  /// In en, this message translates to:
+  /// **'until {date}'**
+  String couponUntil(String date);
+
+  /// A coupon's uses.
+  ///
+  /// In en, this message translates to:
+  /// **'{uses, plural, =1{1 use} other{{uses} uses}}'**
+  String couponUses(int uses);
+
+  /// A coupon's uses and its limit.
+  ///
+  /// In en, this message translates to:
+  /// **'{uses} of {max} uses'**
+  String couponUsesOf(int uses, int max);
+
+  /// UC-18 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Archive {code}?'**
+  String archiveCouponTitle(String code);
 }
 
 class _AppLocalizationsDelegate
