@@ -11,6 +11,8 @@ import 'package:retrofit/retrofit.dart'
         CancelRequest,
         GET,
         POST,
+        PUT,
+        DELETE,
         ParseErrorLogger,
         Body,
         Headers,
@@ -22,6 +24,8 @@ import 'models/payment_account_command_output_data_output_response.dart'
     show PaymentAccountCommandOutputDataOutput$Response;
 import 'models/payment_accounts_query_output_data_output_response.dart'
     show PaymentAccountsQueryOutputDataOutput$Response;
+import 'models/replace_payment_credentials_command.dart'
+    show ReplacePaymentCredentialsCommand;
 
 part 'payment_accounts_client.g.dart';
 
@@ -157,6 +161,140 @@ abstract class PaymentAccountsClient {
     @Path('sellerId') required String sellerId,
     @Body() required ConnectPaymentAccountCommand body,
   });
+  Future<PaymentAccountCommandOutputDataOutput$Response>
+  _paymentAccountsReplaceCredentialsWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String accountId,
+    required ReplacePaymentCredentialsCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/payment-accounts/" +
+          _pathSegment(accountId) +
+          "/credentials",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return PaymentAccountCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Replaces the account's credentials, its webhook secret included, after the company accepts the new ones.
+  /// Owners of an active seller. 400 naming each missing credential; 404 when the seller has no such active
+  /// account; 422 when the company rejects them, or they are live outside production or a sandbox's in production;
+  /// 503 when the company cannot be reached. The old credentials stay unless it answers 200.
+  @PUT('/api/sellers/{sellerId}/payment-accounts/{accountId}/credentials')
+  @Headers({'Content-Type': 'application/json'})
+  Future<PaymentAccountCommandOutputDataOutput$Response>
+  paymentAccountsReplaceCredentials({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('accountId') required String accountId,
+    @Body() required ReplacePaymentCredentialsCommand body,
+  });
+  Future<PaymentAccountCommandOutputDataOutput$Response>
+  _paymentAccountsRemoveWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String accountId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/payment-accounts/" +
+          _pathSegment(accountId),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return PaymentAccountCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Removes the account: it leaves every payment order and the list, and is kept, removed, for the payments made
+  /// through it. Owners of an active seller; 404 when the seller has no such active account.
+  @DELETE('/api/sellers/{sellerId}/payment-accounts/{accountId}')
+  Future<PaymentAccountCommandOutputDataOutput$Response> paymentAccountsRemove({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('accountId') required String accountId,
+  });
 }
 
 class _PaymentAccountsClientWithOptions extends _PaymentAccountsClient {
@@ -229,6 +367,82 @@ class _PaymentAccountsClientWithOptions extends _PaymentAccountsClient {
             options: options,
             sellerId: sellerId,
             body: body,
+          );
+  }
+
+  @override
+  Future<PaymentAccountCommandOutputDataOutput$Response>
+  paymentAccountsReplaceCredentials({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String accountId,
+    required ReplacePaymentCredentialsCommand body,
+  }) {
+    return options == null
+        ? super.paymentAccountsReplaceCredentials(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            accountId: accountId,
+            body: body,
+          )
+        : _paymentAccountsReplaceCredentialsWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            accountId: accountId,
+            body: body,
+          );
+  }
+
+  @override
+  Future<PaymentAccountCommandOutputDataOutput$Response> paymentAccountsRemove({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String accountId,
+  }) {
+    return options == null
+        ? super.paymentAccountsRemove(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            accountId: accountId,
+          )
+        : _paymentAccountsRemoveWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            accountId: accountId,
           );
   }
 }

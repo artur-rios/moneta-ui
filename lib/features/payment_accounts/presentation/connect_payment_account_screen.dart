@@ -36,11 +36,15 @@ class ConnectPaymentAccountScreen extends ConsumerStatefulWidget {
   const ConnectPaymentAccountScreen({
     required this.sellerId,
     required this.company,
+    this.accountId,
     super.key,
   });
 
   final String sellerId;
   final String company;
+
+  /// Set, the page replaces this account's credentials instead (UC-10 step 2).
+  final String? accountId;
 
   @override
   ConsumerState<ConnectPaymentAccountScreen> createState() =>
@@ -74,14 +78,23 @@ class _ConnectPaymentAccountScreenState
       _problem = null;
     });
     final l10n = AppLocalizations.of(context);
-    final result = await ref.read(paymentAccountsRepositoryProvider).connect(
-      widget.sellerId,
-      company.company,
-      {
-        for (final field in company.fields)
-          field.name: _field(field.name).text.trim(),
-      },
-    );
+    final credentials = {
+      for (final field in company.fields)
+        field.name: _field(field.name).text.trim(),
+    };
+    final repository = ref.read(paymentAccountsRepositoryProvider);
+    final result = switch (widget.accountId) {
+      final accountId? => await repository.replaceCredentials(
+        widget.sellerId,
+        accountId,
+        credentials,
+      ),
+      null => await repository.connect(
+        widget.sellerId,
+        company.company,
+        credentials,
+      ),
+    };
     if (!mounted) {
       return;
     }
@@ -117,7 +130,9 @@ class _ConnectPaymentAccountScreenState
     return ResponsivePage(
       children: [
         Text(
-          l10n.connectTitle(companyName(widget.company)),
+          widget.accountId == null
+              ? l10n.connectTitle(companyName(widget.company))
+              : l10n.replaceTitle(companyName(widget.company)),
           style: text.headlineMedium,
         ),
         const SizedBox(height: 8),
@@ -171,7 +186,11 @@ class _ConnectPaymentAccountScreenState
                       onPressed: _sending
                           ? null
                           : () => unawaited(_connect(company)),
-                      child: Text(l10n.connect),
+                      child: Text(
+                        widget.accountId == null
+                            ? l10n.connect
+                            : l10n.replaceCredentials,
+                      ),
                     ),
                   ],
                 ),
@@ -181,4 +200,37 @@ class _ConnectPaymentAccountScreenState
       ],
     );
   }
+}
+
+/// UC-10 step 2: the connect page, for an account the seller has, once its company is known.
+class ReplaceCredentialsScreen extends ConsumerWidget {
+  const ReplaceCredentialsScreen({
+    required this.sellerId,
+    required this.accountId,
+    super.key,
+  });
+
+  final String sellerId;
+  final String accountId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) =>
+      switch (ref.watch(paymentAccountsProvider(sellerId))) {
+        AsyncData(:final value) => switch (value
+            .where((account) => account.id == accountId)
+            .firstOrNull) {
+          final account? => ConnectPaymentAccountScreen(
+            sellerId: sellerId,
+            company: account.company,
+            accountId: account.id,
+          ),
+          null => ResponsivePage(
+            children: [Text(AppLocalizations.of(context).paymentAccountGone)],
+          ),
+        },
+        AsyncError() => ResponsivePage(
+          children: [Text(AppLocalizations.of(context).requestUnavailable)],
+        ),
+        _ => const Center(child: CircularProgressIndicator()),
+      };
 }

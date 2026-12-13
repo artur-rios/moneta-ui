@@ -88,6 +88,52 @@ class ApiPaymentAccountsRepository implements PaymentAccountsRepository {
   }
 
   @override
+  Future<ConnectResult> replaceCredentials(
+    String sellerId,
+    String accountId,
+    Map<String, String> credentials,
+  ) => _answer(
+    () => _api.paymentAccounts.paymentAccountsReplaceCredentials(
+      sellerId: sellerId,
+      accountId: accountId,
+      body: api.ReplacePaymentCredentialsCommand(credentials: credentials),
+    ),
+  );
+
+  @override
+  Future<ConnectResult> remove(String sellerId, String accountId) => _answer(
+    () => _api.paymentAccounts.paymentAccountsRemove(
+      sellerId: sellerId,
+      accountId: accountId,
+    ),
+  );
+
+  Future<ConnectResult> _answer(
+    Future<api.PaymentAccountCommandOutputDataOutput$Response> Function() call,
+  ) async {
+    try {
+      final data = (await call()).data;
+      return data == null
+          ? const ConnectUnavailable()
+          : Connected(
+              _account(
+                data.id,
+                data.company,
+                data.methods,
+                data.currencies,
+                data.credentials,
+                data.notificationAddress,
+              ),
+            );
+    } on Object catch (error) {
+      final failure = ApiFailure.from(error);
+      return failure.errors.isEmpty
+          ? const ConnectUnavailable()
+          : ConnectRefused(failure.errors.first);
+    }
+  }
+
+  @override
   Future<List<PaymentOrder>> orders(String sellerId) async {
     final data = (await _api.paymentOrders.paymentOrdersList(
       sellerId: sellerId,

@@ -1154,6 +1154,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Move down'**
   String get moveDown;
+
+  /// UC-10 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace {company} credentials'**
+  String replaceTitle(String company);
+
+  /// UC-10.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace credentials'**
+  String get replaceCredentials;
+
+  /// Removes something.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// UC-10 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {company}?'**
+  String removeAccountTitle(String company);
+
+  /// UC-10 steps 4 and 6.
+  ///
+  /// In en, this message translates to:
+  /// **'It leaves every payment order. The payments already made through it are kept.'**
+  String get removeAccountBody;
+
+  /// UC-10 AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkouts will stop offering {method} in {currency}.'**
+  String removeAccountOnlyOne(String method, String currency);
+
+  /// UC-10 step 7.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment account removed.'**
+  String get paymentAccountRemoved;
+
+  /// UC-10 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment account does not exist in this seller.'**
+  String get paymentAccountGone;
 }
 
 class _AppLocalizationsDelegate

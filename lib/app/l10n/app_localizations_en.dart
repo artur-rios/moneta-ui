@@ -621,4 +621,36 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moveDown => 'Move down';
+
+  @override
+  String replaceTitle(String company) {
+    return 'Replace $company credentials';
+  }
+
+  @override
+  String get replaceCredentials => 'Replace credentials';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String removeAccountTitle(String company) {
+    return 'Remove $company?';
+  }
+
+  @override
+  String get removeAccountBody =>
+      'It leaves every payment order. The payments already made through it are kept.';
+
+  @override
+  String removeAccountOnlyOne(String method, String currency) {
+    return 'Checkouts will stop offering $method in $currency.';
+  }
+
+  @override
+  String get paymentAccountRemoved => 'Payment account removed.';
+
+  @override
+  String get paymentAccountGone =>
+      'This payment account does not exist in this seller.';
 }

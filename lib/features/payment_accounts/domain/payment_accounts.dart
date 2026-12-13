@@ -147,4 +147,14 @@ abstract interface class PaymentAccountsRepository {
     String sellerId,
     List<PaymentOrder> orders,
   );
+
+  /// UC-10: [Connected] with the account as replaced.
+  Future<ConnectResult> replaceCredentials(
+    String sellerId,
+    String accountId,
+    Map<String, String> credentials,
+  );
+
+  /// UC-10: [Connected] with the account as removed.
+  Future<ConnectResult> remove(String sellerId, String accountId);
 }

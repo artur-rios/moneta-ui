@@ -84,6 +84,13 @@ final routerProvider = Provider<GoRouter>((ref) {
         ),
       ),
       GoRoute(
+        path: '/sellers/:sellerId/payment-accounts/:accountId/credentials',
+        builder: (context, state) => ReplaceCredentialsScreen(
+          sellerId: state.pathParameters['sellerId']!,
+          accountId: state.pathParameters['accountId']!,
+        ),
+      ),
+      GoRoute(
         path: '/sellers/:sellerId/payment-orders',
         builder: (context, state) =>
             PaymentOrdersScreen(sellerId: state.pathParameters['sellerId']!),
