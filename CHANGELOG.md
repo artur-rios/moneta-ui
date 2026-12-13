@@ -55,3 +55,8 @@ All notable changes to this project are documented here. The format follows
   them up and down and saves; an order with a single account, or none, says so and cannot be moved. Admins and
   Viewers, and everyone while the seller is suspended, see them read-only. When the API refuses the orders, the page
   says why and reads them again.
+- Replacing and removing a payment account (UC-10, moneta-docs#11), for Owners of an active seller, from each
+  account on the payment accounts page. **Replace credentials** opens the connect form for that account at
+  `/sellers/<id>/payment-accounts/<account>/credentials`, and keeps the old ones when the company refuses the new.
+  **Remove** asks first, naming each order the account alone serves, which checkouts will stop offering, then reads
+  the accounts and orders again.

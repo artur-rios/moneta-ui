@@ -10,6 +10,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
+import 'payment_orders_screen.dart';
 
 /// The companies Moneta can connect accounts at.
 final paymentCompaniesProvider =
@@ -75,7 +76,12 @@ class PaymentAccountsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.paymentAccountsNone),
-              for (final account in value) _AccountCard(account: account),
+              for (final account in value)
+                _AccountCard(
+                  sellerId: sellerId,
+                  account: account,
+                  canManage: canManage,
+                ),
               if (value.isNotEmpty)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -150,13 +156,86 @@ String servedLine(AppLocalizations l10n, PaymentAccount account) => [
   account.currencies.join(', '),
 ].join(' · ');
 
-class _AccountCard extends StatelessWidget {
-  const _AccountCard({required this.account});
+class _AccountCard extends ConsumerWidget {
+  const _AccountCard({
+    required this.sellerId,
+    required this.account,
+    required this.canManage,
+  });
 
+  final String sellerId;
   final PaymentAccount account;
+  final bool canManage;
+
+  /// UC-10 steps 3 to 7, AF-05: the Owner is told which orders it alone serves before confirming.
+  Future<void> _remove(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final orders = await ref.read(paymentOrdersProvider(sellerId).future);
+    if (!context.mounted) {
+      return;
+    }
+    final alone = [
+      for (final order in orders)
+        if (order.accounts.length == 1 &&
+            order.accounts.single.id == account.id)
+          order,
+    ];
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l10n.removeAccountTitle(companyName(account.company))),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(l10n.removeAccountBody),
+            for (final order in alone) ...[
+              const SizedBox(height: 8),
+              Text(
+                l10n.removeAccountOnlyOne(
+                  methodName(l10n, order.method),
+                  order.currency,
+                ),
+              ),
+            ],
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(l10n.cancel),
+          ),
+          FilledButton(
+            key: const Key('remove-confirm'),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(l10n.remove),
+          ),
+        ],
+      ),
+    );
+    if (!(confirmed ?? false)) {
+      return;
+    }
+    final result = await ref
+        .read(paymentAccountsRepositoryProvider)
+        .remove(sellerId, account.id);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (result) {
+          Connected() => l10n.paymentAccountRemoved,
+          ConnectRefused(:final message) => message,
+          ConnectUnavailable() => l10n.requestUnavailable,
+        }),
+      ),
+    );
+    ref
+      ..invalidate(paymentAccountsProvider(sellerId))
+      ..invalidate(paymentOrdersProvider(sellerId));
+  }
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     return Card(
@@ -166,7 +245,30 @@ class _AccountCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(companyName(account.company), style: text.titleMedium),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    companyName(account.company),
+                    style: text.titleMedium,
+                  ),
+                ),
+                if (canManage) ...[
+                  TextButton(
+                    key: Key('replace-${account.company}'),
+                    onPressed: () => context.go(
+                      '/sellers/$sellerId/payment-accounts/${account.id}/credentials',
+                    ),
+                    child: Text(l10n.replaceCredentials),
+                  ),
+                  TextButton(
+                    key: Key('remove-${account.company}'),
+                    onPressed: () => unawaited(_remove(context, ref)),
+                    child: Text(l10n.remove),
+                  ),
+                ],
+              ],
+            ),
             Text(servedLine(l10n, account)),
             const SizedBox(height: 8),
             for (final hint in account.credentials)

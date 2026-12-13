@@ -351,5 +351,21 @@
   "moveUp": "Move up",
   "@moveUp": {"description": "Moves an item up a list."},
   "moveDown": "Move down",
-  "@moveDown": {"description": "Moves an item down a list."}
+  "@moveDown": {"description": "Moves an item down a list."},
+  "replaceTitle": "Replace {company} credentials",
+  "@replaceTitle": {"description": "UC-10 step 2.", "placeholders": {"company": {"type": "String"}}},
+  "replaceCredentials": "Replace credentials",
+  "@replaceCredentials": {"description": "UC-10."},
+  "remove": "Remove",
+  "@remove": {"description": "Removes something."},
+  "removeAccountTitle": "Remove {company}?",
+  "@removeAccountTitle": {"description": "UC-10 step 3.", "placeholders": {"company": {"type": "String"}}},
+  "removeAccountBody": "It leaves every payment order. The payments already made through it are kept.",
+  "@removeAccountBody": {"description": "UC-10 steps 4 and 6."},
+  "removeAccountOnlyOne": "Checkouts will stop offering {method} in {currency}.",
+  "@removeAccountOnlyOne": {"description": "UC-10 AF-05.", "placeholders": {"method": {"type": "String"}, "currency": {"type": "String"}}},
+  "paymentAccountRemoved": "Payment account removed.",
+  "@paymentAccountRemoved": {"description": "UC-10 step 7."},
+  "paymentAccountGone": "This payment account does not exist in this seller.",
+  "@paymentAccountGone": {"description": "UC-10 AF-02."}
 }

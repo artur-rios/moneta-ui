@@ -43,6 +43,7 @@ export 'payment_accounts/models/payment_accounts_query_output_data_output_reques
 export 'payment_accounts/models/payment_accounts_query_output_data_output_response.dart';
 export 'payment_accounts/models/payment_credential_hint.dart';
 export 'payment_accounts/models/payment_method_kind.dart';
+export 'payment_accounts/models/replace_payment_credentials_command.dart';
 export 'payment_accounts/payment_accounts_client.dart';
 export 'payment_companies/models/payment_companies_query_output.dart';
 export 'payment_companies/models/payment_companies_query_output_data_output_request.dart';

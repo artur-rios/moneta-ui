@@ -622,6 +622,38 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get moveDown => 'Descer';
+
+  @override
+  String replaceTitle(String company) {
+    return 'Substituir as credenciais da $company';
+  }
+
+  @override
+  String get replaceCredentials => 'Substituir credenciais';
+
+  @override
+  String get remove => 'Remover';
+
+  @override
+  String removeAccountTitle(String company) {
+    return 'Remover $company?';
+  }
+
+  @override
+  String get removeAccountBody =>
+      'Ela sai de todas as ordens de pagamento. Os pagamentos já feitos por ela são mantidos.';
+
+  @override
+  String removeAccountOnlyOne(String method, String currency) {
+    return 'Os checkouts deixarão de oferecer $method em $currency.';
+  }
+
+  @override
+  String get paymentAccountRemoved => 'Conta de pagamento removida.';
+
+  @override
+  String get paymentAccountGone =>
+      'Esta conta de pagamento não existe neste vendedor.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

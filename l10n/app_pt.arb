@@ -175,5 +175,13 @@
   "paymentOrdersSaved": "Ordem das contas salva.",
   "paymentOrdersStale": "As contas de pagamento mudaram enquanto isso. Aqui estão de novo.",
   "moveUp": "Subir",
-  "moveDown": "Descer"
+  "moveDown": "Descer",
+  "replaceTitle": "Substituir as credenciais da {company}",
+  "replaceCredentials": "Substituir credenciais",
+  "remove": "Remover",
+  "removeAccountTitle": "Remover {company}?",
+  "removeAccountBody": "Ela sai de todas as ordens de pagamento. Os pagamentos já feitos por ela são mantidos.",
+  "removeAccountOnlyOne": "Os checkouts deixarão de oferecer {method} em {currency}.",
+  "paymentAccountRemoved": "Conta de pagamento removida.",
+  "paymentAccountGone": "Esta conta de pagamento não existe neste vendedor."
 }
