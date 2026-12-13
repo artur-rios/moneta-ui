@@ -1,0 +1,13 @@
+# The build context is the sources the web build reads: everything else slows the build, and a host's build output or
+# tool caches would leak into it.
+.git/
+.dart_tool/
+build/
+coverage/
+ci/
+integration_test/
+test/
+test_driver/
+yggdrasil.yml
+renovate.json
+**/.dart_tool/

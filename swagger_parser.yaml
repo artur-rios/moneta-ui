@@ -1,0 +1,7 @@
+swagger_parser:
+  schema_path: api/moneta.json
+  output_directory: packages/moneta_api_client/lib
+  generation:
+    http_client: retrofit
+    serializer: json_serializable
+    unknown_enum_values: preserve

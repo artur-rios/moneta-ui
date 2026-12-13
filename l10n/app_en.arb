@@ -1,0 +1,15 @@
+{
+  "@@locale": "en",
+  "appTitle": "Moneta",
+  "@appTitle": {"description": "The product's name, in the browser tab and the app bar."},
+  "tagline": "Payments for small sellers",
+  "@tagline": {"description": "One line under the name on the home page."},
+  "homeIntro": "Card and Pix payments, subscriptions and invoices, through your own payment accounts.",
+  "@homeIntro": {"description": "The home page's short description of Moneta."},
+  "notFoundTitle": "Page not found",
+  "@notFoundTitle": {"description": "The title of the page shown for an address no page has."},
+  "notFoundBody": "This address does not lead to any page.",
+  "@notFoundBody": {"description": "The text of the page shown for an address no page has."},
+  "goHome": "Go to the home page",
+  "@goHome": {"description": "The button that leaves the not-found page."}
+}

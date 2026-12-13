@@ -1,0 +1,9 @@
+{
+  "@@locale": "pt",
+  "appTitle": "Moneta",
+  "tagline": "Pagamentos para pequenos vendedores",
+  "homeIntro": "Pagamentos com cartão e Pix, assinaturas e notas fiscais, pelas suas próprias contas de pagamento.",
+  "notFoundTitle": "Página não encontrada",
+  "notFoundBody": "Este endereço não leva a nenhuma página.",
+  "goHome": "Ir para a página inicial"
+}
