@@ -653,4 +653,56 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get paymentAccountGone =>
       'This payment account does not exist in this seller.';
+
+  @override
+  String get catalogueTitle => 'Catalogue';
+
+  @override
+  String get catalogueReadOnly =>
+      'Only Owners and Admins can change the catalogue.';
+
+  @override
+  String get productsNone => 'No products yet.';
+
+  @override
+  String get newProduct => 'New product';
+
+  @override
+  String get editProduct => 'Edit product';
+
+  @override
+  String get productName => 'Name';
+
+  @override
+  String get productDescription => 'Description';
+
+  @override
+  String get productKindPlan => 'Plan';
+
+  @override
+  String get productKindOneOff => 'One-off';
+
+  @override
+  String get productKindFixed => 'A product\'s kind cannot change later.';
+
+  @override
+  String get archived => 'Archived';
+
+  @override
+  String get archive => 'Archive';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String archiveProductTitle(String name) {
+    return 'Archive $name?';
+  }
+
+  @override
+  String get archiveProductBody =>
+      'It is left out of new checkouts. Subscriptions on it continue.';
+
+  @override
+  String get productArchived => 'Product archived.';
 }

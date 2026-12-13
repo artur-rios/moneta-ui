@@ -654,6 +654,58 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get paymentAccountGone =>
       'Esta conta de pagamento não existe neste vendedor.';
+
+  @override
+  String get catalogueTitle => 'Catálogo';
+
+  @override
+  String get catalogueReadOnly =>
+      'Só Proprietários e Administradores podem alterar o catálogo.';
+
+  @override
+  String get productsNone => 'Nenhum produto ainda.';
+
+  @override
+  String get newProduct => 'Novo produto';
+
+  @override
+  String get editProduct => 'Editar produto';
+
+  @override
+  String get productName => 'Nome';
+
+  @override
+  String get productDescription => 'Descrição';
+
+  @override
+  String get productKindPlan => 'Plano';
+
+  @override
+  String get productKindOneOff => 'Avulso';
+
+  @override
+  String get productKindFixed => 'O tipo de um produto não pode mudar depois.';
+
+  @override
+  String get archived => 'Arquivado';
+
+  @override
+  String get archive => 'Arquivar';
+
+  @override
+  String get edit => 'Editar';
+
+  @override
+  String archiveProductTitle(String name) {
+    return 'Arquivar $name?';
+  }
+
+  @override
+  String get archiveProductBody =>
+      'Ele sai dos novos checkouts. As assinaturas dele continuam.';
+
+  @override
+  String get productArchived => 'Produto arquivado.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
