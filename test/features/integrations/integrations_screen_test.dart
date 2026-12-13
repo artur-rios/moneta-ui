@@ -21,7 +21,21 @@ Map<String, Object?> _integration(
   String id,
   String name, {
   List<Map<String, Object?>> keys = const [],
-}) => {'id': id, 'name': name, 'deletedAt': null, 'keys': keys};
+  String? webhookUrl,
+}) => {
+  'id': id,
+  'name': name,
+  'deletedAt': null,
+  'keys': keys,
+  'webhookEndpoint': webhookUrl == null
+      ? null
+      : {'url': webhookUrl, 'secretSetAt': '2026-12-01T10:00:00Z'},
+};
+
+Map<String, Object?> _endpoint(String url, {String? secret}) => {
+  'endpoint': {'url': url, 'secretSetAt': '2026-12-13T10:00:00Z'},
+  'secret': secret,
+};
 
 FakeApi _fake({
   String role = 'Admin',
@@ -268,6 +282,187 @@ void main() {
       await _tap(tester, 'open-integrations');
 
       expect(find.text('Heimdall'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given an integration without an endpoint, when an Admin sets one, then its signing secret is shown once',
+    (tester) async {
+      const secret = 'whsec_c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0MTI=';
+      final api = _fake()
+        ..on(
+          'PUT $_api/integrations/i-1/webhook-endpoint',
+          FakeResponse(
+            201,
+            envelope(
+              _endpoint('https://app.example.com/moneta', secret: secret),
+            ),
+          ),
+        );
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      expect(find.text('No webhook endpoint.'), findsOneWidget);
+      await _tap(tester, 'set-endpoint-i-1');
+      await tester.enterText(
+        find.byKey(const Key('endpoint-url')),
+        'https://app.example.com/moneta',
+      );
+      await _tap(tester, 'endpoint-save');
+
+      final body =
+          api.requests.singleWhere((r) => r.method == 'PUT').body!
+              as Map<String, Object?>;
+      expect(body['url'], 'https://app.example.com/moneta');
+      expect(find.text(secret), findsOneWidget);
+      expect(
+        find.text('Copy this secret now: it will not be shown again.'),
+        findsOneWidget,
+      );
+      await _tap(tester, 'key-done');
+      expect(find.text(secret), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'given an http address, when an Admin saves it, then the dialog says so and sends nothing',
+    (tester) async {
+      final api = _fake();
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      await _tap(tester, 'set-endpoint-i-1');
+      await tester.enterText(
+        find.byKey(const Key('endpoint-url')),
+        'http://app.example.com/moneta',
+      );
+      await _tap(tester, 'endpoint-save');
+
+      expect(find.text('Enter an https address.'), findsOneWidget);
+      expect(api.requests.where((r) => r.method == 'PUT'), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'given an endpoint, when an Admin changes its address, then no secret is shown',
+    (tester) async {
+      final api =
+          _fake(
+            integrations: [
+              _integration(
+                'i-1',
+                'Heimdall',
+                webhookUrl: 'https://old.example.com',
+              ),
+            ],
+          )..on(
+            'PUT $_api/integrations/i-1/webhook-endpoint',
+            FakeResponse(200, envelope(_endpoint('https://new.example.com'))),
+          );
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      expect(find.textContaining('https://old.example.com'), findsOneWidget);
+      await _tap(tester, 'set-endpoint-i-1');
+      await tester.enterText(
+        find.byKey(const Key('endpoint-url')),
+        'https://new.example.com',
+      );
+      await _tap(tester, 'endpoint-save');
+
+      expect(find.byKey(const Key('key-done')), findsNothing);
+      expect(
+        api.requests.where(
+          (r) => r.method == 'GET' && r.path == '$_api/integrations',
+        ),
+        hasLength(2),
+      );
+    },
+  );
+
+  testWidgets(
+    'given an endpoint, when an Admin replaces its secret and confirms, then the new one is shown once',
+    (tester) async {
+      const secret = 'whsec_bmV3c2VjcmV0bmV3c2VjcmV0bmV3c2VjcmV0bmV3MTI=';
+      final api =
+          _fake(
+            integrations: [
+              _integration(
+                'i-1',
+                'Heimdall',
+                webhookUrl: 'https://app.example.com',
+              ),
+            ],
+          )..on(
+            'POST $_api/integrations/i-1/webhook-endpoint/secret',
+            FakeResponse(
+              200,
+              envelope(_endpoint('https://app.example.com', secret: secret)),
+            ),
+          );
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      await _tap(tester, 'replace-secret-i-1');
+      expect(find.text('Replace the signing secret?'), findsOneWidget);
+      await _tap(tester, 'replace-confirm');
+
+      expect(find.text(secret), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given an endpoint, when an Admin removes it and confirms, then it is removed',
+    (tester) async {
+      final api =
+          _fake(
+            integrations: [
+              _integration(
+                'i-1',
+                'Heimdall',
+                webhookUrl: 'https://app.example.com',
+              ),
+            ],
+          )..on(
+            'DELETE $_api/integrations/i-1/webhook-endpoint',
+            FakeResponse(200, envelope({'endpoint': null, 'secret': null})),
+          );
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      await _tap(tester, 'remove-endpoint-i-1');
+      await _tap(tester, 'remove-confirm');
+
+      expect(
+        api.requests.where(
+          (r) =>
+              r.method == 'DELETE' &&
+              r.path == '$_api/integrations/i-1/webhook-endpoint',
+        ),
+        hasLength(1),
+      );
+      expect(find.text('Webhook endpoint removed.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a Viewer, when an integration has an endpoint, then they see it without changing it',
+    (tester) async {
+      await pumpApp(
+        tester,
+        _fake(
+          role: 'Viewer',
+          integrations: [
+            _integration(
+              'i-1',
+              'Heimdall',
+              webhookUrl: 'https://app.example.com',
+            ),
+          ],
+        ),
+        at: _page,
+        session: _member(),
+      );
+
+      expect(find.textContaining('https://app.example.com'), findsOneWidget);
+      expect(find.byKey(const Key('set-endpoint-i-1')), findsNothing);
+      expect(find.byKey(const Key('replace-secret-i-1')), findsNothing);
+      expect(find.byKey(const Key('remove-endpoint-i-1')), findsNothing);
     },
   );
 }

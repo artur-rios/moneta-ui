@@ -76,3 +76,7 @@ All notable changes to this project are documented here. The format follows
   integration with its active API keys (prefix, creation and last use, never the key), for any member. Owners and
   Admins of an active seller create an integration, create a key, shown once with a way to copy it, revoke a key and
   delete an integration, each after confirming.
+- Webhook endpoints on the integrations page (UC-14, moneta-docs#18): each integration shows its endpoint's address,
+  for any member. Owners and Admins of an active seller set an `https` address, whose signing secret is shown once with
+  a way to copy it, change the address keeping the secret, replace the secret (shown once) and remove the endpoint,
+  each change of secret or removal after confirming.

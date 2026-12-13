@@ -12,6 +12,7 @@ import 'package:retrofit/retrofit.dart'
         GET,
         POST,
         DELETE,
+        PUT,
         ParseErrorLogger,
         Body,
         Headers,
@@ -24,6 +25,10 @@ import 'models/integration_command_output_data_output_response.dart'
     show IntegrationCommandOutputDataOutput$Response;
 import 'models/integrations_query_output_data_output_response.dart'
     show IntegrationsQueryOutputDataOutput$Response;
+import 'models/set_webhook_endpoint_command.dart'
+    show SetWebhookEndpointCommand;
+import 'models/webhook_endpoint_command_output_data_output_response.dart'
+    show WebhookEndpointCommandOutputDataOutput$Response;
 
 part 'integrations_client.g.dart';
 
@@ -340,6 +345,206 @@ abstract class IntegrationsClient {
     @Path('integrationId') required String integrationId,
     @Path('keyId') required String keyId,
   });
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  _integrationsSetWebhookEndpointWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+    required SetWebhookEndpointCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/integrations/" +
+          _pathSegment(integrationId) +
+          "/webhook-endpoint",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return WebhookEndpointCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Sets where the integration receives events: an `https` address. Set the first time (201), the answer's
+  /// `secret` is the signing secret, shown this once; set again (200), the address changes and the secret
+  /// stays the same.
+  @PUT('/api/sellers/{sellerId}/integrations/{integrationId}/webhook-endpoint')
+  @Headers({'Content-Type': 'application/json'})
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  integrationsSetWebhookEndpoint({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('integrationId') required String integrationId,
+    @Body() required SetWebhookEndpointCommand body,
+  });
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  _integrationsRemoveWebhookEndpointWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/integrations/" +
+          _pathSegment(integrationId) +
+          "/webhook-endpoint",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return WebhookEndpointCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Removes the endpoint: nothing more is delivered to the integration. Removing it again changes nothing.
+  @DELETE(
+    '/api/sellers/{sellerId}/integrations/{integrationId}/webhook-endpoint',
+  )
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  integrationsRemoveWebhookEndpoint({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('integrationId') required String integrationId,
+  });
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  _integrationsReplaceWebhookSecretWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/integrations/" +
+          _pathSegment(integrationId) +
+          "/webhook-endpoint/secret",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return WebhookEndpointCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Replaces the signing secret: the answer's `secret` is the new one, shown this once, and the old one signs
+  /// nothing more.
+  @POST(
+    '/api/sellers/{sellerId}/integrations/{integrationId}/webhook-endpoint/secret',
+  )
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  integrationsReplaceWebhookSecret({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('integrationId') required String integrationId,
+  });
 }
 
 class _IntegrationsClientWithOptions extends _IntegrationsClient {
@@ -522,6 +727,120 @@ class _IntegrationsClientWithOptions extends _IntegrationsClient {
             sellerId: sellerId,
             integrationId: integrationId,
             keyId: keyId,
+          );
+  }
+
+  @override
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  integrationsSetWebhookEndpoint({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+    required SetWebhookEndpointCommand body,
+  }) {
+    return options == null
+        ? super.integrationsSetWebhookEndpoint(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+            body: body,
+          )
+        : _integrationsSetWebhookEndpointWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+            body: body,
+          );
+  }
+
+  @override
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  integrationsRemoveWebhookEndpoint({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+  }) {
+    return options == null
+        ? super.integrationsRemoveWebhookEndpoint(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+          )
+        : _integrationsRemoveWebhookEndpointWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+          );
+  }
+
+  @override
+  Future<WebhookEndpointCommandOutputDataOutput$Response>
+  integrationsReplaceWebhookSecret({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+  }) {
+    return options == null
+        ? super.integrationsReplaceWebhookSecret(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+          )
+        : _integrationsReplaceWebhookSecretWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
           );
   }
 }

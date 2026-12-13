@@ -23,6 +23,7 @@ class ApiIntegrationsRepository implements IntegrationsRepository {
         Integration(
           id: integration.id ?? '',
           name: integration.name ?? '',
+          webhookUrl: integration.webhookEndpoint?.url,
           keys: [
             for (final key in integration.keys ?? <api.ApiKeyView>[])
               ApiKey(
@@ -77,7 +78,44 @@ class ApiIntegrationsRepository implements IntegrationsRepository {
     ),
   );
 
-  /// Runs [call]; a [String] it answers is a new key's secret.
+  @override
+  Future<IntegrationResult> setEndpoint(
+    String sellerId,
+    String integrationId,
+    String url,
+  ) => _answer(() async {
+    final set = await _api.integrations.integrationsSetWebhookEndpoint(
+      sellerId: sellerId,
+      integrationId: integrationId,
+      body: api.SetWebhookEndpointCommand(url: url),
+    );
+    return set.data?.secret;
+  });
+
+  @override
+  Future<IntegrationResult> replaceSecret(
+    String sellerId,
+    String integrationId,
+  ) => _answer(() async {
+    final replaced = await _api.integrations.integrationsReplaceWebhookSecret(
+      sellerId: sellerId,
+      integrationId: integrationId,
+    );
+    return replaced.data?.secret;
+  });
+
+  @override
+  Future<IntegrationResult> removeEndpoint(
+    String sellerId,
+    String integrationId,
+  ) => _answer(
+    () => _api.integrations.integrationsRemoveWebhookEndpoint(
+      sellerId: sellerId,
+      integrationId: integrationId,
+    ),
+  );
+
+  /// Runs [call]; a [String] it answers is a new key's or signing secret's value.
   Future<IntegrationResult> _answer(Future<Object?> Function() call) async {
     try {
       final answer = await call();

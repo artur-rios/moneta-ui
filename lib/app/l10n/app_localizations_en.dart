@@ -968,4 +968,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get integrationDeleted => 'Integration deleted.';
+
+  @override
+  String get webhookNone => 'No webhook endpoint.';
+
+  @override
+  String webhookLine(String url) {
+    return 'Webhook: $url';
+  }
+
+  @override
+  String get setEndpoint => 'Set webhook endpoint';
+
+  @override
+  String get changeEndpoint => 'Change address';
+
+  @override
+  String get endpointUrl => 'Endpoint address';
+
+  @override
+  String get endpointUrlInvalid => 'Enter an https address.';
+
+  @override
+  String get endpointSecretTitle => 'Your signing secret';
+
+  @override
+  String get secretShownOnce =>
+      'Copy this secret now: it will not be shown again.';
+
+  @override
+  String get secretCopied => 'Signing secret copied.';
+
+  @override
+  String get replaceSecret => 'Replace secret';
+
+  @override
+  String get replaceSecretTitle => 'Replace the signing secret?';
+
+  @override
+  String get replaceSecretBody =>
+      'The current secret stops signing at once: update your app with the new one.';
+
+  @override
+  String get removeEndpoint => 'Remove endpoint';
+
+  @override
+  String get removeEndpointTitle => 'Remove the webhook endpoint?';
+
+  @override
+  String get removeEndpointBody => 'Nothing more is delivered to this app.';
+
+  @override
+  String get endpointRemoved => 'Webhook endpoint removed.';
 }

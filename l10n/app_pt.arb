@@ -272,5 +272,21 @@
   "deleteIntegration": "Excluir",
   "deleteIntegrationTitle": "Excluir {name}?",
   "deleteIntegrationBody": "Suas chaves de API são revogadas, e nada mais é entregue a ela.",
-  "integrationDeleted": "Integração excluída."
+  "integrationDeleted": "Integração excluída.",
+  "webhookNone": "Nenhum endpoint de webhook.",
+  "webhookLine": "Webhook: {url}",
+  "setEndpoint": "Definir endpoint de webhook",
+  "changeEndpoint": "Alterar endereço",
+  "endpointUrl": "Endereço do endpoint",
+  "endpointUrlInvalid": "Informe um endereço https.",
+  "endpointSecretTitle": "Seu segredo de assinatura",
+  "secretShownOnce": "Copie este segredo agora: ele não será mostrado de novo.",
+  "secretCopied": "Segredo de assinatura copiado.",
+  "replaceSecret": "Trocar segredo",
+  "replaceSecretTitle": "Trocar o segredo de assinatura?",
+  "replaceSecretBody": "O segredo atual deixa de assinar na hora: atualize seu app com o novo.",
+  "removeEndpoint": "Remover endpoint",
+  "removeEndpointTitle": "Remover o endpoint de webhook?",
+  "removeEndpointBody": "Nada mais é entregue a este app.",
+  "endpointRemoved": "Endpoint de webhook removido."
 }

@@ -1736,6 +1736,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Integration deleted.'**
   String get integrationDeleted;
+
+  /// UC-14: an integration without an endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'No webhook endpoint.'**
+  String get webhookNone;
+
+  /// UC-14: an integration's endpoint.
+  ///
+  /// In en, this message translates to:
+  /// **'Webhook: {url}'**
+  String webhookLine(String url);
+
+  /// UC-14 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Set webhook endpoint'**
+  String get setEndpoint;
+
+  /// UC-14 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Change address'**
+  String get changeEndpoint;
+
+  /// UC-14 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Endpoint address'**
+  String get endpointUrl;
+
+  /// UC-14 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an https address.'**
+  String get endpointUrlInvalid;
+
+  /// UC-14 steps 3 and 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Your signing secret'**
+  String get endpointSecretTitle;
+
+  /// UC-14 steps 3 and 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy this secret now: it will not be shown again.'**
+  String get secretShownOnce;
+
+  /// UC-14 steps 3 and 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing secret copied.'**
+  String get secretCopied;
+
+  /// UC-14 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace secret'**
+  String get replaceSecret;
+
+  /// UC-14 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace the signing secret?'**
+  String get replaceSecretTitle;
+
+  /// UC-14 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'The current secret stops signing at once: update your app with the new one.'**
+  String get replaceSecretBody;
+
+  /// UC-14 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove endpoint'**
+  String get removeEndpoint;
+
+  /// UC-14 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the webhook endpoint?'**
+  String get removeEndpointTitle;
+
+  /// UC-14 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing more is delivered to this app.'**
+  String get removeEndpointBody;
+
+  /// UC-14 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Webhook endpoint removed.'**
+  String get endpointRemoved;
 }
 
 class _AppLocalizationsDelegate

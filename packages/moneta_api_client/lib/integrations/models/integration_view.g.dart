@@ -9,7 +9,7 @@ part of 'integration_view.dart';
 IntegrationView _$IntegrationViewFromJson(Map<String, dynamic> json) {
   $checkKeys(
     json,
-    allowedKeys: const ['id', 'name', 'deletedAt', 'keys'],
+    allowedKeys: const ['id', 'name', 'deletedAt', 'keys', 'webhookEndpoint'],
     disallowNullValues: const ['id'],
   );
   return IntegrationView(
@@ -19,6 +19,11 @@ IntegrationView _$IntegrationViewFromJson(Map<String, dynamic> json) {
     keys: (json['keys'] as List<dynamic>?)
         ?.map((e) => ApiKeyView.fromJson(e as Map<String, dynamic>))
         .toList(),
+    webhookEndpoint: json['webhookEndpoint'] == null
+        ? null
+        : WebhookEndpointView.fromJson(
+            json['webhookEndpoint'] as Map<String, dynamic>,
+          ),
   );
 }
 
@@ -28,4 +33,5 @@ Map<String, dynamic> _$IntegrationViewToJson(IntegrationView instance) =>
       'name': ?instance.name,
       'deletedAt': ?IntegrationView._write_deletedAt(instance.deletedAt),
       'keys': ?instance.keys?.map((e) => e.toJson()).toList(),
+      'webhookEndpoint': ?instance.webhookEndpoint?.toJson(),
     };

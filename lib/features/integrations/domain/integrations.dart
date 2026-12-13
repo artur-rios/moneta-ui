@@ -1,10 +1,18 @@
-/// An app of the seller's (UC-13), with its active API keys.
+/// An app of the seller's (UC-13), with its active API keys and, if set, its webhook endpoint (UC-14).
 class Integration {
-  const Integration({required this.id, required this.name, required this.keys});
+  const Integration({
+    required this.id,
+    required this.name,
+    required this.keys,
+    this.webhookUrl,
+  });
 
   final String id;
   final String name;
   final List<ApiKey> keys;
+
+  /// Where it receives events; null when nothing is delivered to it.
+  final String? webhookUrl;
 }
 
 /// An API key as listed: its prefix and times, never the key itself (FR-IN-06).
@@ -27,7 +35,7 @@ sealed class IntegrationResult {
   const IntegrationResult();
 }
 
-/// Done; [secret] holds a new key, in the one answer that shows it (FR-IN-02).
+/// Done; [secret] holds a new key or signing secret, in the one answer that shows it (FR-IN-02, FR-EV-02).
 final class IntegrationSaved extends IntegrationResult {
   const IntegrationSaved({this.secret});
 
@@ -59,5 +67,21 @@ abstract interface class IntegrationsRepository {
     String sellerId,
     String integrationId,
     String keyId,
+  );
+
+  Future<IntegrationResult> setEndpoint(
+    String sellerId,
+    String integrationId,
+    String url,
+  );
+
+  Future<IntegrationResult> replaceSecret(
+    String sellerId,
+    String integrationId,
+  );
+
+  Future<IntegrationResult> removeEndpoint(
+    String sellerId,
+    String integrationId,
   );
 }
