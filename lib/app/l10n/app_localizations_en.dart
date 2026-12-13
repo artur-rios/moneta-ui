@@ -381,4 +381,34 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get sellerSuspendedReadOnly =>
       'Moneta\'s operator suspended this seller. You can see everything, but change nothing until it is reactivated.';
+
+  @override
+  String get teamTitle => 'Team';
+
+  @override
+  String get teamMembers => 'Members';
+
+  @override
+  String get teamOpenInvitations => 'Open invitations';
+
+  @override
+  String get teamNoInvitations => 'No open invitations.';
+
+  @override
+  String get teamRoleLabel => 'Role';
+
+  @override
+  String get teamAlreadyMember =>
+      'This address is already a member of the seller.';
+
+  @override
+  String get teamAlreadyInvited =>
+      'This address already has an open invitation.';
+
+  @override
+  String get teamRoleForbids => 'Your role does not allow this.';
+
+  @override
+  String get teamHeimdallRefused =>
+      'Heimdall refused the invitation, so it was not sent. Ask Moneta\'s operator.';
 }

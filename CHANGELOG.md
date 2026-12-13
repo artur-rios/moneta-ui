@@ -30,3 +30,6 @@ All notable changes to this project are documented here. The format follows
 - Platform → Sellers (UC-03, moneta-docs#4): the platform admin sees every seller's state, country, team size and
   creation date, and suspends or reactivates it after confirming. The platform pages link to each other.
 - A suspended seller's area says that it is read-only, and why.
+- A seller's team (UC-04, moneta-docs#5) at `/sellers/<id>/members`: every member sees the members with their
+  roles and the open invitations; an Owner of an active seller invites an address as Owner, Admin or Viewer and
+  revokes open invitations. Each refusal says why.

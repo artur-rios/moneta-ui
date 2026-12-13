@@ -740,6 +740,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Moneta\'s operator suspended this seller. You can see everything, but change nothing until it is reactivated.'**
   String get sellerSuspendedReadOnly;
+
+  /// A seller's team page (UC-04).
+  ///
+  /// In en, this message translates to:
+  /// **'Team'**
+  String get teamTitle;
+
+  /// The team's members heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Members'**
+  String get teamMembers;
+
+  /// The team's open invitations heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Open invitations'**
+  String get teamOpenInvitations;
+
+  /// No open member invitations.
+  ///
+  /// In en, this message translates to:
+  /// **'No open invitations.'**
+  String get teamNoInvitations;
+
+  /// The invitation's role field.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get teamRoleLabel;
+
+  /// UC-04 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This address is already a member of the seller.'**
+  String get teamAlreadyMember;
+
+  /// UC-04 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This address already has an open invitation.'**
+  String get teamAlreadyInvited;
+
+  /// UC-04 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Your role does not allow this.'**
+  String get teamRoleForbids;
+
+  /// UC-04 AF-05, refused.
+  ///
+  /// In en, this message translates to:
+  /// **'Heimdall refused the invitation, so it was not sent. Ask Moneta\'s operator.'**
+  String get teamHeimdallRefused;
 }
 
 class _AppLocalizationsDelegate

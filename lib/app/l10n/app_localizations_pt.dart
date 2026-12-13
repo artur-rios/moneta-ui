@@ -384,6 +384,34 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get sellerSuspendedReadOnly =>
       'O operador do Moneta suspendeu este vendedor. Você pode ver tudo, mas não pode alterar nada até que ele seja reativado.';
+
+  @override
+  String get teamTitle => 'Equipe';
+
+  @override
+  String get teamMembers => 'Membros';
+
+  @override
+  String get teamOpenInvitations => 'Convites em aberto';
+
+  @override
+  String get teamNoInvitations => 'Nenhum convite em aberto.';
+
+  @override
+  String get teamRoleLabel => 'Papel';
+
+  @override
+  String get teamAlreadyMember => 'Este endereço já é membro do vendedor.';
+
+  @override
+  String get teamAlreadyInvited => 'Este endereço já tem um convite em aberto.';
+
+  @override
+  String get teamRoleForbids => 'Seu papel não permite isso.';
+
+  @override
+  String get teamHeimdallRefused =>
+      'O Heimdall recusou o convite, então ele não foi enviado. Fale com o operador do Moneta.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
