@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../shared/language.dart';
 import 'l10n/app_localizations.dart';
 import 'locales.dart';
 import 'router.dart';
@@ -16,6 +17,8 @@ class MonetaApp extends ConsumerWidget {
     theme: MonetaTheme.light(),
     darkTheme: MonetaTheme.dark(),
     routerConfig: ref.watch(routerProvider),
+    // The switch's choice, or the browser's language when none was made (FR-EM-04).
+    locale: ref.watch(languageProvider),
     supportedLocales: MonetaLocales.supported,
     localeListResolutionCallback: MonetaLocales.resolve,
     // Material's delegates bring the widgets' and Cupertino's with them.

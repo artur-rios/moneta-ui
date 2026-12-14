@@ -1904,6 +1904,318 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Event queued for delivery.'**
   String get eventQueued;
+
+  /// The language switch (FR-EM-04): Portuguese, written in Portuguese.
+  ///
+  /// In en, this message translates to:
+  /// **'Português'**
+  String get languagePortuguese;
+
+  /// The language switch (FR-EM-04): English, written in English.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get languageEnglish;
+
+  /// UC-20: the checkout page's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Checkout'**
+  String get checkoutTitle;
+
+  /// UC-20 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'This checkout does not exist. Check the link the app gave you.'**
+  String get checkoutNotFound;
+
+  /// No answer from the API.
+  ///
+  /// In en, this message translates to:
+  /// **'The checkout could not be reached. Check your connection and try again.'**
+  String get checkoutUnreachable;
+
+  /// Reloads the checkout.
+  ///
+  /// In en, this message translates to:
+  /// **'Try again'**
+  String get checkoutTryAgain;
+
+  /// The seller's name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sold by {seller}'**
+  String checkoutSoldBy(String seller);
+
+  /// UC-20 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Quantity: {quantity}'**
+  String checkoutQuantity(int quantity);
+
+  /// A monthly plan's price.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a month'**
+  String checkoutMonthly(String amount);
+
+  /// A yearly plan's price.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} a year'**
+  String checkoutYearly(String amount);
+
+  /// FR-CK-25.
+  ///
+  /// In en, this message translates to:
+  /// **'{days}-day free trial'**
+  String checkoutTrial(int days);
+
+  /// FR-CK-25: Save mode.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card is saved now and charged only when the trial ends.'**
+  String get checkoutTrialNote;
+
+  /// UC-20 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtotal'**
+  String get checkoutSubtotal;
+
+  /// UC-20 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Discount'**
+  String get checkoutDiscount;
+
+  /// UC-20 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get checkoutTotal;
+
+  /// UC-20 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get checkoutDetailsTitle;
+
+  /// FR-CK-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get checkoutEmail;
+
+  /// FR-CK-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get checkoutName;
+
+  /// FR-CK-08: it sets the currency.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing country'**
+  String get checkoutCountry;
+
+  /// FR-CK-08.
+  ///
+  /// In en, this message translates to:
+  /// **'Brazil pays in reais (BRL); every other country in dollars (USD).'**
+  String get checkoutCountryHint;
+
+  /// FR-CK-07, for Brazil.
+  ///
+  /// In en, this message translates to:
+  /// **'CPF or CNPJ'**
+  String get checkoutTaxNumber;
+
+  /// Saves the details.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get checkoutContinue;
+
+  /// Edits the details again.
+  ///
+  /// In en, this message translates to:
+  /// **'Change details'**
+  String get checkoutChangeDetails;
+
+  /// AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Type a valid email.'**
+  String get checkoutEmailInvalid;
+
+  /// AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your name, up to 200 characters.'**
+  String get checkoutNameInvalid;
+
+  /// AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your billing country.'**
+  String get checkoutCountryInvalid;
+
+  /// AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Your CPF or CNPJ is required.'**
+  String get checkoutTaxNumberMissing;
+
+  /// AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'This CPF or CNPJ is not valid.'**
+  String get checkoutTaxNumberInvalid;
+
+  /// FR-CP-08.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon code'**
+  String get checkoutCoupon;
+
+  /// FR-CP-08.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply'**
+  String get checkoutApplyCoupon;
+
+  /// Takes the coupon off.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove coupon {code}'**
+  String checkoutRemoveCoupon(String code);
+
+  /// AF-11.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon can\'t be used here.'**
+  String get checkoutCouponRejected;
+
+  /// UC-20 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay by card'**
+  String get checkoutPayByCard;
+
+  /// UC-20 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String checkoutPay(String amount);
+
+  /// FR-CK-25.
+  ///
+  /// In en, this message translates to:
+  /// **'Save card and start the trial'**
+  String get checkoutStartTrial;
+
+  /// A plan with nothing due now.
+  ///
+  /// In en, this message translates to:
+  /// **'Save card'**
+  String get checkoutSaveCard;
+
+  /// A one-off product a coupon makes free.
+  ///
+  /// In en, this message translates to:
+  /// **'Get it for free'**
+  String get checkoutGetFree;
+
+  /// AF-12: back to the app's cancellation address.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without paying'**
+  String get checkoutLeave;
+
+  /// UC-20 step 14.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed. Thank you!'**
+  String get checkoutPaid;
+
+  /// Goes to the app's success address.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get checkoutBackToApp;
+
+  /// FR-CK-21.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming your payment…'**
+  String get checkoutProcessing;
+
+  /// AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'This checkout has expired. Go back to the app to start again.'**
+  String get checkoutExpired;
+
+  /// AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'This checkout was canceled.'**
+  String get checkoutCanceled;
+
+  /// AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'This checkout can no longer be paid.'**
+  String get checkoutNotPayable;
+
+  /// AF-13.
+  ///
+  /// In en, this message translates to:
+  /// **'This seller cannot take payments now.'**
+  String get checkoutSellerSuspended;
+
+  /// AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This product cannot be bought from your country.'**
+  String get checkoutNoAmountInCurrency;
+
+  /// AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment is not offered for this currency.'**
+  String get checkoutCardNotOffered;
+
+  /// AF-08.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card was declined. Try another card.'**
+  String get checkoutDeclined;
+
+  /// AF-15 (FR-CK-32).
+  ///
+  /// In en, this message translates to:
+  /// **'A card issued in Brazil pays in reais only: choose Brazil as your billing country.'**
+  String get checkoutCardCurrencyMismatch;
+
+  /// AF-06.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment company could not take your card. Enter it again.'**
+  String get checkoutCardAccountFailed;
+
+  /// AF-07.
+  ///
+  /// In en, this message translates to:
+  /// **'Card payment is unavailable right now. Try again later.'**
+  String get checkoutCardUnavailable;
+
+  /// Stripe.js did not load.
+  ///
+  /// In en, this message translates to:
+  /// **'The card fields could not load. Check your connection, or turn off what blocks them, and try again.'**
+  String get checkoutCardFieldsUnavailable;
 }
 
 class _AppLocalizationsDelegate

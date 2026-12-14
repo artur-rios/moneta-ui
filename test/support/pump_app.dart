@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/app/app.dart';
 import 'package:moneta_ui/app/router.dart';
@@ -17,6 +18,7 @@ Future<ProviderContainer> pumpApp(
   MemorySessionStore? store,
   Locale locale = const Locale('en', 'US'),
   MemoryPreferences? preferences,
+  List<Override> overrides = const [],
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
@@ -32,6 +34,7 @@ Future<ProviderContainer> pumpApp(
         session: session,
         preferences: preferences,
       ),
+      ...overrides,
     ],
   );
   addTearDown(container.dispose);

@@ -14,7 +14,7 @@ class SharedPreferencesStore implements Preferences {
   const SharedPreferencesStore(this._preferences);
 
   /// The keys the app keeps; shared_preferences reads no others.
-  static const keys = {actingSellerKey};
+  static const keys = {actingSellerKey, languageKey};
 
   final SharedPreferencesWithCache _preferences;
 
@@ -42,6 +42,9 @@ class MemoryPreferences implements Preferences {
   @override
   Future<void> write(String key, String value) async => _values[key] = value;
 }
+
+/// The language the person chose with the switch (FR-EM-04): `pt` or `en`.
+const languageKey = 'moneta.language';
 
 /// The seller a member acts in, last chosen (FR-AU-04).
 const actingSellerKey = 'moneta.actingSeller';

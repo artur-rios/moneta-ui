@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/catalogue/presentation/coupons_screen.dart';
+import '../features/checkout/presentation/checkout_screen.dart';
 import '../features/integrations/presentation/deliveries_screen.dart';
 import '../features/integrations/presentation/integrations_screen.dart';
 import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
@@ -59,6 +60,12 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: platformSellersPath,
         builder: (context, state) => const PlatformSellersScreen(),
+      ),
+      // UC-20: the checkout page, open to anyone holding its address (FR-AU-13).
+      GoRoute(
+        path: '/checkout/:checkoutId',
+        builder: (context, state) =>
+            CheckoutScreen(checkoutId: state.pathParameters['checkoutId']!),
       ),
       GoRoute(
         path: '/invitations/:token',

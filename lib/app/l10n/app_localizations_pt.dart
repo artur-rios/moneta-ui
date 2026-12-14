@@ -1071,6 +1071,188 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get eventQueued => 'Evento na fila para entrega.';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get checkoutTitle => 'Pagamento';
+
+  @override
+  String get checkoutNotFound =>
+      'Este pagamento não existe. Confira o link que o app enviou.';
+
+  @override
+  String get checkoutUnreachable =>
+      'Não foi possível acessar o pagamento. Confira sua conexão e tente de novo.';
+
+  @override
+  String get checkoutTryAgain => 'Tentar de novo';
+
+  @override
+  String checkoutSoldBy(String seller) {
+    return 'Vendido por $seller';
+  }
+
+  @override
+  String checkoutQuantity(int quantity) {
+    return 'Quantidade: $quantity';
+  }
+
+  @override
+  String checkoutMonthly(String amount) {
+    return '$amount por mês';
+  }
+
+  @override
+  String checkoutYearly(String amount) {
+    return '$amount por ano';
+  }
+
+  @override
+  String checkoutTrial(int days) {
+    return '$days dias grátis';
+  }
+
+  @override
+  String get checkoutTrialNote =>
+      'Seu cartão é salvo agora e cobrado só quando o período grátis terminar.';
+
+  @override
+  String get checkoutSubtotal => 'Subtotal';
+
+  @override
+  String get checkoutDiscount => 'Desconto';
+
+  @override
+  String get checkoutTotal => 'Total';
+
+  @override
+  String get checkoutDetailsTitle => 'Seus dados';
+
+  @override
+  String get checkoutEmail => 'E-mail';
+
+  @override
+  String get checkoutName => 'Nome completo';
+
+  @override
+  String get checkoutCountry => 'País de cobrança';
+
+  @override
+  String get checkoutCountryHint =>
+      'No Brasil o pagamento é em reais (BRL); nos demais países, em dólares (USD).';
+
+  @override
+  String get checkoutTaxNumber => 'CPF ou CNPJ';
+
+  @override
+  String get checkoutContinue => 'Continuar';
+
+  @override
+  String get checkoutChangeDetails => 'Alterar dados';
+
+  @override
+  String get checkoutEmailInvalid => 'Digite um e-mail válido.';
+
+  @override
+  String get checkoutNameInvalid => 'Digite seu nome, com até 200 caracteres.';
+
+  @override
+  String get checkoutCountryInvalid => 'Escolha seu país de cobrança.';
+
+  @override
+  String get checkoutTaxNumberMissing => 'Informe seu CPF ou CNPJ.';
+
+  @override
+  String get checkoutTaxNumberInvalid => 'Este CPF ou CNPJ não é válido.';
+
+  @override
+  String get checkoutCoupon => 'Código de cupom';
+
+  @override
+  String get checkoutApplyCoupon => 'Aplicar';
+
+  @override
+  String checkoutRemoveCoupon(String code) {
+    return 'Remover cupom $code';
+  }
+
+  @override
+  String get checkoutCouponRejected => 'Este cupom não pode ser usado aqui.';
+
+  @override
+  String get checkoutPayByCard => 'Pagar com cartão';
+
+  @override
+  String checkoutPay(String amount) {
+    return 'Pagar $amount';
+  }
+
+  @override
+  String get checkoutStartTrial => 'Salvar cartão e começar o período grátis';
+
+  @override
+  String get checkoutSaveCard => 'Salvar cartão';
+
+  @override
+  String get checkoutGetFree => 'Obter gratuitamente';
+
+  @override
+  String get checkoutLeave => 'Sair sem pagar';
+
+  @override
+  String get checkoutPaid => 'Pagamento confirmado. Obrigado!';
+
+  @override
+  String get checkoutBackToApp => 'Continuar';
+
+  @override
+  String get checkoutProcessing => 'Confirmando seu pagamento…';
+
+  @override
+  String get checkoutExpired =>
+      'Este pagamento expirou. Volte ao app para começar de novo.';
+
+  @override
+  String get checkoutCanceled => 'Este pagamento foi cancelado.';
+
+  @override
+  String get checkoutNotPayable => 'Este pagamento não pode mais ser feito.';
+
+  @override
+  String get checkoutSellerSuspended =>
+      'Este vendedor não pode receber pagamentos agora.';
+
+  @override
+  String get checkoutNoAmountInCurrency =>
+      'Este produto não pode ser comprado do seu país.';
+
+  @override
+  String get checkoutCardNotOffered =>
+      'O pagamento com cartão não está disponível nesta moeda.';
+
+  @override
+  String get checkoutDeclined => 'Seu cartão foi recusado. Tente outro cartão.';
+
+  @override
+  String get checkoutCardCurrencyMismatch =>
+      'Um cartão emitido no Brasil paga somente em reais: escolha Brasil como país de cobrança.';
+
+  @override
+  String get checkoutCardAccountFailed =>
+      'A empresa de pagamento não conseguiu processar seu cartão. Digite-o de novo.';
+
+  @override
+  String get checkoutCardUnavailable =>
+      'O pagamento com cartão está indisponível agora. Tente mais tarde.';
+
+  @override
+  String get checkoutCardFieldsUnavailable =>
+      'Os campos do cartão não carregaram. Confira sua conexão, ou desative o que os bloqueia, e tente de novo.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
