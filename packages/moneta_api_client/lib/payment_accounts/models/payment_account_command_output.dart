@@ -2,9 +2,9 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../checkout_page/models/payment_method_kind.dart';
 import 'payment_account_state.dart';
 import 'payment_credential_hint.dart';
-import 'payment_method_kind.dart';
 
 part 'payment_account_command_output.g.dart';
 
