@@ -1253,6 +1253,32 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get checkoutCardFieldsUnavailable =>
       'Os campos do cartão não carregaram. Confira sua conexão, ou desative o que os bloqueia, e tente de novo.';
+
+  @override
+  String get customerLinkRefused =>
+      'Este link já foi usado ou expirou. Volte ao app e abra sua cobrança de novo para receber um novo link.';
+
+  @override
+  String get customerAreaNoSession =>
+      'Sua sessão nesta área terminou. Abra-a de novo pelo app.';
+
+  @override
+  String customerAreaGreeting(String name) {
+    return 'Olá, $name';
+  }
+
+  @override
+  String get customerAreaHello => 'Olá';
+
+  @override
+  String customerAreaIntro(String seller) {
+    return 'Esta é a sua área de cobrança com $seller.';
+  }
+
+  @override
+  String customerAreaBack(String seller) {
+    return 'Voltar para $seller';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

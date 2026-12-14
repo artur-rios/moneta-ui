@@ -94,3 +94,7 @@ All notable changes to this project are documented here. The format follows
   address. An expired or canceled checkout, or a suspended seller's, offers no payment.
 - A Português | English switch on the checkout page, remembered between visits; without a choice the browser's
   language is used.
+- The customer area's entry (UC-37, moneta-docs#34): an app's session link, `/customer-area/link/<token>`, opens the
+  customer's session once and replaces itself with `/customer-area`, which shows the seller, greets the customer and
+  links back to the app's return address. A used or expired link says so. The customer session is kept apart from a
+  member's: its token goes only to the customer area's part of the API, and a refusal there ends only that session.

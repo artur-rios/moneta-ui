@@ -352,5 +352,11 @@
   "checkoutCardCurrencyMismatch": "Um cartão emitido no Brasil paga somente em reais: escolha Brasil como país de cobrança.",
   "checkoutCardAccountFailed": "A empresa de pagamento não conseguiu processar seu cartão. Digite-o de novo.",
   "checkoutCardUnavailable": "O pagamento com cartão está indisponível agora. Tente mais tarde.",
-  "checkoutCardFieldsUnavailable": "Os campos do cartão não carregaram. Confira sua conexão, ou desative o que os bloqueia, e tente de novo."
+  "checkoutCardFieldsUnavailable": "Os campos do cartão não carregaram. Confira sua conexão, ou desative o que os bloqueia, e tente de novo.",
+  "customerLinkRefused": "Este link já foi usado ou expirou. Volte ao app e abra sua cobrança de novo para receber um novo link.",
+  "customerAreaNoSession": "Sua sessão nesta área terminou. Abra-a de novo pelo app.",
+  "customerAreaGreeting": "Olá, {name}",
+  "customerAreaHello": "Olá",
+  "customerAreaIntro": "Esta é a sua área de cobrança com {seller}.",
+  "customerAreaBack": "Voltar para {seller}"
 }

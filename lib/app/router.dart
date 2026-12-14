@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/catalogue/presentation/coupons_screen.dart';
 import '../features/checkout/presentation/checkout_screen.dart';
+import '../features/customer_area/presentation/customer_area_screen.dart';
+import '../features/customer_area/presentation/customer_link_screen.dart';
 import '../features/integrations/presentation/deliveries_screen.dart';
 import '../features/integrations/presentation/integrations_screen.dart';
 import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
@@ -66,6 +68,15 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/checkout/:checkoutId',
         builder: (context, state) =>
             CheckoutScreen(checkoutId: state.pathParameters['checkoutId']!),
+      ),
+      GoRoute(
+        path: '/customer-area/link/:token',
+        builder: (context, state) =>
+            CustomerLinkScreen(token: state.pathParameters['token']!),
+      ),
+      GoRoute(
+        path: customerAreaPath,
+        builder: (context, state) => const CustomerAreaScreen(),
       ),
       GoRoute(
         path: '/invitations/:token',
