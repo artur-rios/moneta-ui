@@ -2,7 +2,8 @@
 
 enum SavedMethodStateValue {
   usable("Usable"),
-  unusable("Unusable");
+  unusable("Unusable"),
+  removed("Removed");
 
   const SavedMethodStateValue(this.value);
   final String value;
@@ -12,6 +13,7 @@ sealed class SavedMethodState {
   const SavedMethodState();
   static const usable = SavedMethodStateKnown(SavedMethodStateValue.usable);
   static const unusable = SavedMethodStateKnown(SavedMethodStateValue.unusable);
+  static const removed = SavedMethodStateKnown(SavedMethodStateValue.removed);
   factory SavedMethodState.fromJson(Object? json) {
     if (!(json is String)) {
       throw ArgumentError.value(json, "SavedMethodState");

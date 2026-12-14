@@ -1677,4 +1677,35 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get chooseMethodsUnavailable =>
       'The payment methods could not be saved right now. Try again later.';
+
+  @override
+  String get customerMethodsTitle => 'Saved cards';
+
+  @override
+  String get customerMethodsNone => 'No saved cards.';
+
+  @override
+  String get customerMethodUnusable => 'Can no longer be charged';
+
+  @override
+  String get customerMethodRemove => 'Remove';
+
+  @override
+  String customerMethodRemoveTitle(String card) {
+    return 'Remove $card?';
+  }
+
+  @override
+  String get customerMethodRemoveBody =>
+      'It is no longer charged, and the payment company removes it too. A subscription charged to it first is charged to its backup card, or, without one, its bills are emailed to you to be paid.';
+
+  @override
+  String get customerMethodRemoved => 'The card is removed.';
+
+  @override
+  String get customerMethodNotFound => 'This card is no longer saved.';
+
+  @override
+  String get customerMethodRemoveUnavailable =>
+      'The card could not be removed right now. Try again later.';
 }

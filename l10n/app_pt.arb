@@ -466,5 +466,14 @@
   "chooseMethodsBrazilianCard": "Um cartão emitido no Brasil paga somente em reais: escolha outro cartão para esta assinatura.",
   "chooseMethodsCurrencyNotTaken": "Este cartão não pode pagar na moeda desta assinatura: escolha outro.",
   "chooseMethodsUnusable": "Este cartão não pode mais ser cobrado: escolha outro.",
-  "chooseMethodsUnavailable": "Não foi possível salvar as formas de pagamento agora. Tente novamente mais tarde."
+  "chooseMethodsUnavailable": "Não foi possível salvar as formas de pagamento agora. Tente novamente mais tarde.",
+  "customerMethodsTitle": "Cartões salvos",
+  "customerMethodsNone": "Nenhum cartão salvo.",
+  "customerMethodUnusable": "Não pode mais ser cobrado",
+  "customerMethodRemove": "Remover",
+  "customerMethodRemoveTitle": "Remover {card}?",
+  "customerMethodRemoveBody": "Ele deixa de ser cobrado, e a empresa de pagamento também o remove. Uma assinatura cobrada primeiro nele passa a ser cobrada no cartão reserva ou, sem reserva, suas cobranças são enviadas por e-mail para você pagar.",
+  "customerMethodRemoved": "O cartão foi removido.",
+  "customerMethodNotFound": "Este cartão não está mais salvo.",
+  "customerMethodRemoveUnavailable": "Não foi possível remover o cartão agora. Tente novamente mais tarde."
 }

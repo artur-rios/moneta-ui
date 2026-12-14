@@ -24,6 +24,7 @@ import 'change_plan_dialog.dart';
 import 'choose_methods_dialog.dart';
 import 'customer_details_form.dart';
 import 'pay_bill_dialog.dart';
+import 'saved_methods_section.dart';
 
 /// The customer area's address.
 const customerAreaPath = '/customer-area';
@@ -130,6 +131,10 @@ class CustomerAreaScreen extends ConsumerWidget {
           AsyncError() => Text(l10n.requestUnavailable),
           _ => const Center(child: CircularProgressIndicator()),
         },
+        const SizedBox(height: 32),
+        Text(l10n.customerMethodsTitle, style: text.titleLarge),
+        const SizedBox(height: 8),
+        const SavedMethodsSection(),
         const SizedBox(height: 32),
         Text(l10n.customerAreaBills, style: text.titleLarge),
         const SizedBox(height: 8),
