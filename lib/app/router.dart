@@ -6,6 +6,7 @@ import '../features/bills/presentation/bill_screen.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/catalogue/presentation/coupons_screen.dart';
 import '../features/checkout/presentation/checkout_screen.dart';
+import '../features/customer_area/presentation/add_card_screen.dart';
 import '../features/customer_area/presentation/customer_area_screen.dart';
 import '../features/customer_area/presentation/customer_link_screen.dart';
 import '../features/customer_area/presentation/customer_sign_in_screen.dart';
@@ -93,6 +94,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: customerAreaPath,
         builder: (context, state) => const CustomerAreaScreen(),
+      ),
+      // UC-31: adding a card for one of the session's subscriptions.
+      GoRoute(
+        path: '$customerAreaPath/subscriptions/:subscriptionId/cards/new',
+        builder: (context, state) => AddCardScreen(
+          subscriptionId: state.pathParameters['subscriptionId']!,
+        ),
       ),
       GoRoute(
         path: '/invitations/:token',

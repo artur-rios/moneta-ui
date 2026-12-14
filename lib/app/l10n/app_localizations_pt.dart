@@ -1606,6 +1606,84 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get customerBillPayUnavailable =>
       'Não foi possível pagar a cobrança agora. Tente novamente mais tarde.';
+
+  @override
+  String get customerAddCard => 'Adicionar cartão';
+
+  @override
+  String get customerChooseMethods => 'Formas de pagamento';
+
+  @override
+  String get addCardTitle => 'Adicionar cartão';
+
+  @override
+  String get addCardIntro =>
+      'Digite seu cartão. Ele fica salvo na empresa de pagamento, que só o cobra quando uma cobrança vence.';
+
+  @override
+  String get addCardSave => 'Salvar cartão';
+
+  @override
+  String addCardSaved(String card) {
+    return '$card foi salvo. Escolha-o como principal ou reserva desta assinatura em Formas de pagamento.';
+  }
+
+  @override
+  String get addCardProcessing =>
+      'Seu cartão está sendo confirmado. Ele aparece em Formas de pagamento assim que for.';
+
+  @override
+  String get addCardBack => 'Voltar à sua área de cobrança';
+
+  @override
+  String get addCardNotFound => 'Esta assinatura não é sua.';
+
+  @override
+  String get addCardCanceled =>
+      'Esta assinatura foi cancelada, então suas formas de pagamento não mudam mais.';
+
+  @override
+  String get addCardCurrencyMismatch =>
+      'Um cartão emitido no Brasil paga somente em reais, então não pode pagar esta assinatura. Use um cartão emitido em outro país.';
+
+  @override
+  String get addCardAlreadySaved => 'Este cartão já está salvo.';
+
+  @override
+  String chooseMethodsTitle(String product) {
+    return 'Formas de pagamento de $product';
+  }
+
+  @override
+  String get chooseMethodsDefault => 'Cobrado primeiro';
+
+  @override
+  String get chooseMethodsBackup => 'Cobrado se o primeiro falhar';
+
+  @override
+  String get chooseMethodsNoBackup => 'Sem reserva';
+
+  @override
+  String get chooseMethodsSaved => 'As formas de pagamento foram salvas.';
+
+  @override
+  String get chooseMethodsSameCard => 'A reserva precisa ser outro cartão.';
+
+  @override
+  String get chooseMethodsBrazilianCard =>
+      'Um cartão emitido no Brasil paga somente em reais: escolha outro cartão para esta assinatura.';
+
+  @override
+  String get chooseMethodsCurrencyNotTaken =>
+      'Este cartão não pode pagar na moeda desta assinatura: escolha outro.';
+
+  @override
+  String get chooseMethodsUnusable =>
+      'Este cartão não pode mais ser cobrado: escolha outro.';
+
+  @override
+  String get chooseMethodsUnavailable =>
+      'Não foi possível salvar as formas de pagamento agora. Tente novamente mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

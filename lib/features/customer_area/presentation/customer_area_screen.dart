@@ -15,10 +15,13 @@ import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/bill_payment.dart';
 import '../domain/cancellation.dart';
+import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
 import '../domain/plan_change.dart';
 import 'cancel_subscription_dialog.dart';
+import 'card_text.dart';
 import 'change_plan_dialog.dart';
+import 'choose_methods_dialog.dart';
 import 'customer_details_form.dart';
 import 'pay_bill_dialog.dart';
 
@@ -31,6 +34,17 @@ final customerSubscriptionsProvider =
       ref.watch(customerSessionProvider);
       return ref.watch(customerAreaRepositoryProvider).subscriptions();
     });
+
+/// UC-31: the session's customer's saved payment methods.
+final customerMethodsProvider =
+    FutureProvider.autoDispose<List<CustomerMethod>>((ref) {
+      ref.watch(customerSessionProvider);
+      return ref.watch(customerAreaRepositoryProvider).methods();
+    });
+
+/// UC-31: the page that adds a card for [subscriptionId].
+String addCardPath(String subscriptionId) =>
+    '$customerAreaPath/subscriptions/$subscriptionId/cards/new';
 
 /// UC-39 step 2: the session's customer's bills.
 final customerBillsProvider = FutureProvider.autoDispose<List<CustomerBill>>((
@@ -156,26 +170,6 @@ class CustomerAreaScreen extends ConsumerWidget {
 String _locale(BuildContext context) =>
     Localizations.localeOf(context).toString();
 
-/// A card brand as people write it: `visa` → `Visa`.
-String _brand(String? brand) => brand == null || brand.isEmpty
-    ? ''
-    : '${brand[0].toUpperCase()}${brand.substring(1)}';
-
-/// A card's expiry, stored `YYYY-MM`, as cards print it: `12/2030`.
-String _expiry(String? expiry) {
-  final parts = (expiry ?? '').split('-');
-  return parts.length == 2 ? '${parts[1]}/${parts[0]}' : expiry ?? '';
-}
-
-String _card(AppLocalizations l10n, CustomerMethod method) =>
-    method.kind == 'Card'
-    ? l10n.customerAreaCardDetails(
-        _brand(method.cardBrand),
-        method.cardLast4 ?? '',
-        _expiry(method.cardExpiry),
-      )
-    : method.kind;
-
 /// A price as the checkout writes it, `R$ 10,00 a month`, then its seats when per seat.
 String _terms(
   AppLocalizations l10n,
@@ -231,6 +225,37 @@ class _SubscriptionCard extends ConsumerWidget {
     };
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  /// UC-31 steps 1 to 5: the card is typed on its own page; the records are read again on the way back.
+  Future<void> _addCard(BuildContext context, WidgetRef ref) async {
+    await GoRouter.of(context).push(addCardPath(subscription.id));
+    if (context.mounted) {
+      ref
+        ..invalidate(customerSubscriptionsProvider)
+        ..invalidate(customerMethodsProvider);
+    }
+  }
+
+  /// UC-31 step 6: the default and backup, among the saved methods.
+  Future<void> _chooseMethods(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final methods = await ref.read(customerMethodsProvider.future);
+    if (!context.mounted) {
+      return;
+    }
+    final outcome = await showDialog<MethodChoice>(
+      context: context,
+      builder: (_) =>
+          ChooseMethodsDialog(subscription: subscription, methods: methods),
+    );
+    if (outcome == null || !context.mounted) {
+      return;
+    }
+    ref.invalidate(customerSubscriptionsProvider);
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(methodChoiceMessage(l10n, outcome))));
   }
 
   /// UC-29: the customer chooses when, the API is asked, and the answer is said.
@@ -338,9 +363,9 @@ class _SubscriptionCard extends ConsumerWidget {
                 ),
               ),
             if (s.defaultMethod case final method?)
-              Text(l10n.customerAreaCard(_card(l10n, method))),
+              Text(l10n.customerAreaCard(cardText(l10n, method))),
             if (s.backupMethod case final method?)
-              Text(l10n.customerAreaBackupCard(_card(l10n, method))),
+              Text(l10n.customerAreaBackupCard(cardText(l10n, method))),
             if ((s.cancelAtPeriodEnd, s.currentPeriodEnd, s.state) case (
               true,
               final end?,
@@ -352,6 +377,18 @@ class _SubscriptionCard extends ConsumerWidget {
               child: Wrap(
                 spacing: 8,
                 children: [
+                  if (s.state != 'Canceled') ...[
+                    TextButton(
+                      key: Key('customer-subscription-add-card-${s.id}'),
+                      onPressed: () => unawaited(_addCard(context, ref)),
+                      child: Text(l10n.customerAddCard),
+                    ),
+                    TextButton(
+                      key: Key('customer-subscription-methods-${s.id}'),
+                      onPressed: () => unawaited(_chooseMethods(context, ref)),
+                      child: Text(l10n.customerChooseMethods),
+                    ),
+                  ],
                   if (s.state case 'Trialing' || 'Active' || 'PastDue')
                     TextButton(
                       key: Key('customer-subscription-change-${s.id}'),
@@ -480,7 +517,7 @@ class _BillTile extends ConsumerWidget {
                 [
                   formatDate(payment.createdAt, locale),
                   if (payment.cardLast4 case final last4?)
-                    '${_brand(payment.cardBrand)} •••• $last4'
+                    '${cardBrand(payment.cardBrand)} •••• $last4'
                   else
                     payment.method,
                   _paymentState(l10n, payment.state),
