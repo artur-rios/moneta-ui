@@ -2306,6 +2306,162 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customers who come straight to Moneta ask here for a link to their billing area. Link to it from your site or app.'**
   String get settingsCustomerSignInHelp;
+
+  /// UC-39 step 1: section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get customerAreaSubscriptions;
+
+  /// UC-39 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions yet.'**
+  String get customerAreaNoSubscriptions;
+
+  /// UC-39 step 2: section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get customerAreaBills;
+
+  /// UC-39 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills yet.'**
+  String get customerAreaNoBills;
+
+  /// UC-39 step 3: section heading.
+  ///
+  /// In en, this message translates to:
+  /// **'Billing details'**
+  String get customerAreaDetails;
+
+  /// UC-39 AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Changing your country does not change the currency of your subscriptions; new purchases follow it.'**
+  String get customerAreaCurrencyNote;
+
+  /// UC-39 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Your billing details were saved.'**
+  String get customerDetailsSaved;
+
+  /// A subscription in its trial.
+  ///
+  /// In en, this message translates to:
+  /// **'Trial'**
+  String get subscriptionTrialing;
+
+  /// An active subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get subscriptionActive;
+
+  /// A subscription whose renewal is unpaid.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment overdue'**
+  String get subscriptionPastDue;
+
+  /// A suspended subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Suspended'**
+  String get subscriptionSuspended;
+
+  /// A canceled subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Canceled'**
+  String get subscriptionCanceled;
+
+  /// A per-seat subscription's seats.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 seat} other{{count} seats}}'**
+  String customerAreaSeats(int count);
+
+  /// The coupon a subscription keeps.
+  ///
+  /// In en, this message translates to:
+  /// **'coupon {code}'**
+  String customerAreaCoupon(String code);
+
+  /// FR-CA-04: the next charge's date and amount.
+  ///
+  /// In en, this message translates to:
+  /// **'Next charge on {date}: {amount}'**
+  String customerAreaNextCharge(String date, String amount);
+
+  /// FR-CA-04: the change scheduled for the next renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'From {date}: {plan}'**
+  String customerAreaScheduled(String date, String plan);
+
+  /// The subscription's default card.
+  ///
+  /// In en, this message translates to:
+  /// **'Card: {card}'**
+  String customerAreaCard(String card);
+
+  /// The subscription's backup card.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup card: {card}'**
+  String customerAreaBackupCard(String card);
+
+  /// A saved card.
+  ///
+  /// In en, this message translates to:
+  /// **'{brand} •••• {last4}, expires {expiry}'**
+  String customerAreaCardDetails(String brand, String last4, String expiry);
+
+  /// A bill's due date.
+  ///
+  /// In en, this message translates to:
+  /// **'Due {date}'**
+  String customerAreaBillDue(String date);
+
+  /// A bill not yet paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get billOpen;
+
+  /// A paid bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get billPaid;
+
+  /// A bill that will not be charged.
+  ///
+  /// In en, this message translates to:
+  /// **'Void'**
+  String get billVoid;
+
+  /// A payment awaiting its result.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get paymentPending;
+
+  /// A successful payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Succeeded'**
+  String get paymentSucceeded;
+
+  /// A failed payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get paymentFailed;
 }
 
 class _AppLocalizationsDelegate

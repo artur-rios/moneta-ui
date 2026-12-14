@@ -1306,4 +1306,105 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsCustomerSignInHelp =>
       'Customers who come straight to Moneta ask here for a link to their billing area. Link to it from your site or app.';
+
+  @override
+  String get customerAreaSubscriptions => 'Subscriptions';
+
+  @override
+  String get customerAreaNoSubscriptions => 'No subscriptions yet.';
+
+  @override
+  String get customerAreaBills => 'Bills';
+
+  @override
+  String get customerAreaNoBills => 'No bills yet.';
+
+  @override
+  String get customerAreaDetails => 'Billing details';
+
+  @override
+  String get customerAreaCurrencyNote =>
+      'Changing your country does not change the currency of your subscriptions; new purchases follow it.';
+
+  @override
+  String get customerDetailsSaved => 'Your billing details were saved.';
+
+  @override
+  String get subscriptionTrialing => 'Trial';
+
+  @override
+  String get subscriptionActive => 'Active';
+
+  @override
+  String get subscriptionPastDue => 'Payment overdue';
+
+  @override
+  String get subscriptionSuspended => 'Suspended';
+
+  @override
+  String get subscriptionCanceled => 'Canceled';
+
+  @override
+  String customerAreaSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count seats',
+      one: '1 seat',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerAreaCoupon(String code) {
+    return 'coupon $code';
+  }
+
+  @override
+  String customerAreaNextCharge(String date, String amount) {
+    return 'Next charge on $date: $amount';
+  }
+
+  @override
+  String customerAreaScheduled(String date, String plan) {
+    return 'From $date: $plan';
+  }
+
+  @override
+  String customerAreaCard(String card) {
+    return 'Card: $card';
+  }
+
+  @override
+  String customerAreaBackupCard(String card) {
+    return 'Backup card: $card';
+  }
+
+  @override
+  String customerAreaCardDetails(String brand, String last4, String expiry) {
+    return '$brand •••• $last4, expires $expiry';
+  }
+
+  @override
+  String customerAreaBillDue(String date) {
+    return 'Due $date';
+  }
+
+  @override
+  String get billOpen => 'Open';
+
+  @override
+  String get billPaid => 'Paid';
+
+  @override
+  String get billVoid => 'Void';
+
+  @override
+  String get paymentPending => 'Pending';
+
+  @override
+  String get paymentSucceeded => 'Succeeded';
+
+  @override
+  String get paymentFailed => 'Failed';
 }

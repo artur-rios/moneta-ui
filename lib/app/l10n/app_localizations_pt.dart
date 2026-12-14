@@ -1311,6 +1311,107 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settingsCustomerSignInHelp =>
       'Clientes que chegam direto ao Moneta pedem aqui um link para a área de cobrança. Coloque um link para ela no seu site ou app.';
+
+  @override
+  String get customerAreaSubscriptions => 'Assinaturas';
+
+  @override
+  String get customerAreaNoSubscriptions => 'Nenhuma assinatura ainda.';
+
+  @override
+  String get customerAreaBills => 'Cobranças';
+
+  @override
+  String get customerAreaNoBills => 'Nenhuma cobrança ainda.';
+
+  @override
+  String get customerAreaDetails => 'Dados de cobrança';
+
+  @override
+  String get customerAreaCurrencyNote =>
+      'Mudar seu país não muda a moeda das suas assinaturas; novas compras seguem o novo país.';
+
+  @override
+  String get customerDetailsSaved => 'Seus dados de cobrança foram salvos.';
+
+  @override
+  String get subscriptionTrialing => 'Em teste';
+
+  @override
+  String get subscriptionActive => 'Ativa';
+
+  @override
+  String get subscriptionPastDue => 'Pagamento atrasado';
+
+  @override
+  String get subscriptionSuspended => 'Suspensa';
+
+  @override
+  String get subscriptionCanceled => 'Cancelada';
+
+  @override
+  String customerAreaSeats(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count assentos',
+      one: '1 assento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String customerAreaCoupon(String code) {
+    return 'cupom $code';
+  }
+
+  @override
+  String customerAreaNextCharge(String date, String amount) {
+    return 'Próxima cobrança em $date: $amount';
+  }
+
+  @override
+  String customerAreaScheduled(String date, String plan) {
+    return 'A partir de $date: $plan';
+  }
+
+  @override
+  String customerAreaCard(String card) {
+    return 'Cartão: $card';
+  }
+
+  @override
+  String customerAreaBackupCard(String card) {
+    return 'Cartão reserva: $card';
+  }
+
+  @override
+  String customerAreaCardDetails(String brand, String last4, String expiry) {
+    return '$brand •••• $last4, validade $expiry';
+  }
+
+  @override
+  String customerAreaBillDue(String date) {
+    return 'Vencimento $date';
+  }
+
+  @override
+  String get billOpen => 'Em aberto';
+
+  @override
+  String get billPaid => 'Paga';
+
+  @override
+  String get billVoid => 'Anulada';
+
+  @override
+  String get paymentPending => 'Pendente';
+
+  @override
+  String get paymentSucceeded => 'Aprovado';
+
+  @override
+  String get paymentFailed => 'Recusado';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

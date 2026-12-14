@@ -102,3 +102,7 @@ All notable changes to this project are documented here. The format follows
   their email and is told, whether or not it is known, that a link is on its way; an address that is not one is asked
   again, and too many requests ask them to wait. A session link that no longer works offers to email a new one, and
   the seller's settings give members their customers' sign-in address.
+- The customer area's records (UC-39, moneta-docs#36): each subscription with its state, price, seats, coupon, next
+  charge date and amount, the change scheduled for its renewal and its cards; each bill with its due date, state and
+  payments; a form for the customer's name, billing country and CPF or CNPJ, which says which field was refused; a
+  Português | English switch; and signing out. A session the API ended shows that it ended.

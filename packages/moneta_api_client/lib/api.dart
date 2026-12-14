@@ -13,6 +13,7 @@ import 'exports.dart'
         CheckoutPageClient,
         CouponsClient,
         CustomerAreaClient,
+        CustomerAreaRecordsClient,
         HealthCheckClient,
         IntegrationsClient,
         InvitationsClient,
@@ -57,6 +58,8 @@ final class Api {
   late final clients.CouponsClient coupons = clients.CouponsClient(_client);
   late final clients.CustomerAreaClient customerArea =
       clients.CustomerAreaClient(_client);
+  late final clients.CustomerAreaRecordsClient customerAreaRecords =
+      clients.CustomerAreaRecordsClient(_client);
   late final clients.HealthCheckClient healthCheck = clients.HealthCheckClient(
     _client,
   );
