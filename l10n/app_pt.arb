@@ -288,5 +288,17 @@
   "removeEndpoint": "Remover endpoint",
   "removeEndpointTitle": "Remover o endpoint de webhook?",
   "removeEndpointBody": "Nada mais é entregue a este app.",
-  "endpointRemoved": "Endpoint de webhook removido."
+  "endpointRemoved": "Endpoint de webhook removido.",
+  "deliveriesTitle": "Entregas",
+  "deliveriesNone": "Nenhuma entrega ainda.",
+  "deliveryWaiting": "Aguardando",
+  "deliveryRetrying": "Tentando de novo",
+  "deliveryDelivered": "Entregue",
+  "deliveryGivenUp": "Abandonada",
+  "deliveryAttempts": "{count, plural, =1{1 tentativa} other{{count} tentativas}}",
+  "deliveryStatus": "HTTP {code}",
+  "deliveryNoAnswer": "sem resposta",
+  "deliveryNext": "próxima em {date}",
+  "resendEvent": "Reenviar",
+  "eventQueued": "Evento na fila para entrega."
 }

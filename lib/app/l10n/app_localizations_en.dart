@@ -1020,4 +1020,52 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get endpointRemoved => 'Webhook endpoint removed.';
+
+  @override
+  String get deliveriesTitle => 'Deliveries';
+
+  @override
+  String get deliveriesNone => 'No deliveries yet.';
+
+  @override
+  String get deliveryWaiting => 'Waiting';
+
+  @override
+  String get deliveryRetrying => 'Retrying';
+
+  @override
+  String get deliveryDelivered => 'Delivered';
+
+  @override
+  String get deliveryGivenUp => 'Given up';
+
+  @override
+  String deliveryAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count attempts',
+      one: '1 attempt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deliveryStatus(int code) {
+    return 'HTTP $code';
+  }
+
+  @override
+  String get deliveryNoAnswer => 'no answer';
+
+  @override
+  String deliveryNext(String date) {
+    return 'next $date';
+  }
+
+  @override
+  String get resendEvent => 'Resend';
+
+  @override
+  String get eventQueued => 'Event queued for delivery.';
 }

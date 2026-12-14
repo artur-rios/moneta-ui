@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -97,6 +98,7 @@ class IntegrationsScreen extends ConsumerWidget {
               if (value.isEmpty) Text(l10n.integrationsNone),
               for (final integration in value)
                 _IntegrationCard(
+                  sellerId: sellerId,
                   integration: integration,
                   locale: locale,
                   canManage: canManage,
@@ -386,6 +388,7 @@ class IntegrationsScreen extends ConsumerWidget {
 
 class _IntegrationCard extends StatelessWidget {
   const _IntegrationCard({
+    required this.sellerId,
     required this.integration,
     required this.locale,
     required this.canManage,
@@ -397,6 +400,7 @@ class _IntegrationCard extends StatelessWidget {
     required this.onRemoveEndpoint,
   });
 
+  final String sellerId;
   final Integration integration;
   final String locale;
   final bool canManage;
@@ -459,6 +463,18 @@ class _IntegrationCard extends StatelessWidget {
               title: Text(
                 url == null ? l10n.webhookNone : l10n.webhookLine(url),
               ),
+            ),
+            Wrap(
+              spacing: 8,
+              children: [
+                TextButton(
+                  key: Key('open-deliveries-${integration.id}'),
+                  onPressed: () => context.go(
+                    '/sellers/$sellerId/integrations/${integration.id}/deliveries',
+                  ),
+                  child: Text(l10n.deliveriesTitle),
+                ),
+              ],
             ),
             if (canManage)
               Wrap(

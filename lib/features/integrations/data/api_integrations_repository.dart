@@ -115,6 +115,45 @@ class ApiIntegrationsRepository implements IntegrationsRepository {
     ),
   );
 
+  @override
+  Future<List<Delivery>> deliveries(
+    String sellerId,
+    String integrationId,
+  ) async {
+    final data = (await _api.integrations.integrationsDeliveries(
+      sellerId: sellerId,
+      integrationId: integrationId,
+    )).data;
+    return [
+      for (final delivery in data?.deliveries ?? <api.WebhookDeliveryView>[])
+        Delivery(
+          id: delivery.id ?? '',
+          eventId: delivery.eventId ?? '',
+          eventType: delivery.eventType ?? '',
+          state: delivery.state ?? '',
+          attempts: delivery.attempts ?? 0,
+          createdAt:
+              delivery.createdAt ?? DateTime.fromMillisecondsSinceEpoch(0),
+          lastAttemptAt: delivery.lastAttemptAt,
+          lastStatusCode: delivery.lastStatusCode,
+          nextAttemptAt: delivery.nextAttemptAt,
+        ),
+    ];
+  }
+
+  @override
+  Future<IntegrationResult> resend(
+    String sellerId,
+    String integrationId,
+    String eventId,
+  ) => _answer(
+    () => _api.integrations.integrationsResend(
+      sellerId: sellerId,
+      integrationId: integrationId,
+      eventId: eventId,
+    ),
+  );
+
   /// Runs [call]; a [String] it answers is a new key's or signing secret's value.
   Future<IntegrationResult> _answer(Future<Object?> Function() call) async {
     try {
