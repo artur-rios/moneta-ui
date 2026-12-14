@@ -22,8 +22,16 @@ CustomerBillView _$CustomerBillViewFromJson(Map<String, dynamic> json) {
       'periodEnd',
       'lines',
       'payments',
+      'payable',
     ],
-    disallowNullValues: const ['id', 'reason', 'total', 'dueAt', 'state'],
+    disallowNullValues: const [
+      'id',
+      'reason',
+      'total',
+      'dueAt',
+      'state',
+      'payable',
+    ],
   );
   return CustomerBillView(
     id: json['id'] as String?,
@@ -42,6 +50,7 @@ CustomerBillView _$CustomerBillViewFromJson(Map<String, dynamic> json) {
     payments: (json['payments'] as List<dynamic>?)
         ?.map((e) => CustomerPaymentView.fromJson(e as Map<String, dynamic>))
         .toList(),
+    payable: json['payable'] as bool?,
   );
 }
 
@@ -59,4 +68,5 @@ Map<String, dynamic> _$CustomerBillViewToJson(CustomerBillView instance) =>
       'periodEnd': ?CustomerBillView._write_periodEnd(instance.periodEnd),
       'lines': ?instance.lines?.map((e) => e.toJson()).toList(),
       'payments': ?instance.payments?.map((e) => e.toJson()).toList(),
+      'payable': ?instance.payable,
     };

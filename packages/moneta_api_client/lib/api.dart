@@ -11,6 +11,7 @@ import 'exports.dart'
         AppProductsClient,
         AppSubscriptionsClient,
         AuthClient,
+        BillPageClient,
         CheckoutPageClient,
         CouponsClient,
         CustomerAreaClient,
@@ -57,6 +58,7 @@ final class Api {
   late final clients.AppSubscriptionsClient appSubscriptions =
       clients.AppSubscriptionsClient(_client);
   late final clients.AuthClient auth = clients.AuthClient(_client);
+  late final clients.BillPageClient billPage = clients.BillPageClient(_client);
   late final clients.CheckoutPageClient checkoutPage =
       clients.CheckoutPageClient(_client);
   late final clients.CouponsClient coupons = clients.CouponsClient(_client);

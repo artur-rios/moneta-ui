@@ -1,11 +1,14 @@
 /// A saved payment method as its customer sees it (FR-CA-04).
 class CustomerMethod {
   const CustomerMethod({
+    required this.id,
     required this.kind,
     this.cardBrand,
     this.cardLast4,
     this.cardExpiry,
   });
+
+  final String id;
 
   /// `Card` or `PayPal` (`Pix` later).
   final String kind;
@@ -105,6 +108,7 @@ class CustomerBill {
     required this.total,
     required this.dueAt,
     required this.payments,
+    this.payable = false,
   });
 
   final String id;
@@ -115,6 +119,9 @@ class CustomerBill {
   final int total;
   final DateTime dueAt;
   final List<CustomerPayment> payments;
+
+  /// UC-30: overdue, its subscription past due or suspended; the customer may pay it.
+  final bool payable;
 }
 
 /// UC-39 step 3: the customer's billing details.

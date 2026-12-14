@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
@@ -12,12 +13,14 @@ import '../../../shared/money.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
+import '../domain/bill_payment.dart';
 import '../domain/cancellation.dart';
 import '../domain/customer_records.dart';
 import '../domain/plan_change.dart';
 import 'cancel_subscription_dialog.dart';
 import 'change_plan_dialog.dart';
 import 'customer_details_form.dart';
+import 'pay_bill_dialog.dart';
 
 /// The customer area's address.
 const customerAreaPath = '/customer-area';
@@ -386,13 +389,77 @@ class _SubscriptionCard extends ConsumerWidget {
   };
 }
 
-class _BillTile extends StatelessWidget {
+class _BillTile extends ConsumerWidget {
   const _BillTile({required this.bill});
 
   final CustomerBill bill;
 
+  /// The customer's saved cards, from their subscriptions, each once.
+  static List<CustomerMethod> _cards(WidgetRef ref) {
+    final cards = <String, CustomerMethod>{};
+    for (final subscription
+        in ref.read(customerSubscriptionsProvider).value ??
+            const <CustomerSubscription>[]) {
+      for (final method in [
+        subscription.defaultMethod,
+        subscription.backupMethod,
+      ]) {
+        if (method != null && method.kind == 'Card' && method.id.isNotEmpty) {
+          cards[method.id] = method;
+        }
+      }
+    }
+    return [...cards.values];
+  }
+
+  /// UC-30: a saved card is charged here; a new card is typed on the bill's page.
+  Future<void> _pay(BuildContext context, WidgetRef ref) async {
+    final choice = await showDialog<BillPaymentChoice>(
+      context: context,
+      builder: (_) => PayBillDialog(bill: bill, cards: _cards(ref)),
+    );
+    if (choice == null || !context.mounted) {
+      return;
+    }
+    if (choice case PayWithSavedCard(:final methodId)) {
+      final outcome = await ref
+          .read(customerAreaRepositoryProvider)
+          .payBill(bill.id, methodId);
+      if (!context.mounted) {
+        return;
+      }
+      final l10n = AppLocalizations.of(context);
+      ref
+        ..invalidate(customerSubscriptionsProvider)
+        ..invalidate(customerBillsProvider);
+      final message = switch (outcome) {
+        SavedCardPaid() => l10n.customerBillPaid,
+        SavedCardWaiting() => l10n.customerBillPayWaiting,
+        SavedCardRefused(problem: SavedCardProblem.declined) =>
+          l10n.customerBillPayDeclined,
+        SavedCardRefused(problem: SavedCardProblem.needsDetails) =>
+          l10n.customerBillPayNeedsDetails,
+        SavedCardRefused(problem: SavedCardProblem.settling) =>
+          l10n.customerBillPaySettling,
+        SavedCardRefused(problem: SavedCardProblem.notPayable) =>
+          l10n.customerBillPayRefused,
+        SavedCardUnavailable() => l10n.customerBillPayUnavailable,
+      };
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(message)));
+    } else {
+      await GoRouter.of(context).push('/bills/${bill.id}');
+      if (!context.mounted) {
+        return;
+      }
+      ref
+        ..invalidate(customerSubscriptionsProvider)
+        ..invalidate(customerBillsProvider);
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final locale = _locale(context);
 
@@ -419,6 +486,14 @@ class _BillTile extends StatelessWidget {
                   _paymentState(l10n, payment.state),
                 ].join(' · '),
               ),
+            if (bill.payable) ...[
+              const SizedBox(height: 8),
+              FilledButton(
+                key: Key('customer-bill-pay-${bill.id}'),
+                onPressed: () => unawaited(_pay(context, ref)),
+                child: Text(l10n.customerBillPay),
+              ),
+            ],
           ],
         ),
       ),

@@ -1536,6 +1536,76 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get customerCancelUnavailable =>
       'Não foi possível alterar a assinatura agora. Tente de novo mais tarde.';
+
+  @override
+  String get billPageTitle => 'Sua fatura';
+
+  @override
+  String get billPageNotFound =>
+      'Este link de pagamento não corresponde a nenhuma fatura.';
+
+  @override
+  String get billPagePaid => 'Esta fatura está paga. Obrigado!';
+
+  @override
+  String get billPageNoLongerPayable =>
+      'Esta fatura não pode mais ser paga: a assinatura foi cancelada. Compre novamente pelo app do vendedor.';
+
+  @override
+  String get billPageNotOverdue =>
+      'Esta fatura não está vencida: ela é cobrada no seu cartão automaticamente.';
+
+  @override
+  String get billPageSettling =>
+      'Um pagamento desta fatura está sendo confirmado. Tente novamente em alguns minutos.';
+
+  @override
+  String get billPageCardCurrencyMismatch =>
+      'Um cartão emitido no Brasil paga somente em reais. Use um cartão emitido em outro país.';
+
+  @override
+  String billPagePeriod(String start, String end) {
+    return 'De $start a $end';
+  }
+
+  @override
+  String get customerBillPay => 'Pagar';
+
+  @override
+  String customerBillPayTitle(String amount) {
+    return 'Pagar $amount';
+  }
+
+  @override
+  String get customerBillPayNewCard => 'Usar um novo cartão';
+
+  @override
+  String get customerBillPaid =>
+      'A fatura está paga, e sua assinatura está ativa novamente.';
+
+  @override
+  String get customerBillPayWaiting =>
+      'Seu pagamento está sendo confirmado. A fatura aparece como paga assim que for.';
+
+  @override
+  String get customerBillPayDeclined =>
+      'Seu cartão foi recusado. Tente outro cartão.';
+
+  @override
+  String get customerBillPayNeedsDetails =>
+      'Seu banco pede que você confirme este cartão. Pague com um novo cartão e digite os dados dele.';
+
+  @override
+  String get customerBillPaySettling =>
+      'Um pagamento desta fatura está sendo confirmado. Tente novamente em alguns minutos.';
+
+  @override
+  String get customerBillPayRefused =>
+      'Esta fatura não pode ser paga agora. Ela talvez já esteja paga.';
+
+  @override
+  String get customerBillPayUnavailable =>
+      'Não foi possível pagar a fatura agora. Tente novamente mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

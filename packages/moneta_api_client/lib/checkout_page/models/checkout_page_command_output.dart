@@ -2,7 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'card_entry_view.dart';
+import '../../bill_page/models/card_entry_view.dart';
 import 'checkout_page_view.dart';
 
 part 'checkout_page_command_output.g.dart';

@@ -3,6 +3,7 @@ import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
 import '../../../shared/session/customer_session.dart';
+import '../domain/bill_payment.dart';
 import '../domain/cancellation.dart';
 import '../domain/customer_records.dart';
 import '../domain/plan_change.dart';
@@ -105,6 +106,7 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
   static CustomerMethod? _method(api.CustomerMethodView? view) => view == null
       ? null
       : CustomerMethod(
+          id: view.id ?? '',
           kind: view.kind?.toJson() ?? '',
           cardBrand: view.cardBrand,
           cardLast4: view.cardLast4,
@@ -124,6 +126,7 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
             currency: view.currency ?? 'BRL',
             total: view.total ?? 0,
             dueAt: view.dueAt!,
+            payable: view.payable ?? false,
             payments: [
               for (final payment
                   in view.payments ?? const <api.CustomerPaymentView>[])
@@ -322,6 +325,40 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
         }
       }
       return const CancellationUnavailable();
+    }
+  }
+
+  /// moneta-api's `BillPaymentMessages` the customer area tells apart.
+  static const _savedCardProblems = <String, SavedCardProblem>{
+    'The card was declined. Try another card.': SavedCardProblem.declined,
+    "Your bank asks you to confirm this card. Pay by typing the card's details instead.":
+        SavedCardProblem.needsDetails,
+    'A payment of this bill is being confirmed. Try again in a few minutes.':
+        SavedCardProblem.settling,
+    'This bill is paid; nothing is left to pay.': SavedCardProblem.notPayable,
+    "This bill can no longer be paid: its subscription was canceled. Buy again from the seller's app.":
+        SavedCardProblem.notPayable,
+    'This bill is not overdue; it is charged on its own.':
+        SavedCardProblem.notPayable,
+  };
+
+  @override
+  Future<SavedCardPayment> payBill(String billId, String methodId) async {
+    try {
+      final answer = await _api.customerAreaRecords.customerAreaRecordsPayBill(
+        id: billId,
+        body: api.PayCustomerBillCommand(methodId: methodId),
+      );
+      return answer.data?.bill?.state?.toJson() == 'Paid'
+          ? const SavedCardPaid()
+          : const SavedCardWaiting();
+    } on Object catch (error) {
+      for (final message in ApiFailure.from(error).errors) {
+        if (_savedCardProblems[message] case final problem?) {
+          return SavedCardRefused(problem);
+        }
+      }
+      return const SavedCardUnavailable();
     }
   }
 }
