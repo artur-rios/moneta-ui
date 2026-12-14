@@ -124,3 +124,6 @@ All notable changes to this project are documented here. The format follows
   card**, which opens a page with the payment company's own card fields, saves the card after the bank's step when it
   asks for one, and asks for another card after a decline, and **Payment methods**, which picks the card charged first
   and an optional different backup among the usable saved cards. A canceled subscription offers neither.
+- Removing a saved card (UC-32, moneta-docs#33): the customer area lists the customer's **Saved cards**, says which can
+  no longer be charged, and removes one after a confirmation that explains where its subscriptions move, then reads the
+  subscriptions and cards again.

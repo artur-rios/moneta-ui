@@ -11,6 +11,7 @@ import 'package:retrofit/retrofit.dart'
         CancelRequest,
         GET,
         POST,
+        DELETE,
         PUT,
         ParseErrorLogger,
         Body,
@@ -23,6 +24,8 @@ import 'models/customer_method_view_i_read_only_list_data_output_response.dart'
     show CustomerMethodViewIReadOnlyListDataOutput$Response;
 import 'models/method_setup_command_output_data_output_response.dart'
     show MethodSetupCommandOutputDataOutput$Response;
+import 'models/removed_method_command_output_data_output_response.dart'
+    show RemovedMethodCommandOutputDataOutput$Response;
 import 'models/save_card_command.dart' show SaveCardCommand;
 import 'models/start_method_setup_command.dart' show StartMethodSetupCommand;
 import 'models/subscription_methods_command_output_data_output_response.dart'
@@ -337,6 +340,63 @@ abstract class CustomerAreaMethodsClient {
     Options? options,
     @Path('id') required String id,
   });
+  Future<RemovedMethodCommandOutputDataOutput$Response>
+  _customerAreaMethodsRemoveMethodWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "DELETE",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/payment-methods/" + _pathSegment(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return RemovedMethodCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Chooses the subscription's default method and an optional backup different from it (step 6). 400 for a backup
+  /// equal to the default (AF-05), or a card that cannot pay in the subscription's currency (AF-10); 404 for another
+  /// customer's subscription or method (AF-06); 409 for a canceled subscription or a method no longer chargeable.
+  @DELETE('/api/customer-area/payment-methods/{id}')
+  Future<RemovedMethodCommandOutputDataOutput$Response>
+  customerAreaMethodsRemoveMethod({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
   Future<SubscriptionMethodsCommandOutputDataOutput$Response>
   _customerAreaMethodsChooseMethodsWithOptions({
     Map<String, Object?> extra = const {
@@ -379,9 +439,6 @@ abstract class CustomerAreaMethodsClient {
     );
   }
 
-  /// Chooses the subscription's default method and an optional backup different from it (step 6). 400 for a backup
-  /// equal to the default (AF-05), or a card that cannot pay in the subscription's currency (AF-10); 404 for another
-  /// customer's subscription or method (AF-06); 409 for a canceled subscription or a method no longer chargeable.
   @PUT('/api/customer-area/subscriptions/{id}/methods')
   @Headers({'Content-Type': 'application/json'})
   Future<SubscriptionMethodsCommandOutputDataOutput$Response>
@@ -569,6 +626,40 @@ class _CustomerAreaMethodsClientWithOptions extends _CustomerAreaMethodsClient {
             id: id,
           )
         : _customerAreaMethodsRefreshWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          );
+  }
+
+  @override
+  Future<RemovedMethodCommandOutputDataOutput$Response>
+  customerAreaMethodsRemoveMethod({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.customerAreaMethodsRemoveMethod(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _customerAreaMethodsRemoveMethodWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

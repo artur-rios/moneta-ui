@@ -93,3 +93,18 @@ enum MethodChoiceProblem {
   /// The subscription is canceled.
   canceled,
 }
+
+/// What removing a saved method came to (UC-32).
+enum MethodRemoval {
+  /// Step 4: removed; its subscriptions moved to their backup, or have no method.
+  removed,
+
+  /// AF-03: no saved method of the customer's has that identifier, or it was already removed.
+  notFound,
+
+  /// AF-04: the customer session has ended.
+  sessionEnded,
+
+  /// The API could not be reached, or could not save the removal.
+  unavailable,
+}

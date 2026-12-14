@@ -2900,6 +2900,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The payment methods could not be saved right now. Try again later.'**
   String get chooseMethodsUnavailable;
+
+  /// UC-32: the section of saved methods.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved cards'**
+  String get customerMethodsTitle;
+
+  /// UC-32: no saved method.
+  ///
+  /// In en, this message translates to:
+  /// **'No saved cards.'**
+  String get customerMethodsNone;
+
+  /// UC-32 AF-01: a card its company reported removed.
+  ///
+  /// In en, this message translates to:
+  /// **'Can no longer be charged'**
+  String get customerMethodUnusable;
+
+  /// UC-32 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get customerMethodRemove;
+
+  /// UC-32 step 1: the confirmation's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {card}?'**
+  String customerMethodRemoveTitle(String card);
+
+  /// UC-32 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'It is no longer charged, and the payment company removes it too. A subscription charged to it first is charged to its backup card, or, without one, its bills are emailed to you to be paid.'**
+  String get customerMethodRemoveBody;
+
+  /// UC-32 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'The card is removed.'**
+  String get customerMethodRemoved;
+
+  /// UC-32 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This card is no longer saved.'**
+  String get customerMethodNotFound;
+
+  /// UC-32: the API could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The card could not be removed right now. Try again later.'**
+  String get customerMethodRemoveUnavailable;
 }
 
 class _AppLocalizationsDelegate

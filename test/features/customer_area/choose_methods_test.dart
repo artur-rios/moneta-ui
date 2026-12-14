@@ -109,7 +109,13 @@ void main() {
         find.byKey(const Key('customer-subscription-methods-s-1')),
       );
       await _tap(tester, find.byKey(const Key('choose-backup')));
-      expect(find.textContaining('0005'), findsNothing);
+      expect(
+        find.descendant(
+          of: find.byType(DropdownMenuItem<String?>),
+          matching: find.textContaining('0005'),
+        ),
+        findsNothing,
+      );
       await _tap(tester, find.textContaining('5454').last);
       await _tap(tester, find.byKey(const Key('choose-methods-save')));
 

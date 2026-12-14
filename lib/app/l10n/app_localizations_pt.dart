@@ -1684,6 +1684,37 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get chooseMethodsUnavailable =>
       'Não foi possível salvar as formas de pagamento agora. Tente novamente mais tarde.';
+
+  @override
+  String get customerMethodsTitle => 'Cartões salvos';
+
+  @override
+  String get customerMethodsNone => 'Nenhum cartão salvo.';
+
+  @override
+  String get customerMethodUnusable => 'Não pode mais ser cobrado';
+
+  @override
+  String get customerMethodRemove => 'Remover';
+
+  @override
+  String customerMethodRemoveTitle(String card) {
+    return 'Remover $card?';
+  }
+
+  @override
+  String get customerMethodRemoveBody =>
+      'Ele deixa de ser cobrado, e a empresa de pagamento também o remove. Uma assinatura cobrada primeiro nele passa a ser cobrada no cartão reserva ou, sem reserva, suas cobranças são enviadas por e-mail para você pagar.';
+
+  @override
+  String get customerMethodRemoved => 'O cartão foi removido.';
+
+  @override
+  String get customerMethodNotFound => 'Este cartão não está mais salvo.';
+
+  @override
+  String get customerMethodRemoveUnavailable =>
+      'Não foi possível remover o cartão agora. Tente novamente mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

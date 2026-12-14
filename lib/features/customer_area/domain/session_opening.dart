@@ -106,6 +106,9 @@ abstract interface class CustomerAreaRepository {
   /// Reads the card's confirmation again after the bank's step (UC-31 AF-09).
   Future<CardSetupAnswer> refreshCardSetup(String setupId);
 
+  /// Removes the saved method [methodId] (UC-32).
+  Future<MethodRemoval> removeMethod(String methodId);
+
   /// Sets the default and optional backup of [subscriptionId] (UC-31 step 6).
   Future<MethodChoice> chooseMethods(
     String subscriptionId, {

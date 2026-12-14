@@ -113,7 +113,7 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
           cardBrand: view.cardBrand,
           cardLast4: view.cardLast4,
           cardExpiry: view.cardExpiry,
-          usable: view.state?.toJson() != 'Unusable',
+          usable: view.state?.toJson() == 'Usable',
         );
 
   @override
@@ -495,6 +495,22 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
         }
       }
       return const MethodsUnavailable();
+    }
+  }
+
+  @override
+  Future<MethodRemoval> removeMethod(String methodId) async {
+    try {
+      await _api.customerAreaMethods.customerAreaMethodsRemoveMethod(
+        id: methodId,
+      );
+      return MethodRemoval.removed;
+    } on Object catch (error) {
+      return switch (ApiFailure.from(error).status) {
+        404 => MethodRemoval.notFound,
+        401 => MethodRemoval.sessionEnded,
+        _ => MethodRemoval.unavailable,
+      };
     }
   }
 }
