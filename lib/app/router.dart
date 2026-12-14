@@ -7,6 +7,7 @@ import '../features/catalogue/presentation/coupons_screen.dart';
 import '../features/checkout/presentation/checkout_screen.dart';
 import '../features/customer_area/presentation/customer_area_screen.dart';
 import '../features/customer_area/presentation/customer_link_screen.dart';
+import '../features/customer_area/presentation/customer_sign_in_screen.dart';
 import '../features/integrations/presentation/deliveries_screen.dart';
 import '../features/integrations/presentation/integrations_screen.dart';
 import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
@@ -71,8 +72,16 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/customer-area/link/:token',
+        builder: (context, state) => CustomerLinkScreen(
+          token: state.pathParameters['token']!,
+          sellerId: state.uri.queryParameters['seller'],
+        ),
+      ),
+      // UC-38: the seller's customer area sign-in page.
+      GoRoute(
+        path: '/customer-area/sign-in/:sellerId',
         builder: (context, state) =>
-            CustomerLinkScreen(token: state.pathParameters['token']!),
+            CustomerSignInScreen(sellerId: state.pathParameters['sellerId']!),
       ),
       GoRoute(
         path: customerAreaPath,

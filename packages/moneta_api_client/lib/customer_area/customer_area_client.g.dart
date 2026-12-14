@@ -26,6 +26,52 @@ class _CustomerAreaClient extends CustomerAreaClient {
   final ParseErrorLogger? errorLogger;
 
   @override
+  Future<ObjectDataOutput$Response> customerAreaRequestLink({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required RequestSessionLinkCommand body,
+  }) async {
+    final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'Content-Type': 'application/json',
+    };
+    _headers.removeWhere((k, v) => v == null);
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<ObjectDataOutput$Response>(
+      Options(
+            method: 'POST',
+            headers: _headers,
+            extra: _extra,
+            contentType: 'application/json',
+          )
+          .compose(
+            _dio.options,
+            '/api/customer-area/${_pathSegment(sellerId)}/links',
+            queryParameters: queryParameters,
+            data: _data,
+            cancelToken: cancelToken,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late ObjectDataOutput$Response _value;
+    try {
+      _value = ObjectDataOutput$Response.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<CustomerSessionViewDataOutput$Response> customerAreaOpenSession({
     Map<String, Object?> extra = const {},
     CancelToken? cancelToken,
@@ -99,3 +145,16 @@ class _CustomerAreaClient extends CustomerAreaClient {
 }
 
 // dart format on
+
+/// A path parameter as one percent-encoded segment.
+///
+/// Added by tool/generate_api_client.dart. `.`, `..` and the empty string
+/// cannot be one segment of a URI at all, since the URI would drop or climb a
+/// segment, so they are refused before anything is sent.
+String _pathSegment(String value) {
+  if (value.isEmpty || value == '.' || value == '..') {
+    throw ArgumentError.value(value, 'value', 'is not a path segment');
+  }
+
+  return Uri.encodeComponent(value);
+}

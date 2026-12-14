@@ -98,3 +98,7 @@ All notable changes to this project are documented here. The format follows
   customer's session once and replaces itself with `/customer-area`, which shows the seller, greets the customer and
   links back to the app's return address. A used or expired link says so. The customer session is kept apart from a
   member's: its token goes only to the customer area's part of the API, and a refusal there ends only that session.
+- The customer area's sign-in page (UC-38, moneta-docs#35) at `/customer-area/sign-in/<seller id>`: a customer types
+  their email and is told, whether or not it is known, that a link is on its way; an address that is not one is asked
+  again, and too many requests ask them to wait. A session link that no longer works offers to email a new one, and
+  the seller's settings give members their customers' sign-in address.

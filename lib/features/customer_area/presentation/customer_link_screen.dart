@@ -10,13 +10,18 @@ import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/session_opening.dart';
 import 'customer_area_screen.dart';
+import 'customer_sign_in_screen.dart';
 
 /// A session link's page (UC-37 step 4, UC-38): it opens the customer's session once, then replaces itself with the
-/// customer area, so the used link's address does not stay in the browser's history.
+/// customer area, so the used link's address does not stay in the browser's history. A link that no longer works
+/// offers to email another when it names its seller (UC-38 AF-02).
 class CustomerLinkScreen extends ConsumerStatefulWidget {
-  const CustomerLinkScreen({required this.token, super.key});
+  const CustomerLinkScreen({required this.token, this.sellerId, super.key});
 
   final String token;
+
+  /// The seller the link was made for, from its `seller` query parameter.
+  final String? sellerId;
 
   @override
   ConsumerState<CustomerLinkScreen> createState() => _CustomerLinkScreenState();
@@ -56,10 +61,23 @@ class _CustomerLinkScreenState extends ConsumerState<CustomerLinkScreen> {
     return ResponsivePage(
       children: [
         switch (_outcome) {
-          LinkRefused() => Text(
-            l10n.customerLinkRefused,
-            key: const Key('customer-link-refused'),
-            style: text.titleMedium,
+          LinkRefused() => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                l10n.customerLinkRefused,
+                key: const Key('customer-link-refused'),
+                style: text.titleMedium,
+              ),
+              if (widget.sellerId case final sellerId?) ...[
+                const SizedBox(height: 16),
+                FilledButton(
+                  key: const Key('customer-link-new'),
+                  onPressed: () => context.go(customerSignInPath(sellerId)),
+                  child: Text(l10n.customerLinkNew),
+                ),
+              ],
+            ],
           ),
           OpeningUnavailable() => Text(
             l10n.requestUnavailable,

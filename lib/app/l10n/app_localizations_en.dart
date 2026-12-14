@@ -1275,4 +1275,35 @@ class AppLocalizationsEn extends AppLocalizations {
   String customerAreaBack(String seller) {
     return 'Back to $seller';
   }
+
+  @override
+  String get customerSignInTitle => 'Sign in to your billing area';
+
+  @override
+  String get customerSignInIntro =>
+      'Type the email you use with this seller. We will email you a link that works once, for 15 minutes.';
+
+  @override
+  String get customerSignInSend => 'Email me a link';
+
+  @override
+  String get customerSignInSent =>
+      'If this email belongs to a customer of this seller, a sign-in link is on its way. It works once, for 15 minutes.';
+
+  @override
+  String get customerSignInEmailInvalid => 'Enter a valid email address.';
+
+  @override
+  String get customerSignInTooMany =>
+      'Too many requests for now. Wait a few minutes and try again.';
+
+  @override
+  String get customerLinkNew => 'Email me a new link';
+
+  @override
+  String get settingsCustomerSignIn => 'Your customers\' sign-in page';
+
+  @override
+  String get settingsCustomerSignInHelp =>
+      'Customers who come straight to Moneta ask here for a link to their billing area. Link to it from your site or app.';
 }

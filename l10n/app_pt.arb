@@ -358,5 +358,14 @@
   "customerAreaGreeting": "Olá, {name}",
   "customerAreaHello": "Olá",
   "customerAreaIntro": "Esta é a sua área de cobrança com {seller}.",
-  "customerAreaBack": "Voltar para {seller}"
+  "customerAreaBack": "Voltar para {seller}",
+  "customerSignInTitle": "Entre na sua área de cobrança",
+  "customerSignInIntro": "Digite o e-mail que você usa com este vendedor. Enviaremos um link que funciona uma vez, por 15 minutos.",
+  "customerSignInSend": "Enviar link por e-mail",
+  "customerSignInSent": "Se este e-mail for de um cliente deste vendedor, um link de acesso está a caminho. Ele funciona uma vez, por 15 minutos.",
+  "customerSignInEmailInvalid": "Digite um endereço de e-mail válido.",
+  "customerSignInTooMany": "Muitos pedidos por agora. Aguarde alguns minutos e tente de novo.",
+  "customerLinkNew": "Receber um novo link por e-mail",
+  "settingsCustomerSignIn": "Página de acesso dos seus clientes",
+  "settingsCustomerSignInHelp": "Clientes que chegam direto ao Moneta pedem aqui um link para a área de cobrança. Coloque um link para ela no seu site ou app."
 }
