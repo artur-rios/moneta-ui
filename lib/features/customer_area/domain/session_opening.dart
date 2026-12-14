@@ -1,5 +1,6 @@
 import '../../../shared/session/customer_session.dart';
 import 'customer_records.dart';
+import 'plan_change.dart';
 
 /// What opening a session link came to (UC-37 step 4).
 sealed class SessionOpening {
@@ -64,4 +65,14 @@ abstract interface class CustomerAreaRepository {
 
   /// Ends the session in the API (UC-39 step 5); a failure is not the customer's to see.
   Future<void> signOut();
+
+  /// The prices the subscription [subscriptionId] may move to (UC-28 step 1).
+  Future<List<PriceOption>> changePrices(String subscriptionId);
+
+  /// Moves the subscription [subscriptionId] to [priceId] and [quantity] seats (UC-28).
+  Future<PlanChangeOutcome> changePlan(
+    String subscriptionId, {
+    required String priceId,
+    required int quantity,
+  });
 }

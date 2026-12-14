@@ -1407,4 +1407,67 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get paymentFailed => 'Failed';
+
+  @override
+  String get customerChangePlan => 'Change plan';
+
+  @override
+  String get customerChangePrice => 'Plan';
+
+  @override
+  String customerChangeCurrent(String terms) {
+    return '$terms (current)';
+  }
+
+  @override
+  String get customerChangeSeats => 'Seats';
+
+  @override
+  String get customerChangeNote =>
+      'A higher price or more seats applies now, and your card is charged for the rest of the period. A lower price or fewer seats applies at the next renewal.';
+
+  @override
+  String get customerChangeConfirm => 'Change';
+
+  @override
+  String get customerChangeApplied => 'Your plan changed.';
+
+  @override
+  String customerChangeCharged(String amount) {
+    return 'Your plan changed, and your card was charged $amount.';
+  }
+
+  @override
+  String get customerChangeScheduled =>
+      'The change applies at your next renewal.';
+
+  @override
+  String get customerChangeKept =>
+      'Your plan stays as it is, and no change is scheduled.';
+
+  @override
+  String get customerChangeWaiting =>
+      'Your card\'s payment is being confirmed; your plan changes once it is.';
+
+  @override
+  String get customerChangeDeclined =>
+      'Your card was declined, so nothing changed. Try again, or use another card.';
+
+  @override
+  String get customerChangeNoCard =>
+      'There is no card to charge for this change, so nothing changed.';
+
+  @override
+  String get customerChangeQuantity => 'Enter 1 seat or more.';
+
+  @override
+  String get customerChangePriceUnavailable =>
+      'This plan can no longer be chosen.';
+
+  @override
+  String get customerChangeClosed => 'This subscription cannot be changed now.';
+
+  @override
+  String get customerChangeStillWaiting =>
+      'An earlier change is still waiting for its payment. Try again shortly.';
 }

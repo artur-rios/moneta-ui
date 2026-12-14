@@ -393,5 +393,22 @@
   "billVoid": "Anulada",
   "paymentPending": "Pendente",
   "paymentSucceeded": "Aprovado",
-  "paymentFailed": "Recusado"
+  "paymentFailed": "Recusado",
+  "customerChangePlan": "Mudar plano",
+  "customerChangePrice": "Plano",
+  "customerChangeCurrent": "{terms} (atual)",
+  "customerChangeSeats": "Assentos",
+  "customerChangeNote": "Um preço maior ou mais assentos vale agora, e seu cartão é cobrado pelo resto do período. Um preço menor ou menos assentos vale na próxima renovação.",
+  "customerChangeConfirm": "Mudar",
+  "customerChangeApplied": "Seu plano mudou.",
+  "customerChangeCharged": "Seu plano mudou, e seu cartão foi cobrado em {amount}.",
+  "customerChangeScheduled": "A mudança vale na sua próxima renovação.",
+  "customerChangeKept": "Seu plano continua como está, e nenhuma mudança está agendada.",
+  "customerChangeWaiting": "O pagamento do seu cartão está sendo confirmado; seu plano muda quando ele for.",
+  "customerChangeDeclined": "Seu cartão foi recusado, então nada mudou. Tente de novo, ou use outro cartão.",
+  "customerChangeNoCard": "Não há cartão para cobrar esta mudança, então nada mudou.",
+  "customerChangeQuantity": "Informe 1 assento ou mais.",
+  "customerChangePriceUnavailable": "Este plano não pode mais ser escolhido.",
+  "customerChangeClosed": "Esta assinatura não pode ser mudada agora.",
+  "customerChangeStillWaiting": "Uma mudança anterior ainda espera o pagamento. Tente de novo em instantes."
 }

@@ -10,20 +10,28 @@ import 'package:retrofit/retrofit.dart'
         Extras,
         CancelRequest,
         GET,
+        POST,
         PUT,
         DELETE,
         ParseErrorLogger,
         Body,
-        Headers;
+        Headers,
+        Path;
 
 import '../customer_area/models/object_data_output_response.dart'
     show ObjectDataOutput$Response;
+import 'models/change_customer_subscription_command.dart'
+    show ChangeCustomerSubscriptionCommand;
 import 'models/customer_bill_view_i_read_only_list_data_output_response.dart'
     show CustomerBillViewIReadOnlyListDataOutput$Response;
 import 'models/customer_details_view_data_output_response.dart'
     show CustomerDetailsViewDataOutput$Response;
+import 'models/customer_price_option_i_read_only_list_data_output_response.dart'
+    show CustomerPriceOptionIReadOnlyListDataOutput$Response;
 import 'models/customer_subscription_view_i_read_only_list_data_output_response.dart'
     show CustomerSubscriptionViewIReadOnlyListDataOutput$Response;
+import 'models/subscription_change_command_output_data_output_response.dart'
+    show SubscriptionChangeCommandOutputDataOutput$Response;
 import 'models/update_customer_details_command.dart'
     show UpdateCustomerDetailsCommand;
 
@@ -143,6 +151,132 @@ abstract class CustomerAreaRecordsClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+  });
+  Future<CustomerPriceOptionIReadOnlyListDataOutput$Response>
+  _customerAreaRecordsPricesWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/subscriptions/" + _pathSegment(id) + "/prices",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return CustomerPriceOptionIReadOnlyListDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// The prices one of the customer's subscriptions may move to, in its currency, the current one marked (UC-28
+  /// step 1). 404 for a subscription of another customer.
+  @GET('/api/customer-area/subscriptions/{id}/prices')
+  Future<CustomerPriceOptionIReadOnlyListDataOutput$Response>
+  customerAreaRecordsPrices({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  _customerAreaRecordsChangeWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required ChangeCustomerSubscriptionCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/subscriptions/" + _pathSegment(id) + "/change",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return SubscriptionChangeCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Moves one of the customer's subscriptions to another price or number of seats (UC-28): an increase is charged
+  /// on its default card and applies at once (200, with the bill), or once a pending charge is confirmed (202); a
+  /// decrease is scheduled for the renewal (200). 400 for a quantity the price does not allow or nothing asked; 402
+  /// when the card is declined or there is none, and nothing changed; 404 for a subscription or price unknown to the
+  /// customer; 409 for a suspended or canceled subscription, or a change still awaiting its payment; 422 for a price
+  /// archived, not a plan's, or without an amount in the subscription's currency.
+  @POST('/api/customer-area/subscriptions/{id}/change')
+  @Headers({'Content-Type': 'application/json'})
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  customerAreaRecordsChange({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required ChangeCustomerSubscriptionCommand body,
   });
   Future<CustomerDetailsViewDataOutput$Response>
   _customerAreaRecordsDetailsWithOptions({
@@ -375,6 +509,77 @@ class _CustomerAreaRecordsClientWithOptions extends _CustomerAreaRecordsClient {
             extra: extra,
             cancelToken: cancelToken,
             options: options,
+          );
+  }
+
+  @override
+  Future<CustomerPriceOptionIReadOnlyListDataOutput$Response>
+  customerAreaRecordsPrices({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.customerAreaRecordsPrices(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _customerAreaRecordsPricesWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          );
+  }
+
+  @override
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  customerAreaRecordsChange({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required ChangeCustomerSubscriptionCommand body,
+  }) {
+    return options == null
+        ? super.customerAreaRecordsChange(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            body: body,
+          )
+        : _customerAreaRecordsChangeWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            body: body,
           );
   }
 

@@ -2462,6 +2462,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Failed'**
   String get paymentFailed;
+
+  /// Opens the dialog to change a subscription's price or seats, and its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Change plan'**
+  String get customerChangePlan;
+
+  /// The label of the list of prices to move to.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get customerChangePrice;
+
+  /// The subscription's own price in the list.
+  ///
+  /// In en, this message translates to:
+  /// **'{terms} (current)'**
+  String customerChangeCurrent(String terms);
+
+  /// The number of seats of a per-seat price.
+  ///
+  /// In en, this message translates to:
+  /// **'Seats'**
+  String get customerChangeSeats;
+
+  /// Explains when a change applies.
+  ///
+  /// In en, this message translates to:
+  /// **'A higher price or more seats applies now, and your card is charged for the rest of the period. A lower price or fewer seats applies at the next renewal.'**
+  String get customerChangeNote;
+
+  /// Confirms the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get customerChangeConfirm;
+
+  /// The change applied and nothing was charged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan changed.'**
+  String get customerChangeApplied;
+
+  /// The change applied and the card paid the difference.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan changed, and your card was charged {amount}.'**
+  String customerChangeCharged(String amount);
+
+  /// A decrease was scheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies at your next renewal.'**
+  String get customerChangeScheduled;
+
+  /// The current terms were chosen again.
+  ///
+  /// In en, this message translates to:
+  /// **'Your plan stays as it is, and no change is scheduled.'**
+  String get customerChangeKept;
+
+  /// The charge is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card\'s payment is being confirmed; your plan changes once it is.'**
+  String get customerChangeWaiting;
+
+  /// AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card was declined, so nothing changed. Try again, or use another card.'**
+  String get customerChangeDeclined;
+
+  /// AF-05 without a card.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no card to charge for this change, so nothing changed.'**
+  String get customerChangeNoCard;
+
+  /// AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter 1 seat or more.'**
+  String get customerChangeQuantity;
+
+  /// AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan can no longer be chosen.'**
+  String get customerChangePriceUnavailable;
+
+  /// AF-10: suspended or canceled.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription cannot be changed now.'**
+  String get customerChangeClosed;
+
+  /// A change is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'An earlier change is still waiting for its payment. Try again shortly.'**
+  String get customerChangeStillWaiting;
 }
 
 class _AppLocalizationsDelegate
