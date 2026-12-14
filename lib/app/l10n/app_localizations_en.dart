@@ -1599,4 +1599,82 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customerBillPayUnavailable =>
       'The bill could not be paid right now. Try again later.';
+
+  @override
+  String get customerAddCard => 'Add a card';
+
+  @override
+  String get customerChooseMethods => 'Payment methods';
+
+  @override
+  String get addCardTitle => 'Add a card';
+
+  @override
+  String get addCardIntro =>
+      'Type your card. It is saved with the payment company, which charges it only when a bill is due.';
+
+  @override
+  String get addCardSave => 'Save card';
+
+  @override
+  String addCardSaved(String card) {
+    return '$card is saved. Choose it as this subscription\'s default or backup under Payment methods.';
+  }
+
+  @override
+  String get addCardProcessing =>
+      'Your card is being confirmed. It shows in Payment methods once it is.';
+
+  @override
+  String get addCardBack => 'Back to your billing area';
+
+  @override
+  String get addCardNotFound => 'This subscription is not one of yours.';
+
+  @override
+  String get addCardCanceled =>
+      'This subscription is canceled, so its payment methods no longer change.';
+
+  @override
+  String get addCardCurrencyMismatch =>
+      'A card issued in Brazil pays in reais only, so it cannot pay this subscription. Use a card issued elsewhere.';
+
+  @override
+  String get addCardAlreadySaved => 'This card is already saved.';
+
+  @override
+  String chooseMethodsTitle(String product) {
+    return 'Payment methods for $product';
+  }
+
+  @override
+  String get chooseMethodsDefault => 'Charged first';
+
+  @override
+  String get chooseMethodsBackup => 'Charged if the first fails';
+
+  @override
+  String get chooseMethodsNoBackup => 'No backup';
+
+  @override
+  String get chooseMethodsSaved => 'The payment methods are saved.';
+
+  @override
+  String get chooseMethodsSameCard => 'The backup must be a different card.';
+
+  @override
+  String get chooseMethodsBrazilianCard =>
+      'A card issued in Brazil pays in reais only: choose another card for this subscription.';
+
+  @override
+  String get chooseMethodsCurrencyNotTaken =>
+      'This card cannot pay in this subscription\'s currency: choose another.';
+
+  @override
+  String get chooseMethodsUnusable =>
+      'This card can no longer be charged: choose another.';
+
+  @override
+  String get chooseMethodsUnavailable =>
+      'The payment methods could not be saved right now. Try again later.';
 }

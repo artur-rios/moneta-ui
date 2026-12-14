@@ -6,6 +6,7 @@ class CustomerMethod {
     this.cardBrand,
     this.cardLast4,
     this.cardExpiry,
+    this.usable = true,
   });
 
   final String id;
@@ -17,6 +18,9 @@ class CustomerMethod {
 
   /// `YYYY-MM`.
   final String? cardExpiry;
+
+  /// Not reported revoked or no longer chargeable (FR-PM-09).
+  final bool usable;
 }
 
 /// The change a subscription takes at its next renewal.

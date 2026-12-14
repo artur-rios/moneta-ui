@@ -1,6 +1,7 @@
 import '../../../shared/session/customer_session.dart';
 import 'bill_payment.dart';
 import 'cancellation.dart';
+import 'card_setup.dart';
 import 'customer_records.dart';
 import 'plan_change.dart';
 
@@ -89,4 +90,26 @@ abstract interface class CustomerAreaRepository {
 
   /// Pays the overdue bill [billId] with the saved card [methodId] (UC-30).
   Future<SavedCardPayment> payBill(String billId, String methodId);
+
+  /// The customer's saved payment methods, newest first (UC-31).
+  Future<List<CustomerMethod>> methods();
+
+  /// Starts adding a card for [subscriptionId], with the card fields (UC-31 steps 1 and 2).
+  Future<CardSetupAnswer> startCardSetup(String subscriptionId);
+
+  /// The card fields again, from the next account when one failed (UC-31 AF-01).
+  Future<CardSetupAnswer> prepareSetupCard(String setupId);
+
+  /// Saves the card the fields gave (UC-31 step 5).
+  Future<CardSetupAnswer> saveCard(String setupId, String entryToken);
+
+  /// Reads the card's confirmation again after the bank's step (UC-31 AF-09).
+  Future<CardSetupAnswer> refreshCardSetup(String setupId);
+
+  /// Sets the default and optional backup of [subscriptionId] (UC-31 step 6).
+  Future<MethodChoice> chooseMethods(
+    String subscriptionId, {
+    required String defaultMethodId,
+    String? backupMethodId,
+  });
 }

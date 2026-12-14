@@ -120,3 +120,7 @@ All notable changes to this project are documented here. The format follows
   company's own fields, with the bank's step when it asks for one. A declined card asks for another, and a payment being
   confirmed is asked about again until it settles. In the customer area an overdue bill has a Pay button: a saved card
   is charged there, and a new card opens the bill's page.
+- Adding a card and choosing payment methods (UC-31, moneta-docs#32): each subscription in the customer area has **Add a
+  card**, which opens a page with the payment company's own card fields, saves the card after the bank's step when it
+  asks for one, and asks for another card after a decline, and **Payment methods**, which picks the card charged first
+  and an optional different backup among the usable saved cards. A canceled subscription offers neither.

@@ -3,8 +3,10 @@ import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
 import '../../../shared/session/customer_session.dart';
+import '../../checkout/domain/checkout.dart';
 import '../domain/bill_payment.dart';
 import '../domain/cancellation.dart';
+import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
 import '../domain/plan_change.dart';
 import '../domain/session_opening.dart';
@@ -111,6 +113,7 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
           cardBrand: view.cardBrand,
           cardLast4: view.cardLast4,
           cardExpiry: view.cardExpiry,
+          usable: view.state?.toJson() != 'Unusable',
         );
 
   @override
@@ -359,6 +362,139 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
         }
       }
       return const SavedCardUnavailable();
+    }
+  }
+
+  @override
+  Future<List<CustomerMethod>> methods() async => [
+    for (final view
+        in (await _api.customerAreaMethods.customerAreaMethodsMethods()).data ??
+            const <api.CustomerMethodView>[])
+      ?_method(view),
+  ];
+
+  @override
+  Future<CardSetupAnswer> startCardSetup(String subscriptionId) => _setup(
+    () => _api.customerAreaMethods.customerAreaMethodsStartSetup(
+      body: api.StartMethodSetupCommand(subscriptionId: subscriptionId),
+    ),
+  );
+
+  @override
+  Future<CardSetupAnswer> prepareSetupCard(String setupId) => _setup(
+    () => _api.customerAreaMethods.customerAreaMethodsPrepareCardEntry(
+      id: setupId,
+    ),
+  );
+
+  @override
+  Future<CardSetupAnswer> saveCard(String setupId, String entryToken) => _setup(
+    () => _api.customerAreaMethods.customerAreaMethodsSaveCard(
+      body: api.SaveCardCommand(setupId: setupId, entryToken: entryToken),
+    ),
+  );
+
+  @override
+  Future<CardSetupAnswer> refreshCardSetup(String setupId) => _setup(
+    () => _api.customerAreaMethods.customerAreaMethodsRefresh(id: setupId),
+  );
+
+  /// moneta-api's `PaymentMethodMessages` the page tells apart.
+  static const _setupProblems = <String, CardSetupProblem>{
+    'No subscription of yours has that identifier.': CardSetupProblem.notFound,
+    'No card being added of yours has that identifier.':
+        CardSetupProblem.notFound,
+    "This subscription is canceled; its payment methods no longer change.":
+        CardSetupProblem.canceled,
+    'This card is already saved.': CardSetupProblem.alreadySaved,
+    "The seller takes no card payments in this subscription's currency.":
+        CardSetupProblem.cardNotOffered,
+    'Load the card fields before saving the card.':
+        CardSetupProblem.cardAccountFailed,
+    'The card was declined. Try another card.': CardSetupProblem.declined,
+    'A card issued in Brazil pays in BRL only, so it cannot pay this subscription. Use a card issued elsewhere.':
+        CardSetupProblem.cardCurrencyMismatch,
+    'The payment company could not take your card. Enter it again.':
+        CardSetupProblem.cardAccountFailed,
+    'Card payment is unavailable right now. Try again later.':
+        CardSetupProblem.cardUnavailable,
+  };
+
+  static const _setupProcessing = 'The card is being confirmed.';
+
+  Future<CardSetupAnswer> _setup(
+    Future<api.MethodSetupCommandOutputDataOutput$Response> Function() call,
+  ) async {
+    try {
+      final answer = await call();
+      final data = answer.data;
+      return CardSetupAnswer(
+        setupId: data?.setup?.id,
+        saved: _method(data?.setup?.method),
+        cardEntry: switch (data?.cardEntry) {
+          final entry? => CardEntry(
+            company: entry.company ?? '',
+            clientKey: entry.clientKey ?? '',
+            clientData: entry.clientData ?? const {},
+            mode: entry.mode ?? '',
+            amount: entry.amount ?? 0,
+            currency: entry.currency ?? '',
+          ),
+          null => null,
+        },
+        customerAction: data?.customerAction,
+        processing: answer.messages?.contains(_setupProcessing) ?? false,
+      );
+    } on Object catch (error) {
+      final failure = ApiFailure.from(error);
+      for (final message in failure.errors) {
+        if (_setupProblems[message] case final problem?) {
+          return CardSetupAnswer(problem: problem);
+        }
+      }
+      return CardSetupAnswer(
+        problem: failure.status == 401
+            ? CardSetupProblem.sessionEnded
+            : CardSetupProblem.unreachable,
+      );
+    }
+  }
+
+  static const _choiceProblems = <String, MethodChoiceProblem>{
+    'The backup payment method must differ from the default.':
+        MethodChoiceProblem.backupSameAsDefault,
+    'A card issued in Brazil pays in BRL only: choose another card for this subscription.':
+        MethodChoiceProblem.brazilianCard,
+    "This card was saved through an account that takes no payments in this subscription's currency.":
+        MethodChoiceProblem.currencyNotTaken,
+    'This payment method can no longer be charged; choose another.':
+        MethodChoiceProblem.unusable,
+    "This subscription is canceled; its payment methods no longer change.":
+        MethodChoiceProblem.canceled,
+  };
+
+  @override
+  Future<MethodChoice> chooseMethods(
+    String subscriptionId, {
+    required String defaultMethodId,
+    String? backupMethodId,
+  }) async {
+    try {
+      await _api.customerAreaMethods.customerAreaMethodsChooseMethods(
+        id: subscriptionId,
+        body: api.ChooseSubscriptionMethodsCommand(
+          defaultMethodId: defaultMethodId,
+          backupMethodId: backupMethodId,
+        ),
+      );
+      return const MethodsChosen();
+    } on Object catch (error) {
+      for (final message in ApiFailure.from(error).errors) {
+        if (_choiceProblems[message] case final problem?) {
+          return MethodsRefused(problem);
+        }
+      }
+      return const MethodsUnavailable();
     }
   }
 }

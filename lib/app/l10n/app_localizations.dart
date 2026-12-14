@@ -2768,6 +2768,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The bill could not be paid right now. Try again later.'**
   String get customerBillPayUnavailable;
+
+  /// UC-31: the button on a subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a card'**
+  String get customerAddCard;
+
+  /// UC-31: opens the default and backup choice.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods'**
+  String get customerChooseMethods;
+
+  /// UC-31: the page's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a card'**
+  String get addCardTitle;
+
+  /// UC-31 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Type your card. It is saved with the payment company, which charges it only when a bill is due.'**
+  String get addCardIntro;
+
+  /// UC-31 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Save card'**
+  String get addCardSave;
+
+  /// UC-31 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'{card} is saved. Choose it as this subscription\'s default or backup under Payment methods.'**
+  String addCardSaved(String card);
+
+  /// UC-31: the company has not confirmed the card yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card is being confirmed. It shows in Payment methods once it is.'**
+  String get addCardProcessing;
+
+  /// UC-31: returns to the customer area.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to your billing area'**
+  String get addCardBack;
+
+  /// UC-31 AF-06.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is not one of yours.'**
+  String get addCardNotFound;
+
+  /// UC-31: a canceled subscription.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is canceled, so its payment methods no longer change.'**
+  String get addCardCanceled;
+
+  /// UC-31 AF-08.
+  ///
+  /// In en, this message translates to:
+  /// **'A card issued in Brazil pays in reais only, so it cannot pay this subscription. Use a card issued elsewhere.'**
+  String get addCardCurrencyMismatch;
+
+  /// UC-31: the setup already saved its card.
+  ///
+  /// In en, this message translates to:
+  /// **'This card is already saved.'**
+  String get addCardAlreadySaved;
+
+  /// UC-31 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment methods for {product}'**
+  String chooseMethodsTitle(String product);
+
+  /// UC-31 step 6: the default method.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged first'**
+  String get chooseMethodsDefault;
+
+  /// UC-31 step 6: the backup method.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged if the first fails'**
+  String get chooseMethodsBackup;
+
+  /// UC-31 step 6: no backup method.
+  ///
+  /// In en, this message translates to:
+  /// **'No backup'**
+  String get chooseMethodsNoBackup;
+
+  /// UC-31 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment methods are saved.'**
+  String get chooseMethodsSaved;
+
+  /// UC-31 AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'The backup must be a different card.'**
+  String get chooseMethodsSameCard;
+
+  /// UC-31 AF-10.
+  ///
+  /// In en, this message translates to:
+  /// **'A card issued in Brazil pays in reais only: choose another card for this subscription.'**
+  String get chooseMethodsBrazilianCard;
+
+  /// UC-31: the card's account takes no payments in the currency.
+  ///
+  /// In en, this message translates to:
+  /// **'This card cannot pay in this subscription\'s currency: choose another.'**
+  String get chooseMethodsCurrencyNotTaken;
+
+  /// UC-31: a method reported unusable.
+  ///
+  /// In en, this message translates to:
+  /// **'This card can no longer be charged: choose another.'**
+  String get chooseMethodsUnusable;
+
+  /// UC-31: the API could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment methods could not be saved right now. Try again later.'**
+  String get chooseMethodsUnavailable;
 }
 
 class _AppLocalizationsDelegate
