@@ -115,3 +115,8 @@ All notable changes to this project are documented here. The format follows
   at the end of the period, keeping access until then, or now; a suspended subscription can only end now. A
   subscription set to end shows the date it ends and an **Undo cancellation** button until then. A payment still being
   confirmed, or a subscription already canceled, is explained and nothing changes.
+- Paying an overdue bill (UC-30, moneta-docs#31): the pay link in the customer's email opens `/bills/<id>` without
+  signing in, showing what the bill is for, its lines, its total and its due date, and pays it by card in the payment
+  company's own fields, with the bank's step when it asks for one. A declined card asks for another, and a payment being
+  confirmed is asked about again until it settles. In the customer area an overdue bill has a Pay button: a saved card
+  is charged there, and a new card opens the bill's page.

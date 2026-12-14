@@ -1530,4 +1530,73 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customerCancelUnavailable =>
       'The subscription could not be changed right now. Try again later.';
+
+  @override
+  String get billPageTitle => 'Your bill';
+
+  @override
+  String get billPageNotFound => 'This pay link does not match any bill.';
+
+  @override
+  String get billPagePaid => 'This bill is paid. Thank you!';
+
+  @override
+  String get billPageNoLongerPayable =>
+      'This bill can no longer be paid: its subscription was canceled. Buy again from the seller\'s app.';
+
+  @override
+  String get billPageNotOverdue =>
+      'This bill is not overdue: it is charged to your card on its own.';
+
+  @override
+  String get billPageSettling =>
+      'A payment of this bill is being confirmed. Try again in a few minutes.';
+
+  @override
+  String get billPageCardCurrencyMismatch =>
+      'A card issued in Brazil pays in reais only. Use a card issued elsewhere.';
+
+  @override
+  String billPagePeriod(String start, String end) {
+    return 'For $start to $end';
+  }
+
+  @override
+  String get customerBillPay => 'Pay';
+
+  @override
+  String customerBillPayTitle(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get customerBillPayNewCard => 'Use a new card';
+
+  @override
+  String get customerBillPaid =>
+      'The bill is paid, and your subscription is active again.';
+
+  @override
+  String get customerBillPayWaiting =>
+      'Your payment is being confirmed. The bill shows as paid once it is.';
+
+  @override
+  String get customerBillPayDeclined =>
+      'Your card was declined. Try another card.';
+
+  @override
+  String get customerBillPayNeedsDetails =>
+      'Your bank asks you to confirm this card. Pay with a new card and type its details.';
+
+  @override
+  String get customerBillPaySettling =>
+      'A payment of this bill is being confirmed. Try again in a few minutes.';
+
+  @override
+  String get customerBillPayRefused =>
+      'This bill cannot be paid now. It may already be paid.';
+
+  @override
+  String get customerBillPayUnavailable =>
+      'The bill could not be paid right now. Try again later.';
 }

@@ -2,9 +2,9 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'app_bill_line.dart';
+import '../../bill_page/models/app_bill_line.dart';
+import '../../bill_page/models/bill_state.dart';
 import 'bill_reason.dart';
-import 'bill_state.dart';
 import 'customer_payment_view.dart';
 
 part 'customer_bill_view.g.dart';
@@ -28,6 +28,7 @@ class CustomerBillView {
     this.periodEnd,
     this.lines,
     this.payments,
+    this.payable,
   });
 
   factory CustomerBillView.fromJson(Map<String, Object?> json) =>
@@ -100,6 +101,9 @@ class CustomerBillView {
 
   @JsonKey(includeIfNull: false)
   final List<CustomerPaymentView>? payments;
+
+  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  final bool? payable;
 
   static BillReason? _read_reason(Object? value) =>
       value == null ? null : BillReason.fromJson(value);

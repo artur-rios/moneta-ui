@@ -2660,6 +2660,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The subscription could not be changed right now. Try again later.'**
   String get customerCancelUnavailable;
+
+  /// UC-30: the bill page's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bill'**
+  String get billPageTitle;
+
+  /// UC-30: no bill has the link's identifier.
+  ///
+  /// In en, this message translates to:
+  /// **'This pay link does not match any bill.'**
+  String get billPageNotFound;
+
+  /// UC-30 step 5 and AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill is paid. Thank you!'**
+  String get billPagePaid;
+
+  /// UC-30 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill can no longer be paid: its subscription was canceled. Buy again from the seller\'s app.'**
+  String get billPageNoLongerPayable;
+
+  /// UC-30: the bill's subscription is not past due.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill is not overdue: it is charged to your card on its own.'**
+  String get billPageNotOverdue;
+
+  /// UC-30: a payment of the bill is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment of this bill is being confirmed. Try again in a few minutes.'**
+  String get billPageSettling;
+
+  /// UC-30: a Brazilian card on a bill in another currency.
+  ///
+  /// In en, this message translates to:
+  /// **'A card issued in Brazil pays in reais only. Use a card issued elsewhere.'**
+  String get billPageCardCurrencyMismatch;
+
+  /// UC-30: the period the bill pays for.
+  ///
+  /// In en, this message translates to:
+  /// **'For {start} to {end}'**
+  String billPagePeriod(String start, String end);
+
+  /// UC-30: the button on an overdue bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay'**
+  String get customerBillPay;
+
+  /// UC-30: the dialog choosing the card.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String customerBillPayTitle(String amount);
+
+  /// UC-30: opens the bill's page to type a card.
+  ///
+  /// In en, this message translates to:
+  /// **'Use a new card'**
+  String get customerBillPayNewCard;
+
+  /// UC-30 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill is paid, and your subscription is active again.'**
+  String get customerBillPaid;
+
+  /// UC-30: the company has not settled the payment yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment is being confirmed. The bill shows as paid once it is.'**
+  String get customerBillPayWaiting;
+
+  /// UC-30 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Your card was declined. Try another card.'**
+  String get customerBillPayDeclined;
+
+  /// UC-30: a saved card needs the bank's step.
+  ///
+  /// In en, this message translates to:
+  /// **'Your bank asks you to confirm this card. Pay with a new card and type its details.'**
+  String get customerBillPayNeedsDetails;
+
+  /// UC-30: a payment of the bill is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment of this bill is being confirmed. Try again in a few minutes.'**
+  String get customerBillPaySettling;
+
+  /// UC-30: the bill is paid, void or not overdue.
+  ///
+  /// In en, this message translates to:
+  /// **'This bill cannot be paid now. It may already be paid.'**
+  String get customerBillPayRefused;
+
+  /// UC-30: the API could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The bill could not be paid right now. Try again later.'**
+  String get customerBillPayUnavailable;
 }
 
 class _AppLocalizationsDelegate

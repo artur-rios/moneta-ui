@@ -18,6 +18,8 @@ import 'package:retrofit/retrofit.dart'
         Headers,
         Path;
 
+import '../bill_page/models/bill_page_command_output_data_output_response.dart'
+    show BillPageCommandOutputDataOutput$Response;
 import '../customer_area/models/object_data_output_response.dart'
     show ObjectDataOutput$Response;
 import 'models/cancel_customer_subscription_command.dart'
@@ -33,6 +35,7 @@ import 'models/customer_price_option_i_read_only_list_data_output_response.dart'
     show CustomerPriceOptionIReadOnlyListDataOutput$Response;
 import 'models/customer_subscription_view_i_read_only_list_data_output_response.dart'
     show CustomerSubscriptionViewIReadOnlyListDataOutput$Response;
+import 'models/pay_customer_bill_command.dart' show PayCustomerBillCommand;
 import 'models/subscription_change_command_output_data_output_response.dart'
     show SubscriptionChangeCommandOutputDataOutput$Response;
 import 'models/update_customer_details_command.dart'
@@ -387,6 +390,73 @@ abstract class CustomerAreaRecordsClient {
     Options? options,
     @Path('id') required String id,
   });
+  Future<BillPageCommandOutputDataOutput$Response>
+  _customerAreaRecordsPayBillWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required PayCustomerBillCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/bills/" + _pathSegment(id) + "/payments",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return BillPageCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Pays an overdue bill with one of the customer's saved cards (UC-30); a new card is paid on the bill's page.
+  /// 200 when paid, the subscription Active again; 202 while the company settles it; 402 when the card was
+  /// declined, or its bank asks for a step only typing the card can take; 404 for another customer's bill or card;
+  /// 409 for a bill paid, void or not overdue, or one whose payment is being confirmed.
+  @POST('/api/customer-area/bills/{id}/payments')
+  @Headers({'Content-Type': 'application/json'})
+  Future<BillPageCommandOutputDataOutput$Response> customerAreaRecordsPayBill({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required PayCustomerBillCommand body,
+  });
   Future<CustomerDetailsViewDataOutput$Response>
   _customerAreaRecordsDetailsWithOptions({
     Map<String, Object?> extra = const {
@@ -723,6 +793,42 @@ class _CustomerAreaRecordsClientWithOptions extends _CustomerAreaRecordsClient {
             cancelToken: cancelToken,
             options: options,
             id: id,
+          );
+  }
+
+  @override
+  Future<BillPageCommandOutputDataOutput$Response> customerAreaRecordsPayBill({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required PayCustomerBillCommand body,
+  }) {
+    return options == null
+        ? super.customerAreaRecordsPayBill(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            body: body,
+          )
+        : _customerAreaRecordsPayBillWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            body: body,
           );
   }
 

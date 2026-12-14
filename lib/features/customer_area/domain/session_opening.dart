@@ -1,4 +1,5 @@
 import '../../../shared/session/customer_session.dart';
+import 'bill_payment.dart';
 import 'cancellation.dart';
 import 'customer_records.dart';
 import 'plan_change.dart';
@@ -85,4 +86,7 @@ abstract interface class CustomerAreaRepository {
 
   /// Undoes a cancellation at the end of the period (UC-29 step 5).
   Future<CancellationOutcome> undoCancellation(String subscriptionId);
+
+  /// Pays the overdue bill [billId] with the saved card [methodId] (UC-30).
+  Future<SavedCardPayment> payBill(String billId, String methodId);
 }

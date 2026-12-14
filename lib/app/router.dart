@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/bills/presentation/bill_screen.dart';
 import '../features/catalogue/presentation/catalogue_screen.dart';
 import '../features/catalogue/presentation/coupons_screen.dart';
 import '../features/checkout/presentation/checkout_screen.dart';
@@ -69,6 +70,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/checkout/:checkoutId',
         builder: (context, state) =>
             CheckoutScreen(checkoutId: state.pathParameters['checkoutId']!),
+      ),
+      // UC-30: an overdue bill's page, open to anyone holding its pay link.
+      GoRoute(
+        path: '/bills/:billId',
+        builder: (context, state) =>
+            BillScreen(billId: state.pathParameters['billId']!),
       ),
       GoRoute(
         path: '/customer-area/link/:token',
