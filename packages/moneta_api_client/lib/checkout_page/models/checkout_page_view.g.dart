@@ -1,0 +1,115 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'checkout_page_view.dart';
+
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+CheckoutPageView _$CheckoutPageViewFromJson(Map<String, dynamic> json) {
+  $checkKeys(
+    json,
+    allowedKeys: const [
+      'id',
+      'state',
+      'sellerName',
+      'sellerSuspended',
+      'productName',
+      'productDescription',
+      'productKind',
+      'interval',
+      'trialDays',
+      'perSeat',
+      'quantity',
+      'amounts',
+      'couponCode',
+      'currency',
+      'subtotal',
+      'discount',
+      'total',
+      'email',
+      'customerName',
+      'billingCountry',
+      'taxNumberRequired',
+      'couponCodesAllowed',
+      'methods',
+      'failureCode',
+      'successUrl',
+      'cancelUrl',
+      'expiresAt',
+    ],
+    disallowNullValues: const [
+      'id',
+      'state',
+      'sellerSuspended',
+      'productKind',
+      'perSeat',
+      'quantity',
+      'taxNumberRequired',
+      'couponCodesAllowed',
+      'expiresAt',
+    ],
+  );
+  return CheckoutPageView(
+    id: json['id'] as String?,
+    state: CheckoutPageView._read_state(json['state']),
+    sellerName: json['sellerName'] as String?,
+    sellerSuspended: json['sellerSuspended'] as bool?,
+    productName: json['productName'] as String?,
+    productDescription: json['productDescription'] as String?,
+    productKind: CheckoutPageView._read_productKind(json['productKind']),
+    interval: CheckoutPageView._read_interval(json['interval']),
+    trialDays: CheckoutPageView._read_trialDays(json['trialDays']),
+    perSeat: json['perSeat'] as bool?,
+    quantity: CheckoutPageView._read_quantity(json['quantity']),
+    amounts: (json['amounts'] as List<dynamic>?)
+        ?.map((e) => AppAmount.fromJson(e as Map<String, dynamic>))
+        .toList(),
+    couponCode: json['couponCode'] as String?,
+    currency: json['currency'] as String?,
+    subtotal: CheckoutPageView._read_subtotal(json['subtotal']),
+    discount: CheckoutPageView._read_discount(json['discount']),
+    total: CheckoutPageView._read_total(json['total']),
+    email: json['email'] as String?,
+    customerName: json['customerName'] as String?,
+    billingCountry: json['billingCountry'] as String?,
+    taxNumberRequired: json['taxNumberRequired'] as bool?,
+    couponCodesAllowed: json['couponCodesAllowed'] as bool?,
+    methods: CheckoutPageView._read_methods(json['methods']),
+    failureCode: json['failureCode'] as String?,
+    successUrl: json['successUrl'] as String?,
+    cancelUrl: json['cancelUrl'] as String?,
+    expiresAt: CheckoutPageView._read_expiresAt(json['expiresAt']),
+  );
+}
+
+Map<String, dynamic> _$CheckoutPageViewToJson(CheckoutPageView instance) =>
+    <String, dynamic>{
+      'id': ?instance.id,
+      'state': ?CheckoutPageView._write_state(instance.state),
+      'sellerName': ?instance.sellerName,
+      'sellerSuspended': ?instance.sellerSuspended,
+      'productName': ?instance.productName,
+      'productDescription': ?instance.productDescription,
+      'productKind': ?CheckoutPageView._write_productKind(instance.productKind),
+      'interval': ?CheckoutPageView._write_interval(instance.interval),
+      'trialDays': ?CheckoutPageView._write_trialDays(instance.trialDays),
+      'perSeat': ?instance.perSeat,
+      'quantity': ?CheckoutPageView._write_quantity(instance.quantity),
+      'amounts': ?instance.amounts?.map((e) => e.toJson()).toList(),
+      'couponCode': ?instance.couponCode,
+      'currency': ?instance.currency,
+      'subtotal': ?CheckoutPageView._write_subtotal(instance.subtotal),
+      'discount': ?CheckoutPageView._write_discount(instance.discount),
+      'total': ?CheckoutPageView._write_total(instance.total),
+      'email': ?instance.email,
+      'customerName': ?instance.customerName,
+      'billingCountry': ?instance.billingCountry,
+      'taxNumberRequired': ?instance.taxNumberRequired,
+      'couponCodesAllowed': ?instance.couponCodesAllowed,
+      'methods': ?CheckoutPageView._write_methods(instance.methods),
+      'failureCode': ?instance.failureCode,
+      'successUrl': ?instance.successUrl,
+      'cancelUrl': ?instance.cancelUrl,
+      'expiresAt': ?CheckoutPageView._write_expiresAt(instance.expiresAt),
+    };

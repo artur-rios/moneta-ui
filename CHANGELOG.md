@@ -83,3 +83,14 @@ All notable changes to this project are documented here. The format follows
 - Webhook deliveries (UC-15, moneta-docs#19) at `/sellers/<id>/integrations/<integrationId>/deliveries`, linked from
   each integration: the latest deliveries with their event, state, attempts, last HTTP status and next retry, for any
   member. Owners and Admins of an active seller resend an event.
+- The checkout page (UC-20, moneta-docs#21) at `/checkout/<id>`, open to anyone with its address: the product, its
+  price in each currency, the quantity, a coupon's discount and the total; the customer's email, name, billing
+  country (which sets BRL or USD) and, for a seller that invoices, CPF or CNPJ; a coupon code where the seller takes
+  them. The card is typed into the payment company's own fields (Stripe's Payment Element, loaded from Stripe), and
+  the page sends only the company's token. A declined card asks for another card; a company that fails loads the next
+  company's fields for the card to be entered again; a Brazilian card on a USD checkout asks to choose Brazil; the
+  bank's confirmation step runs in the company's fields; a payment still being confirmed is asked about again every
+  few seconds. Once paid, the customer goes on to the app's success address; leaving goes to its cancellation
+  address. An expired or canceled checkout, or a suspended seller's, offers no payment.
+- A Português | English switch on the checkout page, remembered between visits; without a choice the browser's
+  language is used.

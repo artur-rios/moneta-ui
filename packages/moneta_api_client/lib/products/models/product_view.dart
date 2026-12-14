@@ -2,8 +2,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../app_products/models/product_kind.dart';
 import 'price_view.dart';
-import 'product_kind.dart';
 
 part 'product_view.g.dart';
 

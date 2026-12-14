@@ -2,7 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'price_interval.dart';
+import '../../app_products/models/price_interval.dart';
 
 part 'price_command_output.g.dart';
 

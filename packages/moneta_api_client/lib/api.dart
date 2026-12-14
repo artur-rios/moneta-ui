@@ -6,12 +6,16 @@ import 'exports.dart'
     as clients
     show
         AboutClient,
+        AppCheckoutsClient,
+        AppProductsClient,
         AuthClient,
+        CheckoutPageClient,
         CouponsClient,
         HealthCheckClient,
         IntegrationsClient,
         InvitationsClient,
         MeClient,
+        NotificationsClient,
         PaymentAccountsClient,
         PaymentCompaniesClient,
         PaymentOrdersClient,
@@ -38,7 +42,14 @@ final class Api {
   final transport.Dio _client;
 
   late final clients.AboutClient about = clients.AboutClient(_client);
+  late final clients.AppCheckoutsClient appCheckouts =
+      clients.AppCheckoutsClient(_client);
+  late final clients.AppProductsClient appProducts = clients.AppProductsClient(
+    _client,
+  );
   late final clients.AuthClient auth = clients.AuthClient(_client);
+  late final clients.CheckoutPageClient checkoutPage =
+      clients.CheckoutPageClient(_client);
   late final clients.CouponsClient coupons = clients.CouponsClient(_client);
   late final clients.HealthCheckClient healthCheck = clients.HealthCheckClient(
     _client,
@@ -49,6 +60,8 @@ final class Api {
     _client,
   );
   late final clients.MeClient me = clients.MeClient(_client);
+  late final clients.NotificationsClient notifications =
+      clients.NotificationsClient(_client);
   late final clients.PaymentAccountsClient paymentAccounts =
       clients.PaymentAccountsClient(_client);
   late final clients.PaymentCompaniesClient paymentCompanies =

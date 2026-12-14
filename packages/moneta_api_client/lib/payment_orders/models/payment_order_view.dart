@@ -2,7 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import '../../payment_accounts/models/payment_method_kind.dart';
+import '../../checkout_page/models/payment_method_kind.dart';
 import 'payment_order_account_view.dart';
 
 part 'payment_order_view.g.dart';

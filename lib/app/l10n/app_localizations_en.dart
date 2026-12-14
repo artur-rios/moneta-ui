@@ -1068,4 +1068,185 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get eventQueued => 'Event queued for delivery.';
+
+  @override
+  String get languagePortuguese => 'Português';
+
+  @override
+  String get languageEnglish => 'English';
+
+  @override
+  String get checkoutTitle => 'Checkout';
+
+  @override
+  String get checkoutNotFound =>
+      'This checkout does not exist. Check the link the app gave you.';
+
+  @override
+  String get checkoutUnreachable =>
+      'The checkout could not be reached. Check your connection and try again.';
+
+  @override
+  String get checkoutTryAgain => 'Try again';
+
+  @override
+  String checkoutSoldBy(String seller) {
+    return 'Sold by $seller';
+  }
+
+  @override
+  String checkoutQuantity(int quantity) {
+    return 'Quantity: $quantity';
+  }
+
+  @override
+  String checkoutMonthly(String amount) {
+    return '$amount a month';
+  }
+
+  @override
+  String checkoutYearly(String amount) {
+    return '$amount a year';
+  }
+
+  @override
+  String checkoutTrial(int days) {
+    return '$days-day free trial';
+  }
+
+  @override
+  String get checkoutTrialNote =>
+      'Your card is saved now and charged only when the trial ends.';
+
+  @override
+  String get checkoutSubtotal => 'Subtotal';
+
+  @override
+  String get checkoutDiscount => 'Discount';
+
+  @override
+  String get checkoutTotal => 'Total';
+
+  @override
+  String get checkoutDetailsTitle => 'Your details';
+
+  @override
+  String get checkoutEmail => 'Email';
+
+  @override
+  String get checkoutName => 'Full name';
+
+  @override
+  String get checkoutCountry => 'Billing country';
+
+  @override
+  String get checkoutCountryHint =>
+      'Brazil pays in reais (BRL); every other country in dollars (USD).';
+
+  @override
+  String get checkoutTaxNumber => 'CPF or CNPJ';
+
+  @override
+  String get checkoutContinue => 'Continue';
+
+  @override
+  String get checkoutChangeDetails => 'Change details';
+
+  @override
+  String get checkoutEmailInvalid => 'Type a valid email.';
+
+  @override
+  String get checkoutNameInvalid => 'Type your name, up to 200 characters.';
+
+  @override
+  String get checkoutCountryInvalid => 'Choose your billing country.';
+
+  @override
+  String get checkoutTaxNumberMissing => 'Your CPF or CNPJ is required.';
+
+  @override
+  String get checkoutTaxNumberInvalid => 'This CPF or CNPJ is not valid.';
+
+  @override
+  String get checkoutCoupon => 'Coupon code';
+
+  @override
+  String get checkoutApplyCoupon => 'Apply';
+
+  @override
+  String checkoutRemoveCoupon(String code) {
+    return 'Remove coupon $code';
+  }
+
+  @override
+  String get checkoutCouponRejected => 'This coupon can\'t be used here.';
+
+  @override
+  String get checkoutPayByCard => 'Pay by card';
+
+  @override
+  String checkoutPay(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get checkoutStartTrial => 'Save card and start the trial';
+
+  @override
+  String get checkoutSaveCard => 'Save card';
+
+  @override
+  String get checkoutGetFree => 'Get it for free';
+
+  @override
+  String get checkoutLeave => 'Leave without paying';
+
+  @override
+  String get checkoutPaid => 'Payment confirmed. Thank you!';
+
+  @override
+  String get checkoutBackToApp => 'Continue';
+
+  @override
+  String get checkoutProcessing => 'Confirming your payment…';
+
+  @override
+  String get checkoutExpired =>
+      'This checkout has expired. Go back to the app to start again.';
+
+  @override
+  String get checkoutCanceled => 'This checkout was canceled.';
+
+  @override
+  String get checkoutNotPayable => 'This checkout can no longer be paid.';
+
+  @override
+  String get checkoutSellerSuspended => 'This seller cannot take payments now.';
+
+  @override
+  String get checkoutNoAmountInCurrency =>
+      'This product cannot be bought from your country.';
+
+  @override
+  String get checkoutCardNotOffered =>
+      'Card payment is not offered for this currency.';
+
+  @override
+  String get checkoutDeclined => 'Your card was declined. Try another card.';
+
+  @override
+  String get checkoutCardCurrencyMismatch =>
+      'A card issued in Brazil pays in reais only: choose Brazil as your billing country.';
+
+  @override
+  String get checkoutCardAccountFailed =>
+      'The payment company could not take your card. Enter it again.';
+
+  @override
+  String get checkoutCardUnavailable =>
+      'Card payment is unavailable right now. Try again later.';
+
+  @override
+  String get checkoutCardFieldsUnavailable =>
+      'The card fields could not load. Check your connection, or turn off what blocks them, and try again.';
 }
