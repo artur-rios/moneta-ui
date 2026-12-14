@@ -1023,6 +1023,54 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get endpointRemoved => 'Endpoint de webhook removido.';
+
+  @override
+  String get deliveriesTitle => 'Entregas';
+
+  @override
+  String get deliveriesNone => 'Nenhuma entrega ainda.';
+
+  @override
+  String get deliveryWaiting => 'Aguardando';
+
+  @override
+  String get deliveryRetrying => 'Tentando de novo';
+
+  @override
+  String get deliveryDelivered => 'Entregue';
+
+  @override
+  String get deliveryGivenUp => 'Abandonada';
+
+  @override
+  String deliveryAttempts(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tentativas',
+      one: '1 tentativa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String deliveryStatus(int code) {
+    return 'HTTP $code';
+  }
+
+  @override
+  String get deliveryNoAnswer => 'sem resposta';
+
+  @override
+  String deliveryNext(String date) {
+    return 'próxima em $date';
+  }
+
+  @override
+  String get resendEvent => 'Reenviar';
+
+  @override
+  String get eventQueued => 'Evento na fila para entrega.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

@@ -21,6 +21,10 @@ import 'package:retrofit/retrofit.dart'
 import 'models/api_key_command_output_data_output_response.dart'
     show ApiKeyCommandOutputDataOutput$Response;
 import 'models/create_integration_command.dart' show CreateIntegrationCommand;
+import 'models/deliveries_query_output_data_output_response.dart'
+    show DeliveriesQueryOutputDataOutput$Response;
+import 'models/delivery_command_output_data_output_response.dart'
+    show DeliveryCommandOutputDataOutput$Response;
 import 'models/integration_command_output_data_output_response.dart'
     show IntegrationCommandOutputDataOutput$Response;
 import 'models/integrations_query_output_data_output_response.dart'
@@ -545,6 +549,134 @@ abstract class IntegrationsClient {
     @Path('sellerId') required String sellerId,
     @Path('integrationId') required String integrationId,
   });
+  Future<DeliveriesQueryOutputDataOutput$Response>
+  _integrationsDeliveriesWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/integrations/" +
+          _pathSegment(integrationId) +
+          "/deliveries",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return DeliveriesQueryOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// The integration's latest 100 deliveries, newest first: each event's type, where its delivery stands, its
+  /// attempts, and the last one's time, status code and duration.
+  @GET('/api/sellers/{sellerId}/integrations/{integrationId}/deliveries')
+  Future<DeliveriesQueryOutputDataOutput$Response> integrationsDeliveries({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('integrationId') required String integrationId,
+  });
+  Future<DeliveryCommandOutputDataOutput$Response>
+  _integrationsResendWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+    required String eventId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/integrations/" +
+          _pathSegment(integrationId) +
+          "/events/" +
+          _pathSegment(eventId) +
+          "/resend",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return DeliveryCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Sends the event to the integration again (202): the scheduler delivers it within a minute, with the event's
+  /// same identifier, so the app can tell it already acted on it.
+  @POST(
+    '/api/sellers/{sellerId}/integrations/{integrationId}/events/{eventId}/resend',
+  )
+  Future<DeliveryCommandOutputDataOutput$Response> integrationsResend({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('integrationId') required String integrationId,
+    @Path('eventId') required String eventId,
+  });
 }
 
 class _IntegrationsClientWithOptions extends _IntegrationsClient {
@@ -841,6 +973,81 @@ class _IntegrationsClientWithOptions extends _IntegrationsClient {
             options: options,
             sellerId: sellerId,
             integrationId: integrationId,
+          );
+  }
+
+  @override
+  Future<DeliveriesQueryOutputDataOutput$Response> integrationsDeliveries({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+  }) {
+    return options == null
+        ? super.integrationsDeliveries(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+          )
+        : _integrationsDeliveriesWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+          );
+  }
+
+  @override
+  Future<DeliveryCommandOutputDataOutput$Response> integrationsResend({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String integrationId,
+    required String eventId,
+  }) {
+    return options == null
+        ? super.integrationsResend(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+            eventId: eventId,
+          )
+        : _integrationsResendWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            integrationId: integrationId,
+            eventId: eventId,
           );
   }
 }

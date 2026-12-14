@@ -80,3 +80,6 @@ All notable changes to this project are documented here. The format follows
   for any member. Owners and Admins of an active seller set an `https` address, whose signing secret is shown once with
   a way to copy it, change the address keeping the secret, replace the secret (shown once) and remove the endpoint,
   each change of secret or removal after confirming.
+- Webhook deliveries (UC-15, moneta-docs#19) at `/sellers/<id>/integrations/<integrationId>/deliveries`, linked from
+  each integration: the latest deliveries with their event, state, attempts, last HTTP status and next retry, for any
+  member. Owners and Admins of an active seller resend an event.

@@ -1832,6 +1832,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Webhook endpoint removed.'**
   String get endpointRemoved;
+
+  /// UC-15 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Deliveries'**
+  String get deliveriesTitle;
+
+  /// UC-15 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'No deliveries yet.'**
+  String get deliveriesNone;
+
+  /// UC-15: a delivery not tried yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get deliveryWaiting;
+
+  /// UC-15 AF-01: a delivery waiting for its next attempt.
+  ///
+  /// In en, this message translates to:
+  /// **'Retrying'**
+  String get deliveryRetrying;
+
+  /// UC-15 step 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Delivered'**
+  String get deliveryDelivered;
+
+  /// UC-15 AF-01, AF-04.
+  ///
+  /// In en, this message translates to:
+  /// **'Given up'**
+  String get deliveryGivenUp;
+
+  /// A delivery's attempts.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 attempt} other{{count} attempts}}'**
+  String deliveryAttempts(int count);
+
+  /// The last answer's status.
+  ///
+  /// In en, this message translates to:
+  /// **'HTTP {code}'**
+  String deliveryStatus(int code);
+
+  /// The endpoint did not answer.
+  ///
+  /// In en, this message translates to:
+  /// **'no answer'**
+  String get deliveryNoAnswer;
+
+  /// When a delivery is tried again.
+  ///
+  /// In en, this message translates to:
+  /// **'next {date}'**
+  String deliveryNext(String date);
+
+  /// UC-15 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Resend'**
+  String get resendEvent;
+
+  /// UC-15 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Event queued for delivery.'**
+  String get eventQueued;
 }
 
 class _AppLocalizationsDelegate
