@@ -126,7 +126,7 @@ void main() {
     (tester) async {
       await _Harness().pump(tester, locale: const Locale('pt', 'BR'));
 
-      expect(find.text('Sua fatura'), findsOneWidget);
+      expect(find.text('Sua cobrança'), findsOneWidget);
       expect(find.text('De 10/04/2027 a 10/05/2027'), findsOneWidget);
     },
   );

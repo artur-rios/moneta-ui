@@ -1538,26 +1538,26 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível alterar a assinatura agora. Tente de novo mais tarde.';
 
   @override
-  String get billPageTitle => 'Sua fatura';
+  String get billPageTitle => 'Sua cobrança';
 
   @override
   String get billPageNotFound =>
-      'Este link de pagamento não corresponde a nenhuma fatura.';
+      'Este link de pagamento não corresponde a nenhuma cobrança.';
 
   @override
-  String get billPagePaid => 'Esta fatura está paga. Obrigado!';
+  String get billPagePaid => 'Esta cobrança está paga. Obrigado!';
 
   @override
   String get billPageNoLongerPayable =>
-      'Esta fatura não pode mais ser paga: a assinatura foi cancelada. Compre novamente pelo app do vendedor.';
+      'Esta cobrança não pode mais ser paga: a assinatura foi cancelada. Compre novamente pelo app do vendedor.';
 
   @override
   String get billPageNotOverdue =>
-      'Esta fatura não está vencida: ela é cobrada no seu cartão automaticamente.';
+      'Esta cobrança não está vencida: ela é cobrada no seu cartão automaticamente.';
 
   @override
   String get billPageSettling =>
-      'Um pagamento desta fatura está sendo confirmado. Tente novamente em alguns minutos.';
+      'Um pagamento desta cobrança está sendo confirmado. Tente novamente em alguns minutos.';
 
   @override
   String get billPageCardCurrencyMismatch =>
@@ -1581,11 +1581,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get customerBillPaid =>
-      'A fatura está paga, e sua assinatura está ativa novamente.';
+      'A cobrança está paga, e sua assinatura está ativa novamente.';
 
   @override
   String get customerBillPayWaiting =>
-      'Seu pagamento está sendo confirmado. A fatura aparece como paga assim que for.';
+      'Seu pagamento está sendo confirmado. A cobrança aparece como paga assim que for.';
 
   @override
   String get customerBillPayDeclined =>
@@ -1597,15 +1597,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get customerBillPaySettling =>
-      'Um pagamento desta fatura está sendo confirmado. Tente novamente em alguns minutos.';
+      'Um pagamento desta cobrança está sendo confirmado. Tente novamente em alguns minutos.';
 
   @override
   String get customerBillPayRefused =>
-      'Esta fatura não pode ser paga agora. Ela talvez já esteja paga.';
+      'Esta cobrança não pode ser paga agora. Ela talvez já esteja paga.';
 
   @override
   String get customerBillPayUnavailable =>
-      'Não foi possível pagar a fatura agora. Tente novamente mais tarde.';
+      'Não foi possível pagar a cobrança agora. Tente novamente mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
