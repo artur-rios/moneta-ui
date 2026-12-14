@@ -20,6 +20,9 @@ import 'package:retrofit/retrofit.dart'
 
 import '../customer_area/models/object_data_output_response.dart'
     show ObjectDataOutput$Response;
+import 'models/cancel_customer_subscription_command.dart'
+    as models
+    show CancelCustomerSubscriptionCommand;
 import 'models/change_customer_subscription_command.dart'
     show ChangeCustomerSubscriptionCommand;
 import 'models/customer_bill_view_i_read_only_list_data_output_response.dart'
@@ -277,6 +280,112 @@ abstract class CustomerAreaRecordsClient {
     Options? options,
     @Path('id') required String id,
     @Body() required ChangeCustomerSubscriptionCommand body,
+  });
+
+  /// Cancels a subscription at the end of its period, the default (`timing``AtPeriodEnd`, or no body),
+  /// or at once (`Immediately`); a suspended one is canceled at once. 404 for another customer's
+  /// subscription; 409 for one already canceled, or one whose payment is being confirmed (UC-29).
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  customerAreaRecordsCancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    models.CancelCustomerSubscriptionCommand? body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/subscriptions/" + Uri.encodeComponent(id) + "/cancel",
+      options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return SubscriptionChangeCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  _customerAreaRecordsUncancelWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/subscriptions/" + _pathSegment(id) + "/uncancel",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return SubscriptionChangeCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Undoes a cancellation at the end of the period, until the period ends. 404 for another customer's
+  /// subscription; 409 when there is none to undo, or the subscription is canceled (UC-29 step 5).
+  @POST('/api/customer-area/subscriptions/{id}/uncancel')
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  customerAreaRecordsUncancel({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
   });
   Future<CustomerDetailsViewDataOutput$Response>
   _customerAreaRecordsDetailsWithOptions({
@@ -580,6 +689,40 @@ class _CustomerAreaRecordsClientWithOptions extends _CustomerAreaRecordsClient {
             options: options,
             id: id,
             body: body,
+          );
+  }
+
+  @override
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  customerAreaRecordsUncancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.customerAreaRecordsUncancel(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _customerAreaRecordsUncancelWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
           );
   }
 

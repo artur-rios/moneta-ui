@@ -3,6 +3,7 @@ import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
 import '../../../shared/session/customer_session.dart';
+import '../domain/cancellation.dart';
 import '../domain/customer_records.dart';
 import '../domain/plan_change.dart';
 import '../domain/session_opening.dart';
@@ -95,6 +96,8 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
           },
           defaultMethod: _method(view.defaultMethod),
           backupMethod: _method(view.backupMethod),
+          currentPeriodEnd: view.currentPeriodEnd,
+          cancelAtPeriodEnd: view.cancelAtPeriodEnd ?? false,
         ),
     ];
   }
@@ -265,6 +268,60 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
         }
       }
       return const ChangeUnavailable();
+    }
+  }
+
+  static const _cancellationProblems = <String, CancellationProblem>{
+    'This subscription is canceled and cannot be changed; the customer buys again through a new checkout.':
+        CancellationProblem.alreadyCanceled,
+    'This subscription has no cancellation to undo, or its period has already ended.':
+        CancellationProblem.nothingToUndo,
+    'A payment of this subscription is being confirmed. Try again in a few minutes.':
+        CancellationProblem.settling,
+  };
+
+  @override
+  Future<CancellationOutcome> cancelSubscription(
+    String subscriptionId, {
+    required bool immediately,
+  }) => _cancellation(() async {
+    final view = (await _api.customerAreaRecords.customerAreaRecordsCancel(
+      id: subscriptionId,
+      body: api.CancelCustomerSubscriptionCommand(
+        timing: immediately
+            ? api.CancelTiming.immediately
+            : api.CancelTiming.atPeriodEnd,
+      ),
+    )).data?.subscription;
+    return switch ((view?.state?.toJson(), view?.currentPeriodEnd)) {
+      (final state, final end?) when state != 'Canceled' => CancelScheduled(
+        end,
+      ),
+      _ => const CanceledNow(),
+    };
+  });
+
+  @override
+  Future<CancellationOutcome> undoCancellation(String subscriptionId) =>
+      _cancellation(() async {
+        await _api.customerAreaRecords.customerAreaRecordsUncancel(
+          id: subscriptionId,
+        );
+        return const CancellationUndone();
+      });
+
+  Future<CancellationOutcome> _cancellation(
+    Future<CancellationOutcome> Function() ask,
+  ) async {
+    try {
+      return await ask();
+    } on Object catch (error) {
+      for (final message in ApiFailure.from(error).errors) {
+        if (_cancellationProblems[message] case final problem?) {
+          return CancellationRefused(problem);
+        }
+      }
+      return const CancellationUnavailable();
     }
   }
 }

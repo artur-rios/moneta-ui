@@ -1470,4 +1470,64 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customerChangeStillWaiting =>
       'An earlier change is still waiting for its payment. Try again shortly.';
+
+  @override
+  String customerAreaEndsOn(String date) {
+    return 'Ends on $date';
+  }
+
+  @override
+  String get customerCancelSubscription => 'Cancel subscription';
+
+  @override
+  String get customerUndoCancellation => 'Undo cancellation';
+
+  @override
+  String get customerCancelTitle => 'Cancel subscription?';
+
+  @override
+  String customerCancelNote(String date) {
+    return 'Cancel at the end of the period to keep using it until $date, or now to end it today.';
+  }
+
+  @override
+  String get customerCancelSuspendedNote =>
+      'This subscription is suspended, so canceling ends it now.';
+
+  @override
+  String get customerCancelKeep => 'Keep subscription';
+
+  @override
+  String get customerCancelAtPeriodEnd => 'At the end of the period';
+
+  @override
+  String get customerCancelNow => 'Cancel now';
+
+  @override
+  String customerCanceledAtPeriodEnd(String date) {
+    return 'Your subscription stays active until $date, then ends.';
+  }
+
+  @override
+  String get customerCanceledNow => 'Your subscription is canceled.';
+
+  @override
+  String get customerCancellationUndone =>
+      'The cancellation is undone: your subscription renews.';
+
+  @override
+  String get customerCancelAlreadyCanceled =>
+      'This subscription is already canceled.';
+
+  @override
+  String get customerCancelNothingToUndo =>
+      'There is no cancellation to undo, or the period has ended.';
+
+  @override
+  String get customerCancelSettling =>
+      'A payment is being confirmed. Try again in a few minutes; nothing changed.';
+
+  @override
+  String get customerCancelUnavailable =>
+      'The subscription could not be changed right now. Try again later.';
 }

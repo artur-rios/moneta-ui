@@ -410,5 +410,21 @@
   "customerChangeQuantity": "Informe 1 assento ou mais.",
   "customerChangePriceUnavailable": "Este plano não pode mais ser escolhido.",
   "customerChangeClosed": "Esta assinatura não pode ser mudada agora.",
-  "customerChangeStillWaiting": "Uma mudança anterior ainda espera o pagamento. Tente de novo em instantes."
+  "customerChangeStillWaiting": "Uma mudança anterior ainda espera o pagamento. Tente de novo em instantes.",
+  "customerAreaEndsOn": "Termina em {date}",
+  "customerCancelSubscription": "Cancelar assinatura",
+  "customerUndoCancellation": "Desfazer cancelamento",
+  "customerCancelTitle": "Cancelar assinatura?",
+  "customerCancelNote": "Cancele no fim do período para continuar usando até {date}, ou agora para encerrar hoje.",
+  "customerCancelSuspendedNote": "Esta assinatura está suspensa, então cancelar a encerra agora.",
+  "customerCancelKeep": "Manter assinatura",
+  "customerCancelAtPeriodEnd": "No fim do período",
+  "customerCancelNow": "Cancelar agora",
+  "customerCanceledAtPeriodEnd": "Sua assinatura continua ativa até {date} e então termina.",
+  "customerCanceledNow": "Sua assinatura foi cancelada.",
+  "customerCancellationUndone": "O cancelamento foi desfeito: sua assinatura renova.",
+  "customerCancelAlreadyCanceled": "Esta assinatura já está cancelada.",
+  "customerCancelNothingToUndo": "Não há cancelamento para desfazer, ou o período já terminou.",
+  "customerCancelSettling": "Um pagamento está sendo confirmado. Tente de novo em alguns minutos; nada mudou.",
+  "customerCancelUnavailable": "Não foi possível alterar a assinatura agora. Tente de novo mais tarde."
 }

@@ -1,4 +1,5 @@
 import '../../../shared/session/customer_session.dart';
+import 'cancellation.dart';
 import 'customer_records.dart';
 import 'plan_change.dart';
 
@@ -75,4 +76,13 @@ abstract interface class CustomerAreaRepository {
     required String priceId,
     required int quantity,
   });
+
+  /// Cancels the subscription [subscriptionId] now, or at the end of its period (UC-29 steps 1 to 3).
+  Future<CancellationOutcome> cancelSubscription(
+    String subscriptionId, {
+    required bool immediately,
+  });
+
+  /// Undoes a cancellation at the end of the period (UC-29 step 5).
+  Future<CancellationOutcome> undoCancellation(String subscriptionId);
 }

@@ -12,8 +12,10 @@ import '../../../shared/money.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
+import '../domain/cancellation.dart';
 import '../domain/customer_records.dart';
 import '../domain/plan_change.dart';
+import 'cancel_subscription_dialog.dart';
 import 'change_plan_dialog.dart';
 import 'customer_details_form.dart';
 
@@ -228,6 +230,57 @@ class _SubscriptionCard extends ConsumerWidget {
         .showSnackBar(SnackBar(content: Text(message)));
   }
 
+  /// UC-29: the customer chooses when, the API is asked, and the answer is said.
+  Future<void> _cancel(BuildContext context, WidgetRef ref) async {
+    final immediately = await showDialog<bool>(
+      context: context,
+      builder: (_) => CancelSubscriptionDialog(subscription: subscription),
+    );
+    if (immediately == null || !context.mounted) {
+      return;
+    }
+    final outcome = await ref
+        .read(customerAreaRepositoryProvider)
+        .cancelSubscription(subscription.id, immediately: immediately);
+    if (context.mounted) {
+      _said(context, ref, outcome);
+    }
+  }
+
+  /// UC-29 step 5.
+  Future<void> _undo(BuildContext context, WidgetRef ref) async {
+    final outcome = await ref
+        .read(customerAreaRepositoryProvider)
+        .undoCancellation(subscription.id);
+    if (context.mounted) {
+      _said(context, ref, outcome);
+    }
+  }
+
+  void _said(BuildContext context, WidgetRef ref, CancellationOutcome outcome) {
+    final l10n = AppLocalizations.of(context);
+    final locale = _locale(context);
+    ref
+      ..invalidate(customerSubscriptionsProvider)
+      ..invalidate(customerBillsProvider);
+    final message = switch (outcome) {
+      CancelScheduled(:final endsAt) => l10n.customerCanceledAtPeriodEnd(
+        formatDate(endsAt, locale),
+      ),
+      CanceledNow() => l10n.customerCanceledNow,
+      CancellationUndone() => l10n.customerCancellationUndone,
+      CancellationRefused(problem: CancellationProblem.alreadyCanceled) =>
+        l10n.customerCancelAlreadyCanceled,
+      CancellationRefused(problem: CancellationProblem.nothingToUndo) =>
+        l10n.customerCancelNothingToUndo,
+      CancellationRefused(problem: CancellationProblem.settling) =>
+        l10n.customerCancelSettling,
+      CancellationUnavailable() => l10n.customerCancelUnavailable,
+    };
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -285,15 +338,38 @@ class _SubscriptionCard extends ConsumerWidget {
               Text(l10n.customerAreaCard(_card(l10n, method))),
             if (s.backupMethod case final method?)
               Text(l10n.customerAreaBackupCard(_card(l10n, method))),
-            if (s.state case 'Trialing' || 'Active' || 'PastDue')
-              Align(
-                alignment: AlignmentDirectional.centerEnd,
-                child: TextButton(
-                  key: Key('customer-subscription-change-${s.id}'),
-                  onPressed: () => _change(context, ref),
-                  child: Text(l10n.customerChangePlan),
-                ),
+            if ((s.cancelAtPeriodEnd, s.currentPeriodEnd, s.state) case (
+              true,
+              final end?,
+              != 'Canceled',
+            ))
+              Text(l10n.customerAreaEndsOn(formatDate(end, locale))),
+            Align(
+              alignment: AlignmentDirectional.centerEnd,
+              child: Wrap(
+                spacing: 8,
+                children: [
+                  if (s.state case 'Trialing' || 'Active' || 'PastDue')
+                    TextButton(
+                      key: Key('customer-subscription-change-${s.id}'),
+                      onPressed: () => _change(context, ref),
+                      child: Text(l10n.customerChangePlan),
+                    ),
+                  if (s.state != 'Canceled' && s.cancelAtPeriodEnd)
+                    TextButton(
+                      key: Key('customer-subscription-uncancel-${s.id}'),
+                      onPressed: () => _undo(context, ref),
+                      child: Text(l10n.customerUndoCancellation),
+                    )
+                  else if (s.state != 'Canceled')
+                    TextButton(
+                      key: Key('customer-subscription-cancel-${s.id}'),
+                      onPressed: () => _cancel(context, ref),
+                      child: Text(l10n.customerCancelSubscription),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),
