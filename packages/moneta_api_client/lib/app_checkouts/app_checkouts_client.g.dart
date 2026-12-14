@@ -82,6 +82,54 @@ class _AppCheckoutsClient extends AppCheckoutsClient {
     return _value;
   }
 
+  @override
+  Future<AppCheckoutViewDataOutput$Response> appCheckoutsCancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<AppCheckoutViewDataOutput$Response>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v1/checkouts/${_pathSegment(id)}/cancel',
+            queryParameters: queryParameters,
+            data: _data,
+            cancelToken: cancelToken,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late AppCheckoutViewDataOutput$Response _value;
+    try {
+      _value = AppCheckoutViewDataOutput$Response.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
   RequestOptions _setStreamType<T>(RequestOptions requestOptions) {
     if (T != dynamic &&
         !(requestOptions.responseType == ResponseType.bytes ||
@@ -111,3 +159,16 @@ class _AppCheckoutsClient extends AppCheckoutsClient {
 }
 
 // dart format on
+
+/// A path parameter as one percent-encoded segment.
+///
+/// Added by tool/generate_api_client.dart. `.`, `..` and the empty string
+/// cannot be one segment of a URI at all, since the URI would drop or climb a
+/// segment, so they are refused before anything is sent.
+String _pathSegment(String value) {
+  if (value.isEmpty || value == '.' || value == '..') {
+    throw ArgumentError.value(value, 'value', 'is not a path segment');
+  }
+
+  return Uri.encodeComponent(value);
+}

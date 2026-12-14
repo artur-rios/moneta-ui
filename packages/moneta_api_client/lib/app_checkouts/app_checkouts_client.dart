@@ -5,7 +5,15 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, POST, ParseErrorLogger, Body, Headers;
+    show
+        RestApi,
+        Extras,
+        CancelRequest,
+        POST,
+        ParseErrorLogger,
+        Body,
+        Headers,
+        Path;
 
 import 'models/app_checkout_view_data_output_response.dart'
     show AppCheckoutViewDataOutput$Response;
@@ -87,6 +95,64 @@ abstract class AppCheckoutsClient {
     Options? options,
     @Body() required OpenCheckoutCommand body,
   });
+  Future<AppCheckoutViewDataOutput$Response> _appCheckoutsCancelWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/checkouts/" + _pathSegment(id) + "/cancel",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return AppCheckoutViewDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Cancels a checkout of the key's seller that is not paid and not past its expiry (UC-25): 200 with the canceled
+  /// checkout, whose apps are sent `checkout.canceled`. 404 for a checkout of no checkout's seller; 409 for one
+  /// already Paid, Expired or Canceled, past its expiry, settling a payment, or changed meanwhile. A repeat with the
+  /// same `Idempotency-Key` within 24 hours returns the first answer.
+  @POST('/api/v1/checkouts/{id}/cancel')
+  Future<AppCheckoutViewDataOutput$Response> appCheckoutsCancel({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
 }
 
 class _AppCheckoutsClientWithOptions extends _AppCheckoutsClient {
@@ -123,6 +189,40 @@ class _AppCheckoutsClientWithOptions extends _AppCheckoutsClient {
             cancelToken: cancelToken,
             options: options,
             body: body,
+          );
+  }
+
+  @override
+  Future<AppCheckoutViewDataOutput$Response> appCheckoutsCancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.appCheckoutsCancel(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _appCheckoutsCancelWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
           );
   }
 }
