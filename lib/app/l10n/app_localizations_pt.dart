@@ -1279,6 +1279,38 @@ class AppLocalizationsPt extends AppLocalizations {
   String customerAreaBack(String seller) {
     return 'Voltar para $seller';
   }
+
+  @override
+  String get customerSignInTitle => 'Entre na sua área de cobrança';
+
+  @override
+  String get customerSignInIntro =>
+      'Digite o e-mail que você usa com este vendedor. Enviaremos um link que funciona uma vez, por 15 minutos.';
+
+  @override
+  String get customerSignInSend => 'Enviar link por e-mail';
+
+  @override
+  String get customerSignInSent =>
+      'Se este e-mail for de um cliente deste vendedor, um link de acesso está a caminho. Ele funciona uma vez, por 15 minutos.';
+
+  @override
+  String get customerSignInEmailInvalid =>
+      'Digite um endereço de e-mail válido.';
+
+  @override
+  String get customerSignInTooMany =>
+      'Muitos pedidos por agora. Aguarde alguns minutos e tente de novo.';
+
+  @override
+  String get customerLinkNew => 'Receber um novo link por e-mail';
+
+  @override
+  String get settingsCustomerSignIn => 'Página de acesso dos seus clientes';
+
+  @override
+  String get settingsCustomerSignInHelp =>
+      'Clientes que chegam direto ao Moneta pedem aqui um link para a área de cobrança. Coloque um link para ela no seu site ou app.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

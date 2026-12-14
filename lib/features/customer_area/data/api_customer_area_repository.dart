@@ -44,4 +44,21 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
           : const OpeningUnavailable();
     }
   }
+
+  @override
+  Future<LinkRequestOutcome> requestLink(String sellerId, String email) async {
+    try {
+      await _api.customerArea.customerAreaRequestLink(
+        sellerId: sellerId,
+        body: api.RequestSessionLinkCommand(email: email),
+      );
+      return LinkRequestOutcome.sent;
+    } on Object catch (error) {
+      return switch (ApiFailure.from(error).status) {
+        400 => LinkRequestOutcome.invalidEmail,
+        429 => LinkRequestOutcome.tooMany,
+        _ => LinkRequestOutcome.unavailable,
+      };
+    }
+  }
 }

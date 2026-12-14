@@ -2252,6 +2252,60 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Back to {seller}'**
   String customerAreaBack(String seller);
+
+  /// UC-38 step 1: the sign-in page's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to your billing area'**
+  String get customerSignInTitle;
+
+  /// UC-38 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Type the email you use with this seller. We will email you a link that works once, for 15 minutes.'**
+  String get customerSignInIntro;
+
+  /// UC-38 step 1: sends the request.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a link'**
+  String get customerSignInSend;
+
+  /// UC-38 step 2, AF-01: the same answer whether or not the email is known.
+  ///
+  /// In en, this message translates to:
+  /// **'If this email belongs to a customer of this seller, a sign-in link is on its way. It works once, for 15 minutes.'**
+  String get customerSignInSent;
+
+  /// UC-38 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email address.'**
+  String get customerSignInEmailInvalid;
+
+  /// NFR-11: the email, or this address, asked too often.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests for now. Wait a few minutes and try again.'**
+  String get customerSignInTooMany;
+
+  /// UC-38 AF-02: on a link that no longer works, opens the sign-in page.
+  ///
+  /// In en, this message translates to:
+  /// **'Email me a new link'**
+  String get customerLinkNew;
+
+  /// UC-38 step 1: the heading above the seller's customer area sign-in address.
+  ///
+  /// In en, this message translates to:
+  /// **'Your customers\' sign-in page'**
+  String get settingsCustomerSignIn;
+
+  /// UC-38 step 1.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who come straight to Moneta ask here for a link to their billing area. Link to it from your site or app.'**
+  String get settingsCustomerSignInHelp;
 }
 
 class _AppLocalizationsDelegate

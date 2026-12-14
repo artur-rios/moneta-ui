@@ -6,6 +6,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/session/sellers.dart';
+import '../../customer_area/presentation/customer_sign_in_screen.dart';
 import '../data/api_settings_repository.dart';
 import '../domain/settings.dart';
 
@@ -55,6 +56,16 @@ class SettingsScreen extends ConsumerWidget {
           AsyncError() => Text(l10n.requestUnavailable),
           _ => const Center(child: CircularProgressIndicator()),
         },
+        // UC-38 step 1: where the seller's customers ask for a sign-in link.
+        const SizedBox(height: 32),
+        Text(l10n.settingsCustomerSignIn, style: text.titleMedium),
+        const SizedBox(height: 8),
+        Text(l10n.settingsCustomerSignInHelp),
+        const SizedBox(height: 8),
+        SelectableText(
+          Uri.base.resolve(customerSignInPath(sellerId)).toString(),
+          key: const Key('settings-customer-sign-in'),
+        ),
       ],
     );
   }

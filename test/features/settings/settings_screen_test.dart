@@ -224,4 +224,21 @@ void main() {
       expect(find.byKey(const Key('settings-suspension-days')), findsOneWidget);
     },
   );
+
+  testWidgets(
+    'given a member, when they read the settings, then their customers\' sign-in page is given (UC-38 step 1)',
+    (tester) async {
+      await pumpApp(
+        tester,
+        _api(role: 'Viewer'),
+        at: _page,
+        session: _member(),
+      );
+
+      final address = tester.widget<SelectableText>(
+        find.byKey(const Key('settings-customer-sign-in')),
+      );
+      expect(address.data, endsWith('/customer-area/sign-in/$_seller'));
+    },
+  );
 }

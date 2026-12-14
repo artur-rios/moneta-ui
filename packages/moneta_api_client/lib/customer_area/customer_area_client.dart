@@ -5,12 +5,23 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, POST, ParseErrorLogger, Body, Headers;
+    show
+        RestApi,
+        Extras,
+        CancelRequest,
+        POST,
+        ParseErrorLogger,
+        Body,
+        Headers,
+        Path;
 
 import 'models/customer_session_view_data_output_response.dart'
     show CustomerSessionViewDataOutput$Response;
+import 'models/object_data_output_response.dart' show ObjectDataOutput$Response;
 import 'models/open_customer_session_command.dart'
     show OpenCustomerSessionCommand;
+import 'models/request_session_link_command.dart'
+    show RequestSessionLinkCommand;
 
 part 'customer_area_client.g.dart';
 
@@ -22,6 +33,48 @@ abstract class CustomerAreaClient {
 
   final Dio _transport;
 
+  Future<ObjectDataOutput$Response> _customerAreaRequestLinkWithOptions({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required RequestSessionLinkCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/" + _pathSegment(sellerId) + "/links",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return ObjectDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Emails a sign-in link to a customer of the seller who asks with their email (FR-CA-02): 202 whether or not the
+  /// email is a customer's, and nothing sent when it is not. 400 for an invalid address; 429 when the email, or
+  /// the caller's address, asked too often, with `Retry-After`.
+  @POST('/api/customer-area/{sellerId}/links')
+  @Headers({'Content-Type': 'application/json'})
+  Future<ObjectDataOutput$Response> customerAreaRequestLink({
+    @Extras() Map<String, Object?> extra = const {},
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Body() required RequestSessionLinkCommand body,
+  });
   Future<CustomerSessionViewDataOutput$Response>
   _customerAreaOpenSessionWithOptions({
     Map<String, Object?> extra = const {},
@@ -66,6 +119,31 @@ abstract class CustomerAreaClient {
 
 class _CustomerAreaClientWithOptions extends _CustomerAreaClient {
   _CustomerAreaClientWithOptions(Dio dio) : super._(dio, dio);
+
+  @override
+  Future<ObjectDataOutput$Response> customerAreaRequestLink({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required RequestSessionLinkCommand body,
+  }) {
+    return options == null
+        ? super.customerAreaRequestLink(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            body: body,
+          )
+        : _customerAreaRequestLinkWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            body: body,
+          );
+  }
 
   @override
   Future<CustomerSessionViewDataOutput$Response> customerAreaOpenSession({
