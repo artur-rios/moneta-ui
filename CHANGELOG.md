@@ -111,3 +111,7 @@ All notable changes to this project are documented here. The format follows
   customer is told what the card was charged for a change that applies now, that a decrease waits for the renewal, or
   that a payment awaits confirmation; a declined card, a missing card or a plan no longer offered keeps the dialog
   open with the reason, and nothing changes.
+- Cancelling a subscription in the customer area (UC-29, moneta-docs#30): **Cancel subscription** asks whether to end it
+  at the end of the period, keeping access until then, or now; a suspended subscription can only end now. A
+  subscription set to end shows the date it ends and an **Undo cancellation** button until then. A payment still being
+  confirmed, or a subscription already canceled, is explained and nothing changes.

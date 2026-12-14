@@ -19,6 +19,9 @@ import 'package:retrofit/retrofit.dart'
 
 import 'models/app_subscription_view_data_output_response.dart'
     show AppSubscriptionViewDataOutput$Response;
+import 'models/cancel_app_subscription_command.dart'
+    as models
+    show CancelAppSubscriptionCommand;
 import 'models/change_app_subscription_command.dart'
     show ChangeAppSubscriptionCommand;
 import 'models/set_app_subscription_coupon_command.dart'
@@ -105,6 +108,115 @@ abstract class AppSubscriptionsClient {
     Options? options,
     @Path('id') required String id,
     @Body() required ChangeAppSubscriptionCommand body,
+  });
+
+  /// Cancels a subscription at the end of its period (`timing``AtPeriodEnd`, the default) or at once
+  /// (`Immediately`, its open bills voided); a suspended one is canceled at once. Your app is sent
+  /// `subscription.updated` or `subscription.canceled`. 404 for a subscription of another seller; 409 for
+  /// one already canceled, or one whose payment is being confirmed (UC-29).
+  Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsCancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    models.CancelAppSubscriptionCommand? body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/subscriptions/" + Uri.encodeComponent(id) + "/cancel",
+      options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return AppSubscriptionViewDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<AppSubscriptionViewDataOutput$Response>
+  _appSubscriptionsUncancelWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/subscriptions/" + _pathSegment(id) + "/uncancel",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return AppSubscriptionViewDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Undoes a cancellation at the end of the period, until the period ends; your app is sent
+  /// `subscription.updated`. 404 for a subscription of another seller; 409 when there is none to undo, or
+  /// the subscription is canceled (UC-29 step 5).
+  @POST('/api/v1/subscriptions/{id}/uncancel')
+  Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsUncancel({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
   });
   Future<AppSubscriptionViewDataOutput$Response>
   _appSubscriptionsSetCouponWithOptions({
@@ -268,6 +380,40 @@ class _AppSubscriptionsClientWithOptions extends _AppSubscriptionsClient {
             options: options,
             id: id,
             body: body,
+          );
+  }
+
+  @override
+  Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsUncancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.appSubscriptionsUncancel(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _appSubscriptionsUncancelWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
           );
   }
 

@@ -2564,6 +2564,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'An earlier change is still waiting for its payment. Try again shortly.'**
   String get customerChangeStillWaiting;
+
+  /// UC-29: a subscription canceled at the end of its period; the date it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends on {date}'**
+  String customerAreaEndsOn(String date);
+
+  /// UC-29: the button that opens the cancellation dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel subscription'**
+  String get customerCancelSubscription;
+
+  /// UC-29 step 5: the button that undoes a cancellation at the end of the period.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo cancellation'**
+  String get customerUndoCancellation;
+
+  /// UC-29: the cancellation dialog's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel subscription?'**
+  String get customerCancelTitle;
+
+  /// UC-29: what each choice does; the date the period ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel at the end of the period to keep using it until {date}, or now to end it today.'**
+  String customerCancelNote(String date);
+
+  /// UC-29 AF-03: a suspended subscription can only end now.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is suspended, so canceling ends it now.'**
+  String get customerCancelSuspendedNote;
+
+  /// UC-29: closes the dialog without canceling.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep subscription'**
+  String get customerCancelKeep;
+
+  /// UC-29 step 2: cancel when the period ends.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of the period'**
+  String get customerCancelAtPeriodEnd;
+
+  /// UC-29 step 3: cancel at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel now'**
+  String get customerCancelNow;
+
+  /// UC-29 step 2 done; the date it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription stays active until {date}, then ends.'**
+  String customerCanceledAtPeriodEnd(String date);
+
+  /// UC-29 step 3 done.
+  ///
+  /// In en, this message translates to:
+  /// **'Your subscription is canceled.'**
+  String get customerCanceledNow;
+
+  /// UC-29 step 5 done.
+  ///
+  /// In en, this message translates to:
+  /// **'The cancellation is undone: your subscription renews.'**
+  String get customerCancellationUndone;
+
+  /// UC-29 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription is already canceled.'**
+  String get customerCancelAlreadyCanceled;
+
+  /// UC-29 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'There is no cancellation to undo, or the period has ended.'**
+  String get customerCancelNothingToUndo;
+
+  /// UC-29: a payment of the subscription is pending.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment is being confirmed. Try again in a few minutes; nothing changed.'**
+  String get customerCancelSettling;
+
+  /// UC-29: the API could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription could not be changed right now. Try again later.'**
+  String get customerCancelUnavailable;
 }
 
 class _AppLocalizationsDelegate

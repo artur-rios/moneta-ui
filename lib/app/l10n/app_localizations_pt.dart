@@ -1476,6 +1476,66 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get customerChangeStillWaiting =>
       'Uma mudança anterior ainda espera o pagamento. Tente de novo em instantes.';
+
+  @override
+  String customerAreaEndsOn(String date) {
+    return 'Termina em $date';
+  }
+
+  @override
+  String get customerCancelSubscription => 'Cancelar assinatura';
+
+  @override
+  String get customerUndoCancellation => 'Desfazer cancelamento';
+
+  @override
+  String get customerCancelTitle => 'Cancelar assinatura?';
+
+  @override
+  String customerCancelNote(String date) {
+    return 'Cancele no fim do período para continuar usando até $date, ou agora para encerrar hoje.';
+  }
+
+  @override
+  String get customerCancelSuspendedNote =>
+      'Esta assinatura está suspensa, então cancelar a encerra agora.';
+
+  @override
+  String get customerCancelKeep => 'Manter assinatura';
+
+  @override
+  String get customerCancelAtPeriodEnd => 'No fim do período';
+
+  @override
+  String get customerCancelNow => 'Cancelar agora';
+
+  @override
+  String customerCanceledAtPeriodEnd(String date) {
+    return 'Sua assinatura continua ativa até $date e então termina.';
+  }
+
+  @override
+  String get customerCanceledNow => 'Sua assinatura foi cancelada.';
+
+  @override
+  String get customerCancellationUndone =>
+      'O cancelamento foi desfeito: sua assinatura renova.';
+
+  @override
+  String get customerCancelAlreadyCanceled =>
+      'Esta assinatura já está cancelada.';
+
+  @override
+  String get customerCancelNothingToUndo =>
+      'Não há cancelamento para desfazer, ou o período já terminou.';
+
+  @override
+  String get customerCancelSettling =>
+      'Um pagamento está sendo confirmado. Tente de novo em alguns minutos; nada mudou.';
+
+  @override
+  String get customerCancelUnavailable =>
+      'Não foi possível alterar a assinatura agora. Tente de novo mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

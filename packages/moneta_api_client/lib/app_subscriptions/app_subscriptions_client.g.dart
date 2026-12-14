@@ -84,6 +84,54 @@ class _AppSubscriptionsClient extends AppSubscriptionsClient {
   }
 
   @override
+  Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsUncancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<AppSubscriptionViewDataOutput$Response>(
+      Options(method: 'POST', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v1/subscriptions/${_pathSegment(id)}/uncancel',
+            queryParameters: queryParameters,
+            data: _data,
+            cancelToken: cancelToken,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late AppSubscriptionViewDataOutput$Response _value;
+    try {
+      _value = AppSubscriptionViewDataOutput$Response.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsSetCoupon({
     Map<String, Object?> extra = const {
       "openapi.security": [

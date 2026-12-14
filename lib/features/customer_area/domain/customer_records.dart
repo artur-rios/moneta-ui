@@ -50,6 +50,8 @@ class CustomerSubscription {
     this.scheduledChange,
     this.defaultMethod,
     this.backupMethod,
+    this.currentPeriodEnd,
+    this.cancelAtPeriodEnd = false,
   });
 
   final String id;
@@ -70,6 +72,10 @@ class CustomerSubscription {
   final ScheduledChange? scheduledChange;
   final CustomerMethod? defaultMethod;
   final CustomerMethod? backupMethod;
+  final DateTime? currentPeriodEnd;
+
+  /// UC-29: canceled when [currentPeriodEnd] comes, until then undoable.
+  final bool cancelAtPeriodEnd;
 }
 
 /// A payment of one of the customer's bills.

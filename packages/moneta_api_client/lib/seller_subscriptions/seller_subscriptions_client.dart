@@ -17,6 +17,9 @@ import 'package:retrofit/retrofit.dart'
 
 import '../customer_area_records/models/subscription_change_command_output_data_output_response.dart'
     show SubscriptionChangeCommandOutputDataOutput$Response;
+import 'models/cancel_seller_subscription_command.dart'
+    as models
+    show CancelSellerSubscriptionCommand;
 import 'models/change_seller_subscription_command.dart'
     show ChangeSellerSubscriptionCommand;
 
@@ -108,6 +111,126 @@ abstract class SellerSubscriptionsClient {
     @Path('id') required String id,
     @Body() required ChangeSellerSubscriptionCommand body,
   });
+
+  /// Cancels a subscription at the end of its period (`timing``AtPeriodEnd`, the default) or at once
+  /// (`Immediately`); a suspended one is canceled at once (AF-03). 403 for a Viewer; 404 for a subscription
+  /// of another seller; 409 for one already canceled, or one whose payment is being confirmed (UC-29).
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  sellerSubscriptionsCancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+    models.CancelSellerSubscriptionCommand? body,
+  }) async {
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(sellerId))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {'', '.', '..'}.contains(Uri.encodeComponent(id))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          Uri.encodeComponent(sellerId) +
+          "/subscriptions/" +
+          Uri.encodeComponent(id) +
+          "/cancel",
+      options: _options,
+      data: body == null ? null : convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return SubscriptionChangeCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  _sellerSubscriptionsUncancelWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/subscriptions/" +
+          _pathSegment(id) +
+          "/uncancel",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return SubscriptionChangeCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Undoes a cancellation at the end of the period, until the period ends. 403 for a Viewer; 404 for a
+  /// subscription of another seller; 409 when there is none to undo (UC-29 step 5).
+  @POST('/api/sellers/{sellerId}/subscriptions/{id}/uncancel')
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  sellerSubscriptionsUncancel({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('id') required String id,
+  });
 }
 
 class _SellerSubscriptionsClientWithOptions extends _SellerSubscriptionsClient {
@@ -150,6 +273,43 @@ class _SellerSubscriptionsClientWithOptions extends _SellerSubscriptionsClient {
             sellerId: sellerId,
             id: id,
             body: body,
+          );
+  }
+
+  @override
+  Future<SubscriptionChangeCommandOutputDataOutput$Response>
+  sellerSubscriptionsUncancel({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+  }) {
+    return options == null
+        ? super.sellerSubscriptionsUncancel(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
+          )
+        : _sellerSubscriptionsUncancelWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
           );
   }
 }
