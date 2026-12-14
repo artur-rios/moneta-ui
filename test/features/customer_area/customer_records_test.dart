@@ -1,0 +1,362 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../support/fake_api.dart';
+import '../../support/pump_app.dart';
+
+const _area = '/customer-area';
+
+Map<String, Object?> _method() => {
+  'id': 'm-1',
+  'kind': 'Card',
+  'cardBrand': 'visa',
+  'cardLast4': '4242',
+  'cardExpiry': '2030-12',
+  'state': 'Usable',
+};
+
+Map<String, Object?> _subscription({
+  String state = 'Active',
+  String? nextChargeAt = '2027-04-10T12:00:00Z',
+  int? nextChargeAmount = 1800,
+  Map<String, Object?>? scheduledChange,
+}) => {
+  'id': 's-1',
+  'state': state,
+  'productName': 'Pro',
+  'priceId': 'p-1',
+  'currency': 'BRL',
+  'unitAmount': 1000,
+  'interval': 'Monthly',
+  'perSeat': true,
+  'quantity': 2,
+  'couponCode': 'SAVE10',
+  'currentPeriodStart': '2027-03-10T12:00:00Z',
+  'currentPeriodEnd': '2027-04-10T12:00:00Z',
+  'trialEnd': null,
+  'cancelAtPeriodEnd': false,
+  'canceledAt': null,
+  'suspendedAt': null,
+  'nextChargeAt': nextChargeAt,
+  'nextChargeAmount': nextChargeAmount,
+  'scheduledChange': scheduledChange,
+  'defaultMethod': _method(),
+  'backupMethod': null,
+};
+
+Map<String, Object?> _bill() => {
+  'id': 'b-1',
+  'subscriptionId': 's-1',
+  'reason': 'Renewal',
+  'currency': 'BRL',
+  'total': 1800,
+  'dueAt': '2027-03-10T12:00:00Z',
+  'state': 'Paid',
+  'paidAt': '2027-03-10T12:00:00Z',
+  'periodStart': '2027-03-10T12:00:00Z',
+  'periodEnd': '2027-04-10T12:00:00Z',
+  'lines': [
+    {'description': 'Pro', 'quantity': 2, 'amount': 2000},
+  ],
+  'payments': [
+    {
+      'id': 'pay-1',
+      'method': 'Card',
+      'amount': 1800,
+      'state': 'Succeeded',
+      'failureKind': null,
+      'cardBrand': 'visa',
+      'cardLast4': '4242',
+      'createdAt': '2027-03-10T12:00:00Z',
+      'settledAt': '2027-03-10T12:00:00Z',
+    },
+  ],
+};
+
+Map<String, Object?> _details({String? taxNumber}) => {
+  'name': 'Ada',
+  'email': 'ada@example.com',
+  'billingCountry': 'BR',
+  'taxNumber': taxNumber,
+};
+
+FakeApi _api({List<Map<String, Object?>>? subscriptions}) => FakeApi()
+  ..on(
+    'GET /api/customer-area/subscriptions',
+    FakeResponse(200, envelope(subscriptions ?? [_subscription()])),
+  )
+  ..on('GET /api/customer-area/bills', FakeResponse(200, envelope([_bill()])))
+  ..on(
+    'GET /api/customer-area/details',
+    FakeResponse(200, envelope(_details())),
+  );
+
+Future<void> _open(
+  WidgetTester tester,
+  FakeApi api, {
+  MemoryCustomerSessionStore? store,
+  Locale locale = const Locale('en', 'US'),
+}) => pumpApp(
+  tester,
+  api,
+  at: _area,
+  locale: locale,
+  customerStore: store ?? MemoryCustomerSessionStore(testCustomerSession()),
+);
+
+/// UC-39: the customer area shows the customer's subscriptions and bills, keeps their details, and signs out.
+void main() {
+  testWidgets(
+    'given a subscription, when the area opens, then its plan, price, next charge and card are shown',
+    (tester) async {
+      // Step 1 (FR-CA-04)
+      final api = _api();
+      await _open(tester, api);
+
+      final subscription = find.byKey(const Key('customer-subscription-s-1'));
+      expect(subscription, findsOneWidget);
+      expect(
+        find.descendant(of: subscription, matching: find.text('Pro')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: subscription, matching: find.text('Active')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: subscription,
+          matching: find.text('R\$10.00 a month · 2 seats · coupon SAVE10'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: subscription,
+          matching: find.text('Next charge on 4/10/2027: R\$18.00'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: subscription,
+          matching: find.text('Card: Visa •••• 4242, expires 12/2030'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given a scheduled change, when the area opens, then it is shown with the day it starts',
+    (tester) async {
+      await _open(
+        tester,
+        _api(
+          subscriptions: [
+            _subscription(
+              scheduledChange: {
+                'priceId': 'p-2',
+                'productName': 'Pro',
+                'unitAmount': 10000,
+                'interval': 'Yearly',
+                'quantity': 3,
+                'at': '2027-04-10T12:00:00Z',
+              },
+            ),
+          ],
+        ),
+      );
+
+      expect(
+        find.text('From 4/10/2027: Pro, R\$100.00 a year · 3 seats'),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given a canceled subscription, when the area opens, then no next charge is shown',
+    (tester) async {
+      await _open(
+        tester,
+        _api(
+          subscriptions: [
+            _subscription(
+              state: 'Canceled',
+              nextChargeAt: null,
+              nextChargeAmount: null,
+            ),
+          ],
+        ),
+      );
+
+      expect(find.text('Canceled'), findsOneWidget);
+      expect(find.textContaining('Next charge'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'given a paid bill, when the area opens, then it is shown with its payment',
+    (tester) async {
+      // Step 2 (FR-CA-05)
+      await _open(tester, _api());
+
+      final bill = find.byKey(const Key('customer-bill-b-1'));
+      await tester.ensureVisible(bill);
+      expect(
+        find.descendant(of: bill, matching: find.text('R\$18.00 · Paid')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: bill, matching: find.text('Due 3/10/2027')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: bill,
+          matching: find.text('3/10/2027 · Visa •••• 4242 · Succeeded'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given the customer changes their details, when they save, then the API keeps them and the page says so',
+    (tester) async {
+      // Step 3 (FR-CA-06)
+      final api = _api()
+        ..route(
+          'PUT /api/customer-area/details',
+          (request) => FakeResponse(
+            200,
+            envelope({
+              ..._details(taxNumber: '52998224725'),
+              'name': (request.body! as Map)['name'],
+            }),
+          ),
+        );
+      await _open(tester, api);
+
+      await tester.enterText(
+        find.byKey(const Key('customer-details-name')),
+        'Ada Lovelace',
+      );
+      await tester.enterText(
+        find.byKey(const Key('customer-details-tax-number')),
+        '529.982.247-25',
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('customer-details-save')),
+      );
+      await tester.tap(find.byKey(const Key('customer-details-save')));
+      await tester.pumpAndSettle();
+
+      expect(
+        api.requests.lastWhere((request) => request.method == 'PUT').body,
+        {
+          'name': 'Ada Lovelace',
+          'billingCountry': 'BR',
+          'taxNumber': '529.982.247-25',
+        },
+      );
+      expect(find.text('Your billing details were saved.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given an invalid CPF, when the details are saved, then the field says so',
+    (tester) async {
+      // AF-02
+      final api = _api()
+        ..on(
+          'PUT /api/customer-area/details',
+          FakeResponse(
+            400,
+            envelope(null, errors: ['This CPF or CNPJ is not valid.']),
+          ),
+        );
+      await _open(tester, api);
+
+      await tester.enterText(
+        find.byKey(const Key('customer-details-tax-number')),
+        '111.111.111-11',
+      );
+      await tester.ensureVisible(
+        find.byKey(const Key('customer-details-save')),
+      );
+      await tester.tap(find.byKey(const Key('customer-details-save')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('This CPF or CNPJ is not valid.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a signed-in customer, when they sign out, then the session ends here and in the API',
+    (tester) async {
+      // Step 5 (FR-CA-08)
+      final api = _api()
+        ..on(
+          'DELETE /api/customer-area/session',
+          FakeResponse(200, envelope(null)),
+        );
+      final store = MemoryCustomerSessionStore(testCustomerSession());
+      await _open(tester, api, store: store);
+
+      await tester.tap(find.byKey(const Key('customer-area-sign-out')));
+      await tester.pumpAndSettle();
+
+      expect(
+        api.requests.where((request) => request.method == 'DELETE'),
+        hasLength(1),
+      );
+      expect(store.session, isNull);
+      expect(find.byKey(const Key('customer-area-no-session')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a session that ended in the API, when the area loads, then it says the session has ended',
+    (tester) async {
+      // AF-01
+      final api = FakeApi()
+        ..on(
+          'GET /api/customer-area/subscriptions',
+          FakeResponse(401, envelope(null)),
+        )
+        ..on('GET /api/customer-area/bills', FakeResponse(401, envelope(null)))
+        ..on(
+          'GET /api/customer-area/details',
+          FakeResponse(401, envelope(null)),
+        );
+      final store = MemoryCustomerSessionStore(testCustomerSession());
+      await _open(tester, api, store: store);
+
+      expect(store.session, isNull);
+      expect(find.byKey(const Key('customer-area-no-session')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a customer reading in Portuguese, when the area opens, then it is in Portuguese and they may switch',
+    (tester) async {
+      // Step 4 (FR-EM-04)
+      await _open(tester, _api(), locale: const Locale('pt'));
+
+      expect(find.text('Ativa'), findsOneWidget);
+      expect(
+        find.textContaining(
+          RegExp(r'^Próxima cobrança em 10/04/2027: R\$\s18,00$'),
+        ),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('English'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Active'), findsOneWidget);
+    },
+  );
+}

@@ -5,15 +5,38 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../shared/dates.dart';
+import '../../../shared/language.dart';
 import '../../../shared/leave.dart';
+import '../../../shared/money.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
+import '../data/api_customer_area_repository.dart';
+import '../domain/customer_records.dart';
+import 'customer_details_form.dart';
 
 /// The customer area's address.
 const customerAreaPath = '/customer-area';
 
-/// The customer area (UC-37 step 5): the customer's seller, a greeting, and a link back to the app's return address
-/// when the session link gave one (FR-CA-07). Without a session, it says the session has ended.
+/// UC-39 step 1: the session's customer's subscriptions, read again whenever the session changes.
+final customerSubscriptionsProvider =
+    FutureProvider.autoDispose<List<CustomerSubscription>>((ref) {
+      ref.watch(customerSessionProvider);
+      return ref.watch(customerAreaRepositoryProvider).subscriptions();
+    });
+
+/// UC-39 step 2: the session's customer's bills.
+final customerBillsProvider = FutureProvider.autoDispose<List<CustomerBill>>((
+  ref,
+) {
+  ref.watch(customerSessionProvider);
+  return ref.watch(customerAreaRepositoryProvider).bills();
+});
+
+/// The customer area (UC-37 step 5, UC-39): the customer's seller, a greeting, a link back to the app's return address
+/// when the session link gave one (FR-CA-07), their subscriptions, bills and billing details, a language switch
+/// (FR-EM-04), and signing out (FR-CA-08). Without a session, or once the API ends it (AF-01), it says the session
+/// has ended.
 class CustomerAreaScreen extends ConsumerWidget {
   const CustomerAreaScreen({super.key});
 
@@ -39,7 +62,20 @@ class CustomerAreaScreen extends ConsumerWidget {
 
     return ResponsivePage(
       children: [
-        Text(session.sellerName, style: text.headlineSmall),
+        Row(
+          children: [
+            Expanded(
+              child: Text(session.sellerName, style: text.headlineSmall),
+            ),
+            const LanguageSwitch(),
+            const SizedBox(width: 8),
+            TextButton(
+              key: const Key('customer-area-sign-out'),
+              onPressed: () => unawaited(_signOut(ref)),
+              child: Text(l10n.signOut),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
         Text(_greeting(l10n, session), style: text.titleMedium),
         const SizedBox(height: 4),
@@ -56,8 +92,49 @@ class CustomerAreaScreen extends ConsumerWidget {
             ),
           ),
         ],
+        const SizedBox(height: 32),
+        Text(l10n.customerAreaSubscriptions, style: text.titleLarge),
+        const SizedBox(height: 8),
+        switch (ref.watch(customerSubscriptionsProvider)) {
+          AsyncData(:final value) when value.isEmpty => Text(
+            l10n.customerAreaNoSubscriptions,
+          ),
+          AsyncData(:final value) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final subscription in value)
+                _SubscriptionCard(subscription: subscription),
+            ],
+          ),
+          AsyncError() => Text(l10n.requestUnavailable),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+        const SizedBox(height: 32),
+        Text(l10n.customerAreaBills, style: text.titleLarge),
+        const SizedBox(height: 8),
+        switch (ref.watch(customerBillsProvider)) {
+          AsyncData(:final value) when value.isEmpty => Text(
+            l10n.customerAreaNoBills,
+          ),
+          AsyncData(:final value) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [for (final bill in value) _BillTile(bill: bill)],
+          ),
+          AsyncError() => Text(l10n.requestUnavailable),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+        const SizedBox(height: 32),
+        Text(l10n.customerAreaDetails, style: text.titleLarge),
+        const SizedBox(height: 8),
+        const CustomerDetailsForm(),
       ],
     );
+  }
+
+  /// Step 5: the API ends the session, then this browser forgets it.
+  static Future<void> _signOut(WidgetRef ref) async {
+    await ref.read(customerAreaRepositoryProvider).signOut();
+    await ref.read(customerSessionProvider.notifier).end();
   }
 
   static String _greeting(AppLocalizations l10n, CustomerSession session) {
@@ -66,4 +143,186 @@ class CustomerAreaScreen extends ConsumerWidget {
         ? l10n.customerAreaHello
         : l10n.customerAreaGreeting(name);
   }
+}
+
+/// The locale the formatters write in: `pt_BR` or `en`.
+String _locale(BuildContext context) =>
+    Localizations.localeOf(context).toString();
+
+/// A card brand as people write it: `visa` → `Visa`.
+String _brand(String? brand) => brand == null || brand.isEmpty
+    ? ''
+    : '${brand[0].toUpperCase()}${brand.substring(1)}';
+
+/// A card's expiry, stored `YYYY-MM`, as cards print it: `12/2030`.
+String _expiry(String? expiry) {
+  final parts = (expiry ?? '').split('-');
+  return parts.length == 2 ? '${parts[1]}/${parts[0]}' : expiry ?? '';
+}
+
+String _card(AppLocalizations l10n, CustomerMethod method) =>
+    method.kind == 'Card'
+    ? l10n.customerAreaCardDetails(
+        _brand(method.cardBrand),
+        method.cardLast4 ?? '',
+        _expiry(method.cardExpiry),
+      )
+    : method.kind;
+
+/// A price as the checkout writes it, `R$ 10,00 a month`, then its seats when per seat.
+String _terms(
+  AppLocalizations l10n,
+  String locale, {
+  required int? unitAmount,
+  required String currency,
+  required String? interval,
+  required bool perSeat,
+  required int quantity,
+}) {
+  final amount = unitAmount == null
+      ? ''
+      : formatMoney(unitAmount, currency, locale);
+  final price = switch (interval) {
+    'Monthly' => l10n.checkoutMonthly(amount),
+    'Yearly' => l10n.checkoutYearly(amount),
+    _ => amount,
+  };
+  return [
+    price,
+    if (perSeat || quantity > 1) l10n.customerAreaSeats(quantity),
+  ].join(' · ');
+}
+
+class _SubscriptionCard extends StatelessWidget {
+  const _SubscriptionCard({required this.subscription});
+
+  final CustomerSubscription subscription;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = _locale(context);
+    final s = subscription;
+    final change = s.scheduledChange;
+
+    return Card(
+      key: Key('customer-subscription-${s.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(s.productName, style: text.titleMedium)),
+                Chip(label: Text(_state(l10n, s.state))),
+              ],
+            ),
+            Text(
+              [
+                _terms(
+                  l10n,
+                  locale,
+                  unitAmount: s.unitAmount,
+                  currency: s.currency,
+                  interval: s.interval,
+                  perSeat: s.perSeat,
+                  quantity: s.quantity,
+                ),
+                if (s.couponCode case final code?)
+                  l10n.customerAreaCoupon(code),
+              ].join(' · '),
+            ),
+            if ((s.nextChargeAt, s.nextChargeAmount) case (
+              final at?,
+              final amount?,
+            ))
+              Text(
+                l10n.customerAreaNextCharge(
+                  formatDate(at, locale),
+                  formatMoney(amount, s.currency, locale),
+                ),
+              ),
+            if (change != null)
+              Text(
+                l10n.customerAreaScheduled(
+                  formatDate(change.at, locale),
+                  '${change.productName}, ${_terms(l10n, locale, unitAmount: change.unitAmount, currency: s.currency, interval: change.interval, perSeat: s.perSeat, quantity: change.quantity)}',
+                ),
+              ),
+            if (s.defaultMethod case final method?)
+              Text(l10n.customerAreaCard(_card(l10n, method))),
+            if (s.backupMethod case final method?)
+              Text(l10n.customerAreaBackupCard(_card(l10n, method))),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _state(AppLocalizations l10n, String state) => switch (state) {
+    'Trialing' => l10n.subscriptionTrialing,
+    'Active' => l10n.subscriptionActive,
+    'PastDue' => l10n.subscriptionPastDue,
+    'Suspended' => l10n.subscriptionSuspended,
+    'Canceled' => l10n.subscriptionCanceled,
+    _ => state,
+  };
+}
+
+class _BillTile extends StatelessWidget {
+  const _BillTile({required this.bill});
+
+  final CustomerBill bill;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = _locale(context);
+
+    return Card(
+      key: Key('customer-bill-${bill.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${formatMoney(bill.total, bill.currency, locale)} · ${_billState(l10n, bill.state)}',
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
+            Text(l10n.customerAreaBillDue(formatDate(bill.dueAt, locale))),
+            for (final payment in bill.payments)
+              Text(
+                [
+                  formatDate(payment.createdAt, locale),
+                  if (payment.cardLast4 case final last4?)
+                    '${_brand(payment.cardBrand)} •••• $last4'
+                  else
+                    payment.method,
+                  _paymentState(l10n, payment.state),
+                ].join(' · '),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static String _billState(AppLocalizations l10n, String state) =>
+      switch (state) {
+        'Open' => l10n.billOpen,
+        'Paid' => l10n.billPaid,
+        'Void' => l10n.billVoid,
+        _ => state,
+      };
+
+  static String _paymentState(AppLocalizations l10n, String state) =>
+      switch (state) {
+        'Pending' => l10n.paymentPending,
+        'Succeeded' => l10n.paymentSucceeded,
+        'Failed' => l10n.paymentFailed,
+        _ => state,
+      };
 }

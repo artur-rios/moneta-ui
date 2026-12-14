@@ -1,4 +1,5 @@
 import '../../../shared/session/customer_session.dart';
+import 'customer_records.dart';
 
 /// What opening a session link came to (UC-37 step 4).
 sealed class SessionOpening {
@@ -44,4 +45,23 @@ abstract interface class CustomerAreaRepository {
 
   /// Asks for a sign-in link for [email] in the customer area of the seller [sellerId] (FR-CA-02).
   Future<LinkRequestOutcome> requestLink(String sellerId, String email);
+
+  /// The session's customer's subscriptions, newest first (UC-39 step 1).
+  Future<List<CustomerSubscription>> subscriptions();
+
+  /// The session's customer's bills, the latest due first (UC-39 step 2).
+  Future<List<CustomerBill>> bills();
+
+  /// The session's customer's billing details (UC-39 step 3).
+  Future<CustomerDetails> details();
+
+  /// Saves the customer's billing details (UC-39 step 3, AF-02).
+  Future<DetailsSaving> saveDetails({
+    required String name,
+    required String billingCountry,
+    String? taxNumber,
+  });
+
+  /// Ends the session in the API (UC-39 step 5); a failure is not the customer's to see.
+  Future<void> signOut();
 }

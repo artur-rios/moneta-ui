@@ -41,7 +41,10 @@ void main() {
       );
 
       // Then (step 5, FR-CA-07)
-      expect(api.requests.single.body, {'token': 'link-token-1'});
+      expect(
+        api.requests.firstWhere((request) => request.method == 'POST').body,
+        {'token': 'link-token-1'},
+      );
       expect(customers.session?.token, 'customer-token-1');
       expect(
         container
@@ -139,7 +142,10 @@ void main() {
       );
 
       expect(find.text('Hello, Ada'), findsOneWidget);
-      expect(api.requests, isEmpty);
+      expect(
+        api.requests.where((request) => request.method == 'POST'),
+        isEmpty,
+      );
     },
   );
 
