@@ -5,6 +5,8 @@ import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:moneta_ui/shared/api.dart';
 import 'package:moneta_ui/shared/preferences.dart';
+import 'package:moneta_ui/shared/session/customer_session.dart';
+import 'package:moneta_ui/shared/session/customer_session_controller.dart';
 import 'package:moneta_ui/shared/session/session.dart';
 import 'package:moneta_ui/shared/session/session_controller.dart';
 
@@ -95,6 +97,34 @@ class MemorySessionStore implements SessionStore {
   Future<void> clear() async => session = null;
 }
 
+/// A customer session kept in memory.
+class MemoryCustomerSessionStore implements CustomerSessionStore {
+  MemoryCustomerSessionStore([this.session]);
+
+  CustomerSession? session;
+
+  @override
+  Future<CustomerSession?> read() async => session;
+
+  @override
+  Future<void> write(CustomerSession session) async => this.session = session;
+
+  @override
+  Future<void> clear() async => session = null;
+}
+
+CustomerSession testCustomerSession({
+  String? returnUrl = 'https://app.example.com/account',
+}) => CustomerSession(
+  token: 'customer-token-1',
+  customerId: 'c0ffee00-0000-4000-8000-000000000001',
+  customerName: 'Ada',
+  customerEmail: 'ada@example.com',
+  sellerId: 'c0ffee00-0000-4000-8000-000000000002',
+  sellerName: 'Shop',
+  returnUrl: returnUrl,
+);
+
 /// The instant tests run at.
 final testNow = DateTime.utc(2026, 12, 13, 12);
 
@@ -110,6 +140,7 @@ List<Override> fakeApiOverrides(
   MemorySessionStore? store,
   Session? session,
   MemoryPreferences? preferences,
+  MemoryCustomerSessionStore? customerStore,
 }) => [
   dioProvider.overrideWith((ref) {
     final dio = buildDio(ref)..httpClientAdapter = api;
@@ -120,6 +151,10 @@ List<Override> fakeApiOverrides(
   initialSessionProvider.overrideWithValue(session),
   clockProvider.overrideWithValue(() => testNow),
   preferencesProvider.overrideWithValue(preferences ?? MemoryPreferences()),
+  customerSessionStoreProvider.overrideWithValue(
+    customerStore ?? MemoryCustomerSessionStore(),
+  ),
+  initialCustomerSessionProvider.overrideWithValue(customerStore?.session),
 ];
 
 Map<String, Object?> envelope(Object? data, {List<String> errors = const []}) =>

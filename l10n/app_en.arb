@@ -705,5 +705,17 @@
   "checkoutCardUnavailable": "Card payment is unavailable right now. Try again later.",
   "@checkoutCardUnavailable": {"description": "AF-07."},
   "checkoutCardFieldsUnavailable": "The card fields could not load. Check your connection, or turn off what blocks them, and try again.",
-  "@checkoutCardFieldsUnavailable": {"description": "Stripe.js did not load."}
+  "@checkoutCardFieldsUnavailable": {"description": "Stripe.js did not load."},
+  "customerLinkRefused": "This link was already used or has expired. Go back to the app and open your billing again for a new link.",
+  "@customerLinkRefused": {"description": "UC-37 AF-03: a session link that no longer works."},
+  "customerAreaNoSession": "Your session in this area has ended. Open it again from the app.",
+  "@customerAreaNoSession": {"description": "The customer area without a customer session."},
+  "customerAreaGreeting": "Hello, {name}",
+  "@customerAreaGreeting": {"description": "The customer area's greeting, by name or email.", "placeholders": {"name": {"type": "String"}}},
+  "customerAreaHello": "Hello",
+  "@customerAreaHello": {"description": "The greeting for a customer with neither name nor email."},
+  "customerAreaIntro": "This is your billing area with {seller}.",
+  "@customerAreaIntro": {"description": "Under the greeting.", "placeholders": {"seller": {"type": "String"}}},
+  "customerAreaBack": "Back to {seller}",
+  "@customerAreaBack": {"description": "FR-CA-07: the link back to the app's return address.", "placeholders": {"seller": {"type": "String"}}}
 }

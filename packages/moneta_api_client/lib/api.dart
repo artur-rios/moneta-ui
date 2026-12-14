@@ -7,10 +7,12 @@ import 'exports.dart'
     show
         AboutClient,
         AppCheckoutsClient,
+        AppCustomersClient,
         AppProductsClient,
         AuthClient,
         CheckoutPageClient,
         CouponsClient,
+        CustomerAreaClient,
         HealthCheckClient,
         IntegrationsClient,
         InvitationsClient,
@@ -44,6 +46,8 @@ final class Api {
   late final clients.AboutClient about = clients.AboutClient(_client);
   late final clients.AppCheckoutsClient appCheckouts =
       clients.AppCheckoutsClient(_client);
+  late final clients.AppCustomersClient appCustomers =
+      clients.AppCustomersClient(_client);
   late final clients.AppProductsClient appProducts = clients.AppProductsClient(
     _client,
   );
@@ -51,6 +55,8 @@ final class Api {
   late final clients.CheckoutPageClient checkoutPage =
       clients.CheckoutPageClient(_client);
   late final clients.CouponsClient coupons = clients.CouponsClient(_client);
+  late final clients.CustomerAreaClient customerArea =
+      clients.CustomerAreaClient(_client);
   late final clients.HealthCheckClient healthCheck = clients.HealthCheckClient(
     _client,
   );

@@ -18,6 +18,7 @@ Future<ProviderContainer> pumpApp(
   MemorySessionStore? store,
   Locale locale = const Locale('en', 'US'),
   MemoryPreferences? preferences,
+  MemoryCustomerSessionStore? customerStore,
   List<Override> overrides = const [],
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
@@ -33,6 +34,7 @@ Future<ProviderContainer> pumpApp(
         store: store ?? MemorySessionStore(session),
         session: session,
         preferences: preferences,
+        customerStore: customerStore,
       ),
       ...overrides,
     ],

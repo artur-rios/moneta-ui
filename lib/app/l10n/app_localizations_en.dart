@@ -1249,4 +1249,30 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get checkoutCardFieldsUnavailable =>
       'The card fields could not load. Check your connection, or turn off what blocks them, and try again.';
+
+  @override
+  String get customerLinkRefused =>
+      'This link was already used or has expired. Go back to the app and open your billing again for a new link.';
+
+  @override
+  String get customerAreaNoSession =>
+      'Your session in this area has ended. Open it again from the app.';
+
+  @override
+  String customerAreaGreeting(String name) {
+    return 'Hello, $name';
+  }
+
+  @override
+  String get customerAreaHello => 'Hello';
+
+  @override
+  String customerAreaIntro(String seller) {
+    return 'This is your billing area with $seller.';
+  }
+
+  @override
+  String customerAreaBack(String seller) {
+    return 'Back to $seller';
+  }
 }

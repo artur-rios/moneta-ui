@@ -2216,6 +2216,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The card fields could not load. Check your connection, or turn off what blocks them, and try again.'**
   String get checkoutCardFieldsUnavailable;
+
+  /// UC-37 AF-03: a session link that no longer works.
+  ///
+  /// In en, this message translates to:
+  /// **'This link was already used or has expired. Go back to the app and open your billing again for a new link.'**
+  String get customerLinkRefused;
+
+  /// The customer area without a customer session.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session in this area has ended. Open it again from the app.'**
+  String get customerAreaNoSession;
+
+  /// The customer area's greeting, by name or email.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}'**
+  String customerAreaGreeting(String name);
+
+  /// The greeting for a customer with neither name nor email.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello'**
+  String get customerAreaHello;
+
+  /// Under the greeting.
+  ///
+  /// In en, this message translates to:
+  /// **'This is your billing area with {seller}.'**
+  String customerAreaIntro(String seller);
+
+  /// FR-CA-07: the link back to the app's return address.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to {seller}'**
+  String customerAreaBack(String seller);
 }
 
 class _AppLocalizationsDelegate
