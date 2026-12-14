@@ -157,14 +157,17 @@ List<Override> fakeApiOverrides(
   initialCustomerSessionProvider.overrideWithValue(customerStore?.session),
 ];
 
-Map<String, Object?> envelope(Object? data, {List<String> errors = const []}) =>
-    <String, Object?>{
-      'data': data,
-      'messages': <String>[],
-      'errors': errors,
-      'success': errors.isEmpty,
-      'timestamp': testNow.toIso8601String(),
-    };
+Map<String, Object?> envelope(
+  Object? data, {
+  List<String> errors = const [],
+  List<String> messages = const [],
+}) => <String, Object?>{
+  'data': data,
+  'messages': messages,
+  'errors': errors,
+  'success': errors.isEmpty,
+  'timestamp': testNow.toIso8601String(),
+};
 
 /// A seller in `GET /api/me/sellers`' list.
 Map<String, Object?> membership(

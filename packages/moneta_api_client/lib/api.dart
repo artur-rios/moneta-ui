@@ -9,6 +9,7 @@ import 'exports.dart'
         AppCheckoutsClient,
         AppCustomersClient,
         AppProductsClient,
+        AppSubscriptionsClient,
         AuthClient,
         CheckoutPageClient,
         CouponsClient,
@@ -27,7 +28,8 @@ import 'exports.dart'
         PricesClient,
         ProductsClient,
         SellerMembersClient,
-        SellerSettingsClient;
+        SellerSettingsClient,
+        SellerSubscriptionsClient;
 
 export 'exports.dart';
 
@@ -52,6 +54,8 @@ final class Api {
   late final clients.AppProductsClient appProducts = clients.AppProductsClient(
     _client,
   );
+  late final clients.AppSubscriptionsClient appSubscriptions =
+      clients.AppSubscriptionsClient(_client);
   late final clients.AuthClient auth = clients.AuthClient(_client);
   late final clients.CheckoutPageClient checkoutPage =
       clients.CheckoutPageClient(_client);
@@ -87,4 +91,6 @@ final class Api {
       clients.SellerMembersClient(_client);
   late final clients.SellerSettingsClient sellerSettings =
       clients.SellerSettingsClient(_client);
+  late final clients.SellerSubscriptionsClient sellerSubscriptions =
+      clients.SellerSubscriptionsClient(_client);
 }

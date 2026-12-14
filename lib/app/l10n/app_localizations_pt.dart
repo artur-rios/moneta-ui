@@ -1412,6 +1412,70 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get paymentFailed => 'Recusado';
+
+  @override
+  String get customerChangePlan => 'Mudar plano';
+
+  @override
+  String get customerChangePrice => 'Plano';
+
+  @override
+  String customerChangeCurrent(String terms) {
+    return '$terms (atual)';
+  }
+
+  @override
+  String get customerChangeSeats => 'Assentos';
+
+  @override
+  String get customerChangeNote =>
+      'Um preço maior ou mais assentos vale agora, e seu cartão é cobrado pelo resto do período. Um preço menor ou menos assentos vale na próxima renovação.';
+
+  @override
+  String get customerChangeConfirm => 'Mudar';
+
+  @override
+  String get customerChangeApplied => 'Seu plano mudou.';
+
+  @override
+  String customerChangeCharged(String amount) {
+    return 'Seu plano mudou, e seu cartão foi cobrado em $amount.';
+  }
+
+  @override
+  String get customerChangeScheduled =>
+      'A mudança vale na sua próxima renovação.';
+
+  @override
+  String get customerChangeKept =>
+      'Seu plano continua como está, e nenhuma mudança está agendada.';
+
+  @override
+  String get customerChangeWaiting =>
+      'O pagamento do seu cartão está sendo confirmado; seu plano muda quando ele for.';
+
+  @override
+  String get customerChangeDeclined =>
+      'Seu cartão foi recusado, então nada mudou. Tente de novo, ou use outro cartão.';
+
+  @override
+  String get customerChangeNoCard =>
+      'Não há cartão para cobrar esta mudança, então nada mudou.';
+
+  @override
+  String get customerChangeQuantity => 'Informe 1 assento ou mais.';
+
+  @override
+  String get customerChangePriceUnavailable =>
+      'Este plano não pode mais ser escolhido.';
+
+  @override
+  String get customerChangeClosed =>
+      'Esta assinatura não pode ser mudada agora.';
+
+  @override
+  String get customerChangeStillWaiting =>
+      'Uma mudança anterior ainda espera o pagamento. Tente de novo em instantes.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

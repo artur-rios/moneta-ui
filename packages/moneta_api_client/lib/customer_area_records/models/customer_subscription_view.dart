@@ -3,9 +3,9 @@
 import 'package:json_annotation/json_annotation.dart';
 
 import '../../app_products/models/price_interval.dart';
+import '../../app_subscriptions/models/subscription_state.dart';
 import 'customer_method_view.dart';
 import 'customer_scheduled_change_view.dart';
-import 'subscription_state.dart';
 
 part 'customer_subscription_view.g.dart';
 

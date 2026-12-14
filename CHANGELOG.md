@@ -106,3 +106,8 @@ All notable changes to this project are documented here. The format follows
   charge date and amount, the change scheduled for its renewal and its cards; each bill with its due date, state and
   payments; a form for the customer's name, billing country and CPF or CNPJ, which says which field was refused; a
   Português | English switch; and signing out. A session the API ended shows that it ended.
+- Plan and seat changes in the customer area (UC-28, moneta-docs#29): **Change plan** on a trialing, active or past-due
+  subscription lists the seller's plans in its currency, the current one marked, and the seats of a per-seat price. The
+  customer is told what the card was charged for a change that applies now, that a decrease waits for the renewal, or
+  that a payment awaits confirmation; a declined card, a missing card or a plan no longer offered keeps the dialog
+  open with the reason, and nothing changes.

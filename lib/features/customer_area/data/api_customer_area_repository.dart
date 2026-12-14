@@ -4,6 +4,7 @@ import 'package:moneta_api_client/api.dart' as api;
 import '../../../shared/api.dart';
 import '../../../shared/session/customer_session.dart';
 import '../domain/customer_records.dart';
+import '../domain/plan_change.dart';
 import '../domain/session_opening.dart';
 
 final customerAreaRepositoryProvider = Provider<CustomerAreaRepository>(
@@ -192,6 +193,78 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
       await _api.customerAreaRecords.customerAreaRecordsEndSession();
     } on Object {
       // The session ends here regardless; one the API could not end runs out after 30 idle minutes.
+    }
+  }
+
+  @override
+  Future<List<PriceOption>> changePrices(String subscriptionId) async {
+    final data = (await _api.customerAreaRecords.customerAreaRecordsPrices(
+      id: subscriptionId,
+    )).data;
+    return [
+      for (final view in data ?? const <api.CustomerPriceOption>[])
+        PriceOption(
+          id: view.id ?? '',
+          productName: view.productName ?? '',
+          interval: view.interval?.toJson() ?? 'Monthly',
+          amount: view.amount ?? 0,
+          currency: view.currency ?? 'BRL',
+          perSeat: view.perSeat ?? false,
+          current: view.current ?? false,
+        ),
+    ];
+  }
+
+  /// The API's answers to a change, by the text it gives (UC-28).
+  static const _outcomes = <String, PlanChangeOutcome>{
+    'The change is scheduled for the next renewal.': ChangeScheduled(),
+    'The subscription keeps its terms, and no change is scheduled.':
+        ChangeKept(),
+    'The change applies once its payment is confirmed.': ChangeWaiting(),
+  };
+
+  static const _changeProblems = <String, ChangeProblem>{
+    'The card could not be charged for the change, so nothing changed. Try again, or choose another card.':
+        ChangeProblem.declined,
+    'The subscription has no card to charge for the change. Add one in the customer area, then try again.':
+        ChangeProblem.noCard,
+    'The quantity must be at least 1, and 1 on a price that is not per seat.':
+        ChangeProblem.quantity,
+    'This price is archived, is not a plan\'s, or has no amount in the subscription\'s currency.':
+        ChangeProblem.priceUnavailable,
+    'A suspended or canceled subscription cannot be changed; a suspended one is paid first.':
+        ChangeProblem.closed,
+    'A change is waiting for its payment to be confirmed. Try again shortly.':
+        ChangeProblem.waiting,
+  };
+
+  @override
+  Future<PlanChangeOutcome> changePlan(
+    String subscriptionId, {
+    required String priceId,
+    required int quantity,
+  }) async {
+    try {
+      final answer = await _api.customerAreaRecords.customerAreaRecordsChange(
+        id: subscriptionId,
+        body: api.ChangeCustomerSubscriptionCommand(
+          priceId: priceId,
+          quantity: quantity,
+        ),
+      );
+      for (final message in answer.messages ?? const <String>[]) {
+        if (_outcomes[message] case final outcome?) {
+          return outcome;
+        }
+      }
+      return ChangeApplied(answer.data?.bill?.total);
+    } on Object catch (error) {
+      for (final message in ApiFailure.from(error).errors) {
+        if (_changeProblems[message] case final problem?) {
+          return ChangeRefused(problem);
+        }
+      }
+      return const ChangeUnavailable();
     }
   }
 }

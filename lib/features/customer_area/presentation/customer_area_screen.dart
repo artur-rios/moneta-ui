@@ -13,6 +13,8 @@ import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/customer_records.dart';
+import '../domain/plan_change.dart';
+import 'change_plan_dialog.dart';
 import 'customer_details_form.dart';
 
 /// The customer area's address.
@@ -193,13 +195,41 @@ String _terms(
   ].join(' · ');
 }
 
-class _SubscriptionCard extends StatelessWidget {
+class _SubscriptionCard extends ConsumerWidget {
   const _SubscriptionCard({required this.subscription});
 
   final CustomerSubscription subscription;
 
+  /// UC-28: the dialog's outcome, said in a snackbar, and the records read again.
+  Future<void> _change(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final locale = _locale(context);
+    final outcome = await showDialog<PlanChangeOutcome>(
+      context: context,
+      builder: (_) => ChangePlanDialog(subscription: subscription),
+    );
+    if (outcome == null || !context.mounted) {
+      return;
+    }
+    ref
+      ..invalidate(customerSubscriptionsProvider)
+      ..invalidate(customerBillsProvider);
+    final message = switch (outcome) {
+      ChangeApplied(:final charged?) when charged > 0 =>
+        l10n.customerChangeCharged(
+          formatMoney(charged, subscription.currency, locale),
+        ),
+      ChangeScheduled() => l10n.customerChangeScheduled,
+      ChangeKept() => l10n.customerChangeKept,
+      ChangeWaiting() => l10n.customerChangeWaiting,
+      _ => l10n.customerChangeApplied,
+    };
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final locale = _locale(context);
@@ -255,6 +285,15 @@ class _SubscriptionCard extends StatelessWidget {
               Text(l10n.customerAreaCard(_card(l10n, method))),
             if (s.backupMethod case final method?)
               Text(l10n.customerAreaBackupCard(_card(l10n, method))),
+            if (s.state case 'Trialing' || 'Active' || 'PastDue')
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  key: Key('customer-subscription-change-${s.id}'),
+                  onPressed: () => _change(context, ref),
+                  child: Text(l10n.customerChangePlan),
+                ),
+              ),
           ],
         ),
       ),
