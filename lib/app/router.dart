@@ -17,6 +17,7 @@ import '../features/integrations/presentation/integrations_screen.dart';
 import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
 import '../features/payment_accounts/presentation/payment_accounts_screen.dart';
 import '../features/payment_accounts/presentation/payment_orders_screen.dart';
+import '../features/reports/presentation/reports_screen.dart';
 import '../features/sellers/presentation/invitation_screen.dart';
 import '../features/sellers/presentation/platform_sellers_screen.dart';
 import '../features/sellers/presentation/seller_home_screen.dart';
@@ -169,6 +170,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sellers/:sellerId/members',
         builder: (context, state) =>
             TeamScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/reports',
+        builder: (context, state) =>
+            ReportsScreen(sellerId: state.pathParameters['sellerId']!),
       ),
       GoRoute(
         path: '/sellers/:sellerId/customers',

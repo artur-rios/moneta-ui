@@ -1850,6 +1850,72 @@ class AppLocalizationsPt extends AppLocalizations {
   String customerErasedOn(String date) {
     return 'Dados pessoais apagados em $date.';
   }
+
+  @override
+  String get reportsTitle => 'Relatórios';
+
+  @override
+  String get reportCharged => 'Recebimentos';
+
+  @override
+  String get reportByDay => 'Por dia';
+
+  @override
+  String get reportByMonth => 'Por mês';
+
+  @override
+  String reportPeriod(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String reportChargedTotals(String charged, String refunded, String kept) {
+    return 'Cobrado $charged · Reembolsado $refunded · Mantido $kept';
+  }
+
+  @override
+  String get reportNothingCharged => 'Nada foi cobrado neste período.';
+
+  @override
+  String get reportFailures => 'O que falhou';
+
+  @override
+  String get reportFailedPayments => 'Pagamentos que falharam';
+
+  @override
+  String get reportNoFailedPayments => 'Nenhum pagamento falhou neste período.';
+
+  @override
+  String get reportDeclined => 'Recusado';
+
+  @override
+  String get reportCompanyFailed => 'Falha da empresa de pagamento';
+
+  @override
+  String get reportTroubled => 'Assinaturas em atraso e suspensas';
+
+  @override
+  String get reportNoTroubled =>
+      'Nenhuma assinatura está em atraso ou suspensa.';
+
+  @override
+  String get reportDue => 'O que vence';
+
+  @override
+  String reportDueTotals(String bills, String renewals, String total) {
+    return 'Cobranças em aberto $bills · Renovações $renewals · Total $total';
+  }
+
+  @override
+  String get reportNothingDue => 'Nada vence neste período.';
+
+  @override
+  String get reportOpenBill => 'Cobrança em aberto';
+
+  @override
+  String reportRenewal(String product) {
+    return 'Renovação de $product';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

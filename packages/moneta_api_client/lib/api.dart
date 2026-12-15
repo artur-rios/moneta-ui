@@ -32,6 +32,7 @@ import 'exports.dart'
         SellerCustomersClient,
         SellerMembersClient,
         SellerPaymentsClient,
+        SellerReportsClient,
         SellerSettingsClient,
         SellerSubscriptionsClient;
 
@@ -100,6 +101,8 @@ final class Api {
       clients.SellerMembersClient(_client);
   late final clients.SellerPaymentsClient sellerPayments =
       clients.SellerPaymentsClient(_client);
+  late final clients.SellerReportsClient sellerReports =
+      clients.SellerReportsClient(_client);
   late final clients.SellerSettingsClient sellerSettings =
       clients.SellerSettingsClient(_client);
   late final clients.SellerSubscriptionsClient sellerSubscriptions =

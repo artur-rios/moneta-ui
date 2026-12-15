@@ -20,12 +20,21 @@ class FakeResponse {
 
 /// A request the fake API received.
 class FakeRequest {
-  const FakeRequest(this.method, this.path, this.headers, this.body);
+  const FakeRequest(
+    this.method,
+    this.path,
+    this.headers,
+    this.body, {
+    this.query = const <String, String>{},
+  });
 
   final String method;
   final String path;
   final Map<String, Object?> headers;
   final Object? body;
+
+  /// The query string's parameters.
+  final Map<String, String> query;
 }
 
 /// Dio's transport, answered from [routes] by `METHOD /path` (the query string left out). An unmatched request is a
@@ -61,6 +70,7 @@ class FakeApi implements HttpClientAdapter {
       options.uri.path,
       Map<String, Object?>.from(options.headers),
       body,
+      query: options.uri.queryParameters,
     );
     requests.add(request);
     final route = routes['${options.method} ${options.uri.path}'];

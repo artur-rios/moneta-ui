@@ -3164,6 +3164,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Personal data deleted on {date}.'**
   String customerErasedOn(String date);
+
+  /// UC-43: the seller area's reports page.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get reportsTitle;
+
+  /// UC-43 step 2: what was charged, refunded and kept.
+  ///
+  /// In en, this message translates to:
+  /// **'Money in'**
+  String get reportCharged;
+
+  /// UC-43 step 2: figures by day.
+  ///
+  /// In en, this message translates to:
+  /// **'By day'**
+  String get reportByDay;
+
+  /// UC-43 step 2: figures by month.
+  ///
+  /// In en, this message translates to:
+  /// **'By month'**
+  String get reportByMonth;
+
+  /// A report's period, both days included.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} – {to}'**
+  String reportPeriod(String from, String to);
+
+  /// UC-43 step 2: a currency's or a day's figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Charged {charged} · Refunded {refunded} · Kept {kept}'**
+  String reportChargedTotals(String charged, String refunded, String kept);
+
+  /// UC-43 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing was charged in this period.'**
+  String get reportNothingCharged;
+
+  /// UC-43 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'What failed'**
+  String get reportFailures;
+
+  /// UC-43 step 3: the failed payments.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed payments'**
+  String get reportFailedPayments;
+
+  /// UC-43 step 3: none failed.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment failed in this period.'**
+  String get reportNoFailedPayments;
+
+  /// A payment the card's issuer declined.
+  ///
+  /// In en, this message translates to:
+  /// **'Declined'**
+  String get reportDeclined;
+
+  /// A payment the company failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment company failure'**
+  String get reportCompanyFailed;
+
+  /// UC-43 step 3: the PastDue and Suspended subscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Past due and suspended subscriptions'**
+  String get reportTroubled;
+
+  /// UC-43 step 3: none.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscription is past due or suspended.'**
+  String get reportNoTroubled;
+
+  /// UC-43 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'What is due'**
+  String get reportDue;
+
+  /// UC-43 step 4: a currency's figures.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bills {bills} · Renewals {renewals} · Total {total}'**
+  String reportDueTotals(String bills, String renewals, String total);
+
+  /// UC-43 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing is due in this period.'**
+  String get reportNothingDue;
+
+  /// UC-43 step 4: an open bill.
+  ///
+  /// In en, this message translates to:
+  /// **'Open bill'**
+  String get reportOpenBill;
+
+  /// UC-43 step 4: a renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Renewal of {product}'**
+  String reportRenewal(String product);
 }
 
 class _AppLocalizationsDelegate

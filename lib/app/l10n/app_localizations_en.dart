@@ -1842,4 +1842,69 @@ class AppLocalizationsEn extends AppLocalizations {
   String customerErasedOn(String date) {
     return 'Personal data deleted on $date.';
   }
+
+  @override
+  String get reportsTitle => 'Reports';
+
+  @override
+  String get reportCharged => 'Money in';
+
+  @override
+  String get reportByDay => 'By day';
+
+  @override
+  String get reportByMonth => 'By month';
+
+  @override
+  String reportPeriod(String from, String to) {
+    return '$from – $to';
+  }
+
+  @override
+  String reportChargedTotals(String charged, String refunded, String kept) {
+    return 'Charged $charged · Refunded $refunded · Kept $kept';
+  }
+
+  @override
+  String get reportNothingCharged => 'Nothing was charged in this period.';
+
+  @override
+  String get reportFailures => 'What failed';
+
+  @override
+  String get reportFailedPayments => 'Failed payments';
+
+  @override
+  String get reportNoFailedPayments => 'No payment failed in this period.';
+
+  @override
+  String get reportDeclined => 'Declined';
+
+  @override
+  String get reportCompanyFailed => 'Payment company failure';
+
+  @override
+  String get reportTroubled => 'Past due and suspended subscriptions';
+
+  @override
+  String get reportNoTroubled => 'No subscription is past due or suspended.';
+
+  @override
+  String get reportDue => 'What is due';
+
+  @override
+  String reportDueTotals(String bills, String renewals, String total) {
+    return 'Open bills $bills · Renewals $renewals · Total $total';
+  }
+
+  @override
+  String get reportNothingDue => 'Nothing is due in this period.';
+
+  @override
+  String get reportOpenBill => 'Open bill';
+
+  @override
+  String reportRenewal(String product) {
+    return 'Renewal of $product';
+  }
 }
