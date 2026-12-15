@@ -110,7 +110,7 @@ abstract class ScopeClient {
     expect(output.declaration, contains('_pathSegment(personId)'));
     expect(output.declaration, isNot(contains(_helper)));
     expect(output.part, contains(r'${_pathSegment(personId)}'));
-    expect(_helper.allMatches(output.part), hasLength(1));
+    expect(_helper.allMatches(output.part!), hasLength(1));
   });
 
   // The declaration's paths alone still need the helper, and it can only go in
@@ -130,6 +130,22 @@ final _options = Options().compose(_dio.options, '/api/scopes');
       expect(output.part, contains(_helper));
     },
   );
+
+  // A client whose every method swagger_parser writes directly against Dio
+  // has no retrofit part: its methods already encode their parameters.
+  test('GivenAClientLibraryWithoutAPart_WhenEncoded_ThenItIsUnchanged', () {
+    // Given
+    const direct = r'''
+final _path = "/api/sellers/" + Uri.encodeComponent(sellerId) + "/payments";
+''';
+
+    // When
+    final output = encodeClientLibrary(declaration: direct, part: null);
+
+    // Then
+    expect(output.declaration, direct);
+    expect(output.part, isNull);
+  });
 
   test('GivenAnEncodedClientLibrary_WhenEncodedAgain_ThenItIsUnchanged', () {
     // Given

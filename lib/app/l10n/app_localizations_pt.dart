@@ -1414,6 +1414,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get paymentFailed => 'Recusado';
 
   @override
+  String customerAreaRefund(String amount) {
+    return 'Reembolso de $amount';
+  }
+
+  @override
+  String get refundPending => 'Em confirmação';
+
+  @override
+  String get refundSucceeded => 'Reembolsado';
+
+  @override
+  String get refundFailed => 'Falhou';
+
+  @override
   String get customerChangePlan => 'Mudar plano';
 
   @override

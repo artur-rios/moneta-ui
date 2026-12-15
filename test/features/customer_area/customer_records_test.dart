@@ -44,7 +44,7 @@ Map<String, Object?> _subscription({
   'backupMethod': null,
 };
 
-Map<String, Object?> _bill() => {
+Map<String, Object?> _bill({List<Map<String, Object?>> refunds = const []}) => {
   'id': 'b-1',
   'subscriptionId': 's-1',
   'reason': 'Renewal',
@@ -69,6 +69,7 @@ Map<String, Object?> _bill() => {
       'cardLast4': '4242',
       'createdAt': '2027-03-10T12:00:00Z',
       'settledAt': '2027-03-10T12:00:00Z',
+      'refunds': refunds,
     },
   ],
 };
@@ -80,12 +81,18 @@ Map<String, Object?> _details({String? taxNumber}) => {
   'taxNumber': taxNumber,
 };
 
-FakeApi _api({List<Map<String, Object?>>? subscriptions}) => FakeApi()
+FakeApi _api({
+  List<Map<String, Object?>>? subscriptions,
+  Map<String, Object?>? bill,
+}) => FakeApi()
   ..on(
     'GET /api/customer-area/subscriptions',
     FakeResponse(200, envelope(subscriptions ?? [_subscription()])),
   )
-  ..on('GET /api/customer-area/bills', FakeResponse(200, envelope([_bill()])))
+  ..on(
+    'GET /api/customer-area/bills',
+    FakeResponse(200, envelope([bill ?? _bill()])),
+  )
   ..on(
     'GET /api/customer-area/details',
     FakeResponse(200, envelope(_details())),
@@ -216,6 +223,95 @@ void main() {
         find.descendant(
           of: bill,
           matching: find.text('3/10/2027 · Visa •••• 4242 · Succeeded'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given a refunded payment, when the area opens, then its refunds are shown under it',
+    (tester) async {
+      // UC-34 (FR-CA-05)
+      await _open(
+        tester,
+        _api(
+          bill: _bill(
+            refunds: [
+              {
+                'id': 'r-1',
+                'amount': 500,
+                'kind': 'Seller',
+                'state': 'Failed',
+                'createdAt': '2027-03-11T12:00:00Z',
+                'settledAt': '2027-03-11T12:00:00Z',
+              },
+              {
+                'id': 'r-2',
+                'amount': 800,
+                'kind': 'Seller',
+                'state': 'Succeeded',
+                'createdAt': '2027-03-12T12:00:00Z',
+                'settledAt': '2027-03-12T12:00:00Z',
+              },
+              {
+                'id': 'r-3',
+                'amount': 1000,
+                'kind': 'Seller',
+                'state': 'Pending',
+                'createdAt': '2027-03-13T12:00:00Z',
+                'settledAt': null,
+              },
+            ],
+          ),
+        ),
+      );
+
+      final bill = find.byKey(const Key('customer-bill-b-1'));
+      await tester.ensureVisible(bill);
+      for (final line in [
+        '3/11/2027 · Refund of R\$5.00 · Failed',
+        '3/12/2027 · Refund of R\$8.00 · Refunded',
+        '3/13/2027 · Refund of R\$10.00 · Being confirmed',
+      ]) {
+        expect(
+          find.descendant(of: bill, matching: find.text(line)),
+          findsOneWidget,
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'given a refunded payment, when the area opens in Portuguese, then its refund is shown in Portuguese',
+    (tester) async {
+      await _open(
+        tester,
+        _api(
+          bill: _bill(
+            refunds: [
+              {
+                'id': 'r-2',
+                'amount': 800,
+                'kind': 'Seller',
+                'state': 'Succeeded',
+                'createdAt': '2027-03-12T12:00:00Z',
+                'settledAt': '2027-03-12T12:00:00Z',
+              },
+            ],
+          ),
+        ),
+        locale: const Locale('pt', 'BR'),
+      );
+
+      final bill = find.byKey(const Key('customer-bill-b-1'));
+      await tester.ensureVisible(bill);
+      expect(
+        find.descendant(
+          of: bill,
+          matching: find.text(
+            '12/03/2027 · Reembolso de R\$\u00A08,00 · Reembolsado',
+          ),
         ),
         findsOneWidget,
       );

@@ -140,6 +140,17 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
                     method: payment.method?.toJson() ?? '',
                     cardBrand: payment.cardBrand,
                     cardLast4: payment.cardLast4,
+                    refunds: [
+                      for (final refund
+                          in payment.refunds ??
+                              const <api.CustomerRefundView>[])
+                        if (refund.createdAt != null)
+                          CustomerRefund(
+                            amount: refund.amount ?? 0,
+                            state: refund.state?.toJson() ?? '',
+                            createdAt: refund.createdAt!,
+                          ),
+                    ],
                   ),
             ],
           ),

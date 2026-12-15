@@ -26,11 +26,16 @@ String encodePathParameters(String source) {
 
 /// [encodePathParameters] for one client library: its [declaration] and its
 /// retrofit [part], which share one library scope, so the helper is added once,
-/// to the part.
-({String declaration, String part}) encodeClientLibrary({
+/// to the part. A client whose methods are all written directly against Dio has
+/// no [part]: it is encoded alone.
+({String declaration, String? part}) encodeClientLibrary({
   required String declaration,
-  required String part,
+  required String? part,
 }) {
+  if (part == null) {
+    return (declaration: encodePathParameters(declaration), part: null);
+  }
+
   final (encodedDeclaration, declarationWrapped) = _encode(declaration);
   final (encodedPart, partWrapped) = _encode(part);
 

@@ -2463,6 +2463,30 @@ abstract class AppLocalizations {
   /// **'Failed'**
   String get paymentFailed;
 
+  /// A refund under its payment in the customer area.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund of {amount}'**
+  String customerAreaRefund(String amount);
+
+  /// A refund the payment company has not confirmed yet.
+  ///
+  /// In en, this message translates to:
+  /// **'Being confirmed'**
+  String get refundPending;
+
+  /// A refund whose money was returned.
+  ///
+  /// In en, this message translates to:
+  /// **'Refunded'**
+  String get refundSucceeded;
+
+  /// A refund the payment company could not make.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed'**
+  String get refundFailed;
+
   /// Opens the dialog to change a subscription's price or seats, and its title.
   ///
   /// In en, this message translates to:
