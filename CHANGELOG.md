@@ -134,3 +134,7 @@ All notable changes to this project are documented here. The format follows
 - Receipts in the customer area (UC-36, moneta-docs#40): a paid bill with a receipt offers "Receipt no. N", which opens
   the receipt as of payment: the day paid, the seller and the customer with their tax numbers, the lines, the total and
   the card.
+- Customers in the seller area (UC-40, moneta-docs#41): every member searches the seller's customers by part of their
+  email, name or reference and opens one, with their subscriptions and their bills' payments and refunds. An Owner or
+  Admin refunds a payment from there, in full or in part (UC-34), and downloads the customer's data as one JSON file on
+  their request.

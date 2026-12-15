@@ -2,7 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'app_subscription_view.dart';
+import '../../app_customers/models/app_subscription_view.dart';
 
 part 'app_subscription_view_data_output_request.g.dart';
 

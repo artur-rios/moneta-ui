@@ -3020,6 +3020,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The card could not be removed right now. Try again later.'**
   String get customerMethodRemoveUnavailable;
+
+  /// UC-40: the seller area's customers page.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers'**
+  String get customersTitle;
+
+  /// UC-40 step 1: the search field.
+  ///
+  /// In en, this message translates to:
+  /// **'Search by email, name or reference'**
+  String get customersSearch;
+
+  /// UC-40 step 2: a search that found none.
+  ///
+  /// In en, this message translates to:
+  /// **'No customers found.'**
+  String get customersNone;
+
+  /// A customer whose personal data was deleted (UC-41).
+  ///
+  /// In en, this message translates to:
+  /// **'Erased customer'**
+  String get customerErased;
+
+  /// The seller app's reference for a customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference {reference}'**
+  String customerReference(String reference);
+
+  /// When the customer was created.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {date}'**
+  String customerSince(String date);
+
+  /// UC-40 step 4: downloads everything kept about the customer (FR-CU-05).
+  ///
+  /// In en, this message translates to:
+  /// **'Export data'**
+  String get customerExport;
+
+  /// UC-40 step 4: the export downloaded.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer\'s data was downloaded.'**
+  String get customerExported;
+
+  /// UC-40 step 3: the customer page's subscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscriptions'**
+  String get customerSubscriptions;
+
+  /// UC-40 step 3: a customer without subscriptions.
+  ///
+  /// In en, this message translates to:
+  /// **'No subscriptions.'**
+  String get customerNoSubscriptions;
+
+  /// UC-40 step 3: the customer page's bills.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get customerBills;
+
+  /// UC-40 step 3: a customer without bills.
+  ///
+  /// In en, this message translates to:
+  /// **'No bills.'**
+  String get customerNoBills;
+
+  /// UC-34 step 1: refunds a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get refundPayment;
+
+  /// UC-34 step 2: what remains to refund.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to {amount} can be refunded.'**
+  String refundRemaining(String amount);
+
+  /// UC-34 step 2: the amount field.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount ({currency})'**
+  String refundAmount(String currency);
+
+  /// UC-34 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount above zero and no more than what remains.'**
+  String get refundAmountInvalid;
+
+  /// UC-34 step 4: the company returned the money.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment was refunded.'**
+  String get refundDone;
+
+  /// UC-34 step 4: the company confirms it later.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment company is confirming the refund.'**
+  String get refundProcessing;
+
+  /// UC-34 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment company could not be reached; nothing was refunded. Try again later.'**
+  String get refundUnavailable;
 }
 
 class _AppLocalizationsDelegate

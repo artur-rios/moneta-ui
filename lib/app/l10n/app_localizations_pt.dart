@@ -1763,6 +1763,74 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get customerMethodRemoveUnavailable =>
       'Não foi possível remover o cartão agora. Tente novamente mais tarde.';
+
+  @override
+  String get customersTitle => 'Clientes';
+
+  @override
+  String get customersSearch => 'Buscar por e-mail, nome ou referência';
+
+  @override
+  String get customersNone => 'Nenhum cliente encontrado.';
+
+  @override
+  String get customerErased => 'Cliente apagado';
+
+  @override
+  String customerReference(String reference) {
+    return 'Referência $reference';
+  }
+
+  @override
+  String customerSince(String date) {
+    return 'Desde $date';
+  }
+
+  @override
+  String get customerExport => 'Exportar dados';
+
+  @override
+  String get customerExported => 'Os dados do cliente foram baixados.';
+
+  @override
+  String get customerSubscriptions => 'Assinaturas';
+
+  @override
+  String get customerNoSubscriptions => 'Nenhuma assinatura.';
+
+  @override
+  String get customerBills => 'Cobranças';
+
+  @override
+  String get customerNoBills => 'Nenhuma cobrança.';
+
+  @override
+  String get refundPayment => 'Reembolsar';
+
+  @override
+  String refundRemaining(String amount) {
+    return 'Até $amount pode ser reembolsado.';
+  }
+
+  @override
+  String refundAmount(String currency) {
+    return 'Valor ($currency)';
+  }
+
+  @override
+  String get refundAmountInvalid =>
+      'Informe um valor acima de zero e até o que resta.';
+
+  @override
+  String get refundDone => 'O pagamento foi reembolsado.';
+
+  @override
+  String get refundProcessing =>
+      'A empresa de pagamento está confirmando o reembolso.';
+
+  @override
+  String get refundUnavailable =>
+      'Não foi possível falar com a empresa de pagamento; nada foi reembolsado. Tente novamente mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

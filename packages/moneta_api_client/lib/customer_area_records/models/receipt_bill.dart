@@ -2,7 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'bill_reason.dart';
+import '../../app_customers/models/bill_reason.dart';
 import 'receipt_line.dart';
 
 part 'receipt_bill.g.dart';
