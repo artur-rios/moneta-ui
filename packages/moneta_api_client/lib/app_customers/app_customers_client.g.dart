@@ -26,6 +26,170 @@ class _AppCustomersClient extends AppCustomersClient {
   final ParseErrorLogger? errorLogger;
 
   @override
+  Future<AppCustomerViewIReadOnlyListDataOutput$Response> appCustomersFind({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? email,
+    String? reference,
+  }) async {
+    final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
+    final queryParameters = <String, dynamic>{
+      r'email': email,
+      r'reference': reference,
+    };
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options =
+        _setStreamType<AppCustomerViewIReadOnlyListDataOutput$Response>(
+          Options(method: 'GET', headers: _headers, extra: _extra)
+              .compose(
+                _dio.options,
+                '/api/v1/customers',
+                queryParameters: queryParameters,
+                data: _data,
+                cancelToken: cancelToken,
+              )
+              .copyWith(
+                baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl),
+              ),
+        );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late AppCustomerViewIReadOnlyListDataOutput$Response _value;
+    try {
+      _value = AppCustomerViewIReadOnlyListDataOutput$Response.fromJson(
+        _result.data!,
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<AppCustomerViewDataOutput$Response> appCustomersCreate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required CreateAppCustomerCommand body,
+  }) async {
+    final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'Content-Type': 'application/json',
+    };
+    _headers.removeWhere((k, v) => v == null);
+    final _data = <String, dynamic>{};
+    _data.addAll(body.toJson());
+    final _options = _setStreamType<AppCustomerViewDataOutput$Response>(
+      Options(
+            method: 'POST',
+            headers: _headers,
+            extra: _extra,
+            contentType: 'application/json',
+          )
+          .compose(
+            _dio.options,
+            '/api/v1/customers',
+            queryParameters: queryParameters,
+            data: _data,
+            cancelToken: cancelToken,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late AppCustomerViewDataOutput$Response _value;
+    try {
+      _value = AppCustomerViewDataOutput$Response.fromJson(_result.data!);
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
+  Future<AppCustomerRecordsViewDataOutput$Response> appCustomersGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _extra = <String, dynamic>{};
+    _extra.addAll(extra);
+    final queryParameters = <String, dynamic>{};
+    queryParameters.removeWhere((k, v) => v == null);
+    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    _headers.removeWhere((k, v) => v == null);
+    const Map<String, dynamic>? _data = null;
+    final _options = _setStreamType<AppCustomerRecordsViewDataOutput$Response>(
+      Options(method: 'GET', headers: _headers, extra: _extra)
+          .compose(
+            _dio.options,
+            '/api/v1/customers/${_pathSegment(id)}',
+            queryParameters: queryParameters,
+            data: _data,
+            cancelToken: cancelToken,
+          )
+          .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
+    );
+    final _result = await _dio.fetch<Map<String, Object?>>(_options);
+    late AppCustomerRecordsViewDataOutput$Response _value;
+    try {
+      _value = AppCustomerRecordsViewDataOutput$Response.fromJson(
+        _result.data!,
+      );
+    } on Object catch (e, s) {
+      errorLogger?.logError(e, s, _options, response: _result);
+      rethrow;
+    }
+    return _value;
+  }
+
+  @override
   Future<AppSessionLinkViewDataOutput$Response> appCustomersCreateSessionLink({
     Map<String, Object?> extra = const {
       "openapi.security": [

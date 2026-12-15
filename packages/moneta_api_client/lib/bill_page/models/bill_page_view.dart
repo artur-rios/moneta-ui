@@ -2,9 +2,9 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import '../../app_subscriptions/models/subscription_state.dart';
-import 'app_bill_line.dart';
-import 'bill_state.dart';
+import '../../app_customers/models/app_bill_line.dart';
+import '../../app_customers/models/bill_state.dart';
+import '../../app_customers/models/subscription_state.dart';
 
 part 'bill_page_view.g.dart';
 

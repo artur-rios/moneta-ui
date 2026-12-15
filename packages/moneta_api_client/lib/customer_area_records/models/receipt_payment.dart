@@ -2,7 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'payment_kind.dart';
+import '../../app_customers/models/payment_kind.dart';
 
 part 'receipt_payment.g.dart';
 

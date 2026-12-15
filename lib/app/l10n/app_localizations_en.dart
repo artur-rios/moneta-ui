@@ -1756,4 +1756,72 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customerMethodRemoveUnavailable =>
       'The card could not be removed right now. Try again later.';
+
+  @override
+  String get customersTitle => 'Customers';
+
+  @override
+  String get customersSearch => 'Search by email, name or reference';
+
+  @override
+  String get customersNone => 'No customers found.';
+
+  @override
+  String get customerErased => 'Erased customer';
+
+  @override
+  String customerReference(String reference) {
+    return 'Reference $reference';
+  }
+
+  @override
+  String customerSince(String date) {
+    return 'Since $date';
+  }
+
+  @override
+  String get customerExport => 'Export data';
+
+  @override
+  String get customerExported => 'The customer\'s data was downloaded.';
+
+  @override
+  String get customerSubscriptions => 'Subscriptions';
+
+  @override
+  String get customerNoSubscriptions => 'No subscriptions.';
+
+  @override
+  String get customerBills => 'Bills';
+
+  @override
+  String get customerNoBills => 'No bills.';
+
+  @override
+  String get refundPayment => 'Refund';
+
+  @override
+  String refundRemaining(String amount) {
+    return 'Up to $amount can be refunded.';
+  }
+
+  @override
+  String refundAmount(String currency) {
+    return 'Amount ($currency)';
+  }
+
+  @override
+  String get refundAmountInvalid =>
+      'Enter an amount above zero and no more than what remains.';
+
+  @override
+  String get refundDone => 'The payment was refunded.';
+
+  @override
+  String get refundProcessing =>
+      'The payment company is confirming the refund.';
+
+  @override
+  String get refundUnavailable =>
+      'The payment company could not be reached; nothing was refunded. Try again later.';
 }

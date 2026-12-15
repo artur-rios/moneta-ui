@@ -2,8 +2,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../app_customers/models/subscription_state.dart';
 import '../../app_products/models/price_interval.dart';
-import '../../app_subscriptions/models/subscription_state.dart';
 import '../../customer_area_methods/models/customer_method_view.dart';
 import 'customer_scheduled_change_view.dart';
 

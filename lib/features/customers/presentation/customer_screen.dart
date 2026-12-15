@@ -1,0 +1,329 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/l10n/app_localizations.dart';
+import '../../../app/responsive_page.dart';
+import '../../../shared/billing_states.dart';
+import '../../../shared/dates.dart';
+import '../../../shared/money.dart';
+import '../../../shared/save_file.dart';
+import '../../../shared/session/sellers.dart';
+import '../data/api_customers_repository.dart';
+import '../domain/customers.dart';
+
+/// A customer's page (UC-40 step 3).
+final customerPageProvider = FutureProvider.autoDispose
+    .family<CustomerPage, ({String sellerId, String customerId})>(
+      (ref, ids) => ref
+          .watch(customersRepositoryProvider)
+          .customer(ids.sellerId, ids.customerId),
+    );
+
+/// Whether [membership] may refund payments and export customers: an Owner or Admin of an active seller.
+bool canActOnCustomers(SellerMembership? membership) =>
+    membership != null &&
+    membership.active &&
+    (membership.role == SellerRole.owner ||
+        membership.role == SellerRole.admin);
+
+/// UC-40 step 3: a customer's details, subscriptions, and bills with their payments and refunds. An Owner or Admin
+/// refunds a payment from here (UC-34) and exports the customer's data on their request (step 4).
+class CustomerScreen extends ConsumerWidget {
+  const CustomerScreen({
+    required this.sellerId,
+    required this.customerId,
+    super.key,
+  });
+
+  final String sellerId;
+  final String customerId;
+
+  ({String sellerId, String customerId}) get _ids =>
+      (sellerId: sellerId, customerId: customerId);
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toString();
+    final membership = switch (ref.watch(mySellersProvider)) {
+      AsyncData(:final value) =>
+        value.where((seller) => seller.id == sellerId).firstOrNull,
+      _ => null,
+    };
+    final canAct = canActOnCustomers(membership);
+
+    return ResponsivePage(
+      children: [
+        switch (ref.watch(customerPageProvider(_ids))) {
+          AsyncData(value: final page) => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                page.customer.name ??
+                    page.customer.email ??
+                    l10n.customerErased,
+                style: text.headlineMedium,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                [
+                  ?page.customer.email,
+                  page.customer.billingCountry,
+                  ?page.taxNumber,
+                  if (page.customer.reference case final reference?)
+                    l10n.customerReference(reference),
+                ].join(' · '),
+              ),
+              if (canAct) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: OutlinedButton.icon(
+                    key: const Key('customer-export'),
+                    icon: const Icon(Icons.download),
+                    onPressed: () => unawaited(_export(context, ref)),
+                    label: Text(l10n.customerExport),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              Text(l10n.customerSubscriptions, style: text.titleMedium),
+              if (page.subscriptions.isEmpty)
+                Text(l10n.customerNoSubscriptions),
+              for (final subscription in page.subscriptions)
+                Text(
+                  '${subscription.productName} · '
+                  '${subscriptionStateLabel(l10n, subscription.state)}',
+                  key: Key('customer-subscription-${subscription.id}'),
+                ),
+              const SizedBox(height: 16),
+              Text(l10n.customerBills, style: text.titleMedium),
+              if (page.bills.isEmpty) Text(l10n.customerNoBills),
+              for (final bill in page.bills)
+                Card(
+                  key: Key('customer-page-bill-${bill.id}'),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${formatMoney(bill.total, bill.currency, locale)} · '
+                          '${billStateLabel(l10n, bill.state)}',
+                          style: text.titleSmall,
+                        ),
+                        Text(
+                          l10n.customerAreaBillDue(
+                            formatDate(bill.dueAt, locale),
+                          ),
+                        ),
+                        for (final payment in bill.payments) ...[
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  [
+                                    formatDate(payment.createdAt, locale),
+                                    formatMoney(
+                                      payment.amount,
+                                      bill.currency,
+                                      locale,
+                                    ),
+                                    if (payment.cardLast4 case final last4?)
+                                      '•••• $last4',
+                                    paymentStateLabel(l10n, payment.state),
+                                  ].join(' · '),
+                                ),
+                              ),
+                              if (canAct &&
+                                  payment.refundable > 0 &&
+                                  !payment.refundPending)
+                                TextButton(
+                                  key: Key('refund-${payment.id}'),
+                                  onPressed: () => unawaited(
+                                    _refund(context, ref, bill, payment),
+                                  ),
+                                  child: Text(l10n.refundPayment),
+                                ),
+                            ],
+                          ),
+                          for (final refund in payment.refunds)
+                            Text(
+                              [
+                                formatDate(refund.createdAt, locale),
+                                l10n.customerAreaRefund(
+                                  formatMoney(
+                                    refund.amount,
+                                    bill.currency,
+                                    locale,
+                                  ),
+                                ),
+                                refundStateLabel(l10n, refund.state),
+                              ].join(' · '),
+                            ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          AsyncError() => Text(l10n.requestUnavailable),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ],
+    );
+  }
+
+  /// Step 4 (FR-CU-05): the customer's data, downloaded as one JSON file to hand them.
+  Future<void> _export(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final save = ref.read(saveFileProvider);
+    final json = await ref
+        .read(customersRepositoryProvider)
+        .export(sellerId, customerId);
+    if (json == null) {
+      messenger.showSnackBar(SnackBar(content: Text(l10n.requestUnavailable)));
+      return;
+    }
+    await save('customer-$customerId.json', json, 'application/json');
+    messenger.showSnackBar(SnackBar(content: Text(l10n.customerExported)));
+  }
+
+  /// UC-34: refunds the payment, in full or in part, after the member confirms the amount.
+  Future<void> _refund(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerPageBill bill,
+    CustomerPagePayment payment,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final amount = await showDialog<int>(
+      context: context,
+      builder: (_) => RefundDialog(currency: bill.currency, payment: payment),
+    );
+    if (amount == null) {
+      return;
+    }
+    final outcome = await ref
+        .read(customersRepositoryProvider)
+        .refund(
+          sellerId,
+          payment.id,
+          amount: amount == payment.refundable ? null : amount,
+        );
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (outcome) {
+          RefundDone() => l10n.refundDone,
+          RefundProcessing() => l10n.refundProcessing,
+          RefundRefused(:final message) => message,
+          RefundUnavailable() => l10n.refundUnavailable,
+        }),
+      ),
+    );
+    ref.invalidate(customerPageProvider(_ids));
+  }
+}
+
+/// UC-34 step 2: how much of the payment to refund, whatever remains by default.
+class RefundDialog extends StatefulWidget {
+  const RefundDialog({
+    required this.currency,
+    required this.payment,
+    super.key,
+  });
+
+  final String currency;
+  final CustomerPagePayment payment;
+
+  @override
+  State<RefundDialog> createState() => _RefundDialogState();
+}
+
+class _RefundDialogState extends State<RefundDialog> {
+  late final _field = TextEditingController(
+    text: _decimal(widget.payment.refundable),
+  );
+  String? _error;
+
+  /// Two decimal places: every currency Moneta sells in (BRL, USD) has them.
+  static String _decimal(int minor) =>
+      '${minor ~/ 100}.${(minor % 100).toString().padLeft(2, '0')}';
+
+  static int? _minor(String text) {
+    final match = RegExp(r'^(\d+)(?:[.,](\d{1,2}))?$').firstMatch(text.trim());
+    if (match == null) {
+      return null;
+    }
+    final cents = (match.group(2) ?? '').padRight(2, '0');
+    return int.parse(match.group(1)!) * 100 + int.parse(cents);
+  }
+
+  @override
+  void dispose() {
+    _field.dispose();
+    super.dispose();
+  }
+
+  void _confirm() {
+    final l10n = AppLocalizations.of(context);
+    final amount = _minor(_field.text);
+    if (amount == null || amount <= 0 || amount > widget.payment.refundable) {
+      setState(() => _error = l10n.refundAmountInvalid);
+      return;
+    }
+    Navigator.of(context).pop(amount);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final locale = Localizations.localeOf(context).toString();
+    return AlertDialog(
+      title: Text(l10n.refundPayment),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            l10n.refundRemaining(
+              formatMoney(widget.payment.refundable, widget.currency, locale),
+            ),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            key: const Key('refund-amount'),
+            controller: _field,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+            inputFormatters: [
+              FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')),
+            ],
+            decoration: InputDecoration(
+              labelText: l10n.refundAmount(widget.currency),
+              errorText: _error,
+            ),
+            onSubmitted: (_) => _confirm(),
+          ),
+        ],
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(MaterialLocalizations.of(context).cancelButtonLabel),
+        ),
+        FilledButton(
+          key: const Key('refund-confirm'),
+          onPressed: _confirm,
+          child: Text(l10n.refundPayment),
+        ),
+      ],
+    );
+  }
+}

@@ -2,7 +2,7 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import 'app_refund_view.dart';
+import '../../seller_customers/models/app_refund_view.dart';
 
 part 'refund_command_output.g.dart';
 

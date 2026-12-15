@@ -2,8 +2,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import '../../app_subscriptions/models/app_subscription_view.dart';
-import 'app_bill_view.dart';
+import '../../app_customers/models/app_bill_view.dart';
+import '../../app_customers/models/app_subscription_view.dart';
 
 part 'subscription_change_command_output.g.dart';
 

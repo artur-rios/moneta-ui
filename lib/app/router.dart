@@ -10,6 +10,8 @@ import '../features/customer_area/presentation/add_card_screen.dart';
 import '../features/customer_area/presentation/customer_area_screen.dart';
 import '../features/customer_area/presentation/customer_link_screen.dart';
 import '../features/customer_area/presentation/customer_sign_in_screen.dart';
+import '../features/customers/presentation/customer_screen.dart';
+import '../features/customers/presentation/customers_screen.dart';
 import '../features/integrations/presentation/deliveries_screen.dart';
 import '../features/integrations/presentation/integrations_screen.dart';
 import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
@@ -167,6 +169,18 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sellers/:sellerId/members',
         builder: (context, state) =>
             TeamScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/customers',
+        builder: (context, state) =>
+            CustomersScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/customers/:customerId',
+        builder: (context, state) => CustomerScreen(
+          sellerId: state.pathParameters['sellerId']!,
+          customerId: state.pathParameters['customerId']!,
+        ),
       ),
     ],
     errorBuilder: (context, state) => const NotFoundScreen(),

@@ -2,10 +2,10 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../app_customers/models/payment_failure_kind.dart';
+import '../../app_customers/models/payment_kind.dart';
+import '../../app_customers/models/payment_state.dart';
 import 'customer_refund_view.dart';
-import 'payment_failure_kind.dart';
-import 'payment_kind.dart';
-import 'payment_state.dart';
 
 part 'customer_payment_view.g.dart';
 
