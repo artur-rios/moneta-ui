@@ -23,6 +23,8 @@ CustomerBillView _$CustomerBillViewFromJson(Map<String, dynamic> json) {
       'lines',
       'payments',
       'payable',
+      'receiptId',
+      'receiptNumber',
     ],
     disallowNullValues: const [
       'id',
@@ -51,6 +53,8 @@ CustomerBillView _$CustomerBillViewFromJson(Map<String, dynamic> json) {
         ?.map((e) => CustomerPaymentView.fromJson(e as Map<String, dynamic>))
         .toList(),
     payable: json['payable'] as bool?,
+    receiptId: json['receiptId'] as String?,
+    receiptNumber: CustomerBillView._read_receiptNumber(json['receiptNumber']),
   );
 }
 
@@ -69,4 +73,8 @@ Map<String, dynamic> _$CustomerBillViewToJson(CustomerBillView instance) =>
       'lines': ?instance.lines?.map((e) => e.toJson()).toList(),
       'payments': ?instance.payments?.map((e) => e.toJson()).toList(),
       'payable': ?instance.payable,
+      'receiptId': ?instance.receiptId,
+      'receiptNumber': ?CustomerBillView._write_receiptNumber(
+        instance.receiptNumber,
+      ),
     };

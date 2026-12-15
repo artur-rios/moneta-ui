@@ -1423,6 +1423,40 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refundFailed => 'Failed';
 
   @override
+  String receiptNumber(int number) {
+    return 'Receipt no. $number';
+  }
+
+  @override
+  String receiptPaidOn(String date) {
+    return 'Paid on $date';
+  }
+
+  @override
+  String receiptParty(String name, String taxNumber) {
+    return '$name · tax number $taxNumber';
+  }
+
+  @override
+  String receiptLine(String description, int quantity, String amount) {
+    return '$description × $quantity: $amount';
+  }
+
+  @override
+  String receiptTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String receiptPaidWith(String card) {
+    return 'Paid with $card';
+  }
+
+  @override
+  String get receiptUnavailable =>
+      'The receipt could not be loaded. Try again later.';
+
+  @override
   String get customerChangePlan => 'Change plan';
 
   @override

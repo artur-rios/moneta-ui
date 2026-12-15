@@ -29,6 +29,8 @@ class CustomerBillView {
     this.lines,
     this.payments,
     this.payable,
+    this.receiptId,
+    this.receiptNumber,
   });
 
   factory CustomerBillView.fromJson(Map<String, Object?> json) =>
@@ -105,6 +107,16 @@ class CustomerBillView {
   @JsonKey(disallowNullValue: true, includeIfNull: false)
   final bool? payable;
 
+  @JsonKey(includeIfNull: false)
+  final String? receiptId;
+
+  @JsonKey(
+    includeIfNull: false,
+    fromJson: CustomerBillView._read_receiptNumber,
+    toJson: CustomerBillView._write_receiptNumber,
+  )
+  final int? receiptNumber;
+
   static BillReason? _read_reason(Object? value) =>
       value == null ? null : BillReason.fromJson(value);
 
@@ -142,6 +154,10 @@ class CustomerBillView {
 
   static Object? _write_periodEnd(DateTime? value) =>
       value?.toUtc().toIso8601String();
+
+  static int? _read_receiptNumber(Object? value) => value as int?;
+
+  static Object? _write_receiptNumber(int? value) => value;
 
   Map<String, Object?> toJson() => _$CustomerBillViewToJson(this);
 }

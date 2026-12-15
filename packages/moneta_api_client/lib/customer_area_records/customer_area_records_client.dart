@@ -33,6 +33,8 @@ import 'models/customer_details_view_data_output_response.dart'
     show CustomerDetailsViewDataOutput$Response;
 import 'models/customer_price_option_i_read_only_list_data_output_response.dart'
     show CustomerPriceOptionIReadOnlyListDataOutput$Response;
+import 'models/customer_receipt_view_data_output_response.dart'
+    show CustomerReceiptViewDataOutput$Response;
 import 'models/customer_subscription_view_i_read_only_list_data_output_response.dart'
     show CustomerSubscriptionViewIReadOnlyListDataOutput$Response;
 import 'models/pay_customer_bill_command.dart' show PayCustomerBillCommand;
@@ -157,6 +159,60 @@ abstract class CustomerAreaRecordsClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+  });
+  Future<CustomerReceiptViewDataOutput$Response>
+  _customerAreaRecordsReceiptWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/receipts/" + _pathSegment(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return CustomerReceiptViewDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// One of the customer's receipts, as of payment (UC-36 step 2, FR-CA-05).
+  @GET('/api/customer-area/receipts/{id}')
+  Future<CustomerReceiptViewDataOutput$Response> customerAreaRecordsReceipt({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
   });
   Future<CustomerPriceOptionIReadOnlyListDataOutput$Response>
   _customerAreaRecordsPricesWithOptions({
@@ -688,6 +744,39 @@ class _CustomerAreaRecordsClientWithOptions extends _CustomerAreaRecordsClient {
             extra: extra,
             cancelToken: cancelToken,
             options: options,
+          );
+  }
+
+  @override
+  Future<CustomerReceiptViewDataOutput$Response> customerAreaRecordsReceipt({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.customerAreaRecordsReceipt(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _customerAreaRecordsReceiptWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
           );
   }
 

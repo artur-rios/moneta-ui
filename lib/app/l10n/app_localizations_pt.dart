@@ -1428,6 +1428,40 @@ class AppLocalizationsPt extends AppLocalizations {
   String get refundFailed => 'Falhou';
 
   @override
+  String receiptNumber(int number) {
+    return 'Recibo nº $number';
+  }
+
+  @override
+  String receiptPaidOn(String date) {
+    return 'Pago em $date';
+  }
+
+  @override
+  String receiptParty(String name, String taxNumber) {
+    return '$name · CPF/CNPJ $taxNumber';
+  }
+
+  @override
+  String receiptLine(String description, int quantity, String amount) {
+    return '$description × $quantity: $amount';
+  }
+
+  @override
+  String receiptTotal(String amount) {
+    return 'Total: $amount';
+  }
+
+  @override
+  String receiptPaidWith(String card) {
+    return 'Pago com $card';
+  }
+
+  @override
+  String get receiptUnavailable =>
+      'Não foi possível carregar o recibo. Tente novamente mais tarde.';
+
+  @override
   String get customerChangePlan => 'Mudar plano';
 
   @override
