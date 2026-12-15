@@ -116,6 +116,20 @@ class ApiCustomersRepository implements CustomersRepository {
   }
 
   @override
+  Future<String?> erase(String sellerId, String customerId) async {
+    try {
+      await _api.sellerCustomers.sellerCustomersErase(
+        sellerId: sellerId,
+        id: customerId,
+      );
+      return null;
+    } on Object catch (error) {
+      final failure = ApiFailure.from(error);
+      return failure.errors.isEmpty ? '' : failure.errors.join('\n');
+    }
+  }
+
+  @override
   Future<RefundOutcome> refund(
     String sellerId,
     String paymentId, {

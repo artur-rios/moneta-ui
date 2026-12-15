@@ -138,3 +138,5 @@ All notable changes to this project are documented here. The format follows
   email, name or reference and opens one, with their subscriptions and their bills' payments and refunds. An Owner or
   Admin refunds a payment from there, in full or in part (UC-34), and downloads the customer's data as one JSON file on
   their request.
+- Deleting a customer's personal data (UC-41, moneta-docs#42): an Owner or Admin deletes it from the customer's page,
+  on their request, after a confirmation that says what goes and what is kept. An erased customer's page says when.

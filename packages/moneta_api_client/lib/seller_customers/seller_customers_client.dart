@@ -3,11 +3,21 @@
 import 'package:dio/dio.dart'
     show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, GET, ParseErrorLogger, Path, Query;
+    show
+        RestApi,
+        Extras,
+        CancelRequest,
+        GET,
+        POST,
+        ParseErrorLogger,
+        Path,
+        Query;
 
 import 'models/customer_export.dart' show CustomerExport;
 import 'models/seller_customer_detail_view_data_output_response.dart'
     show SellerCustomerDetailViewDataOutput$Response;
+import 'models/seller_customer_view_data_output_response.dart'
+    show SellerCustomerViewDataOutput$Response;
 import 'models/seller_customer_view_i_read_only_list_data_output_response.dart'
     show SellerCustomerViewIReadOnlyListDataOutput$Response;
 
@@ -200,6 +210,70 @@ abstract class SellerCustomersClient {
     @Path('sellerId') required String sellerId,
     @Path('id') required String id,
   });
+  Future<SellerCustomerViewDataOutput$Response>
+  _sellerCustomersEraseWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/sellers/" +
+          _pathSegment(sellerId) +
+          "/customers/" +
+          _pathSegment(id) +
+          "/erase",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return SellerCustomerViewDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Deletes the customer's personal data, on their request (UC-41): their subscriptions canceled at once, their
+  /// saved methods removed at the companies, and their name, email, tax number and reference erased; their bills,
+  /// payments, refunds and receipts are kept until their retention ends. The app gets `customer.deleted`. 403
+  /// for a Viewer (AF-01) or a suspended seller; 404 for another seller's customer (AF-04); 409 when already deleted
+  /// (AF-02) or while a payment of theirs is being confirmed; 503 when it could not be saved.
+  @POST('/api/sellers/{sellerId}/customers/{id}/erase')
+  Future<SellerCustomerViewDataOutput$Response> sellerCustomersErase({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('sellerId') required String sellerId,
+    @Path('id') required String id,
+  });
 }
 
 class _SellerCustomersClientWithOptions extends _SellerCustomersClient {
@@ -306,6 +380,42 @@ class _SellerCustomersClientWithOptions extends _SellerCustomersClient {
             id: id,
           )
         : _sellerCustomersExportWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
+          );
+  }
+
+  @override
+  Future<SellerCustomerViewDataOutput$Response> sellerCustomersErase({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String sellerId,
+    required String id,
+  }) {
+    return options == null
+        ? super.sellerCustomersErase(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            sellerId: sellerId,
+            id: id,
+          )
+        : _sellerCustomersEraseWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

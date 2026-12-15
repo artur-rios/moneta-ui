@@ -167,4 +167,7 @@ abstract interface class CustomersRepository {
     String paymentId, {
     int? amount,
   });
+
+  /// Deletes the customer's personal data, on their request (UC-41): null once done, else why not ('' when unreachable).
+  Future<String?> erase(String sellerId, String customerId);
 }

@@ -1824,4 +1824,22 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get refundUnavailable =>
       'The payment company could not be reached; nothing was refunded. Try again later.';
+
+  @override
+  String get customerErase => 'Delete personal data';
+
+  @override
+  String get customerEraseTitle => 'Delete this customer\'s personal data?';
+
+  @override
+  String get customerEraseBody =>
+      'Do this only on the customer\'s request. Their subscriptions are canceled at once, their saved cards removed, and their name, email, tax number and reference erased. Their bills, payments, refunds and receipts are kept for as long as tax law requires. This cannot be undone.';
+
+  @override
+  String get customerErasedDone => 'The customer\'s personal data was deleted.';
+
+  @override
+  String customerErasedOn(String date) {
+    return 'Personal data deleted on $date.';
+  }
 }

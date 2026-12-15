@@ -1831,6 +1831,25 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get refundUnavailable =>
       'Não foi possível falar com a empresa de pagamento; nada foi reembolsado. Tente novamente mais tarde.';
+
+  @override
+  String get customerErase => 'Apagar dados pessoais';
+
+  @override
+  String get customerEraseTitle => 'Apagar os dados pessoais deste cliente?';
+
+  @override
+  String get customerEraseBody =>
+      'Faça isso apenas a pedido do cliente. As assinaturas dele são canceladas na hora, os cartões salvos removidos, e o nome, e-mail, CPF ou CNPJ e referência apagados. As cobranças, pagamentos, reembolsos e recibos ficam guardados pelo tempo que a lei fiscal exige. Não é possível desfazer.';
+
+  @override
+  String get customerErasedDone =>
+      'Os dados pessoais do cliente foram apagados.';
+
+  @override
+  String customerErasedOn(String date) {
+    return 'Dados pessoais apagados em $date.';
+  }
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
