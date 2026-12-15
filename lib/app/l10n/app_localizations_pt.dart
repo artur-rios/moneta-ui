@@ -1916,6 +1916,67 @@ class AppLocalizationsPt extends AppLocalizations {
   String reportRenewal(String product) {
     return 'Renovação de $product';
   }
+
+  @override
+  String get historyTitle => 'Histórico de alterações';
+
+  @override
+  String get historyAllKinds => 'Todos os registros';
+
+  @override
+  String get historyEveryone => 'Todos';
+
+  @override
+  String get historyAnyTime => 'Qualquer data';
+
+  @override
+  String get historyEmpty => 'Nenhuma alteração encontrada.';
+
+  @override
+  String get historyMore =>
+      'Só as 200 alterações mais recentes são mostradas; refine os filtros para ver as anteriores.';
+
+  @override
+  String get historyBefore => 'Antes';
+
+  @override
+  String get historyAfter => 'Depois';
+
+  @override
+  String get historyActorUnknown => 'Admin da plataforma ou ex-membro';
+
+  @override
+  String get historyKindPaymentAccount => 'Conta de pagamento';
+
+  @override
+  String get historyKindMember => 'Membro';
+
+  @override
+  String get historyKindProduct => 'Produto';
+
+  @override
+  String get historyKindPrice => 'Preço';
+
+  @override
+  String get historyKindCoupon => 'Cupom';
+
+  @override
+  String get historyKindSubscription => 'Assinatura';
+
+  @override
+  String get historyKindRefund => 'Reembolso';
+
+  @override
+  String get historyKindManualPixPayment => 'Pagamento Pix manual';
+
+  @override
+  String get historyKindIntegration => 'App';
+
+  @override
+  String get historyKindSettings => 'Configurações';
+
+  @override
+  String get historyKindSellerState => 'Suspensão do vendedor';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

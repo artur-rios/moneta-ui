@@ -1907,4 +1907,65 @@ class AppLocalizationsEn extends AppLocalizations {
   String reportRenewal(String product) {
     return 'Renewal of $product';
   }
+
+  @override
+  String get historyTitle => 'Change history';
+
+  @override
+  String get historyAllKinds => 'All records';
+
+  @override
+  String get historyEveryone => 'Everyone';
+
+  @override
+  String get historyAnyTime => 'Any time';
+
+  @override
+  String get historyEmpty => 'No change matches.';
+
+  @override
+  String get historyMore =>
+      'Only the 200 newest changes are shown; narrow the filters to see older ones.';
+
+  @override
+  String get historyBefore => 'Before';
+
+  @override
+  String get historyAfter => 'After';
+
+  @override
+  String get historyActorUnknown => 'Platform admin or former member';
+
+  @override
+  String get historyKindPaymentAccount => 'Payment account';
+
+  @override
+  String get historyKindMember => 'Member';
+
+  @override
+  String get historyKindProduct => 'Product';
+
+  @override
+  String get historyKindPrice => 'Price';
+
+  @override
+  String get historyKindCoupon => 'Coupon';
+
+  @override
+  String get historyKindSubscription => 'Subscription';
+
+  @override
+  String get historyKindRefund => 'Refund';
+
+  @override
+  String get historyKindManualPixPayment => 'Manual Pix payment';
+
+  @override
+  String get historyKindIntegration => 'App';
+
+  @override
+  String get historyKindSettings => 'Settings';
+
+  @override
+  String get historyKindSellerState => 'Seller suspension';
 }
