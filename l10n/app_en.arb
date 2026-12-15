@@ -1011,5 +1011,15 @@
   "refundProcessing": "The payment company is confirming the refund.",
   "@refundProcessing": {"description": "UC-34 step 4: the company confirms it later."},
   "refundUnavailable": "The payment company could not be reached; nothing was refunded. Try again later.",
-  "@refundUnavailable": {"description": "UC-34 AF-03."}
+  "@refundUnavailable": {"description": "UC-34 AF-03."},
+  "customerErase": "Delete personal data",
+  "@customerErase": {"description": "UC-41 step 1: deletes the customer's personal data, on their request."},
+  "customerEraseTitle": "Delete this customer's personal data?",
+  "@customerEraseTitle": {"description": "UC-41 step 1: the confirmation's title."},
+  "customerEraseBody": "Do this only on the customer's request. Their subscriptions are canceled at once, their saved cards removed, and their name, email, tax number and reference erased. Their bills, payments, refunds and receipts are kept for as long as tax law requires. This cannot be undone.",
+  "@customerEraseBody": {"description": "UC-41 steps 2 to 4."},
+  "customerErasedDone": "The customer's personal data was deleted.",
+  "@customerErasedDone": {"description": "UC-41: done."},
+  "customerErasedOn": "Personal data deleted on {date}.",
+  "@customerErasedOn": {"description": "UC-41: an erased customer's page.", "placeholders": {"date": {"type": "String"}}}
 }

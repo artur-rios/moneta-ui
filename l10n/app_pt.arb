@@ -505,5 +505,10 @@
   "refundAmountInvalid": "Informe um valor acima de zero e até o que resta.",
   "refundDone": "O pagamento foi reembolsado.",
   "refundProcessing": "A empresa de pagamento está confirmando o reembolso.",
-  "refundUnavailable": "Não foi possível falar com a empresa de pagamento; nada foi reembolsado. Tente novamente mais tarde."
+  "refundUnavailable": "Não foi possível falar com a empresa de pagamento; nada foi reembolsado. Tente novamente mais tarde.",
+  "customerErase": "Apagar dados pessoais",
+  "customerEraseTitle": "Apagar os dados pessoais deste cliente?",
+  "customerEraseBody": "Faça isso apenas a pedido do cliente. As assinaturas dele são canceladas na hora, os cartões salvos removidos, e o nome, e-mail, CPF ou CNPJ e referência apagados. As cobranças, pagamentos, reembolsos e recibos ficam guardados pelo tempo que a lei fiscal exige. Não é possível desfazer.",
+  "customerErasedDone": "Os dados pessoais do cliente foram apagados.",
+  "customerErasedOn": "Dados pessoais apagados em {date}."
 }

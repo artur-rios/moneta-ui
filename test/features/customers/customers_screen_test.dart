@@ -347,4 +347,114 @@ void main() {
       expect(find.byKey(const Key('customer-export')), findsNothing);
     },
   );
+
+  testWidgets(
+    'given an Admin, when they confirm deleting the customer\'s personal data, then it is asked and the page read again',
+    (tester) async {
+      final api = _fake()
+        ..on(
+          'POST $_api/customers/c-1/erase',
+          FakeResponse(
+            200,
+            envelope({
+              ..._customer('c-1', 'Ada'),
+              'deletedAt': '2026-12-15T10:00:00Z',
+            }),
+          ),
+        );
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      await _tap(tester, 'customer-erase');
+      expect(
+        find.text("Delete this customer's personal data?"),
+        findsOneWidget,
+      );
+      await _tap(tester, 'customer-erase-confirm');
+
+      expect(
+        api.requests.where(
+          (r) => r.method == 'POST' && r.path == '$_api/customers/c-1/erase',
+        ),
+        hasLength(1),
+      );
+      expect(
+        find.text("The customer's personal data was deleted."),
+        findsOneWidget,
+      );
+      expect(
+        api.requests.where(
+          (r) => r.method == 'GET' && r.path == '$_api/customers/c-1',
+        ),
+        hasLength(2),
+      );
+    },
+  );
+
+  testWidgets(
+    'given an Admin who cancels the confirmation, when they close it, then nothing is asked',
+    (tester) async {
+      final api = _fake();
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      await _tap(tester, 'customer-erase');
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+
+      expect(api.requests.where((r) => r.method == 'POST'), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'given a payment being confirmed, when an Admin deletes the customer\'s data, then the API\'s reason shows',
+    (tester) async {
+      const reason =
+          'A payment of this customer is still being confirmed. Try again once it settles.';
+      final api = _fake()
+        ..on(
+          'POST $_api/customers/c-1/erase',
+          FakeResponse(409, envelope(null, errors: [reason])),
+        );
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      await _tap(tester, 'customer-erase');
+      await _tap(tester, 'customer-erase-confirm');
+
+      expect(find.text(reason), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given an erased customer, when an Admin opens them, then the page says so and offers no deletion',
+    (tester) async {
+      final api = FakeApi()
+        ..on(
+          'GET /api/me/sellers',
+          FakeResponse(
+            200,
+            envelope({
+              'sellers': [membership(_seller, 'Alpha', role: 'Admin')],
+            }),
+          ),
+        )
+        ..on(
+          'GET $_api/customers/c-1',
+          FakeResponse(
+            200,
+            envelope({
+              ..._detail(const []),
+              'email': null,
+              'name': null,
+              'reference': null,
+              'taxNumber': null,
+              'deletedAt': '2026-12-15T10:00:00Z',
+            }),
+          ),
+        );
+      await pumpApp(tester, api, at: _page, session: _member());
+
+      expect(find.text('Erased customer'), findsOneWidget);
+      expect(find.byKey(const Key('customer-erased')), findsOneWidget);
+      expect(find.byKey(const Key('customer-erase')), findsNothing);
+    },
+  );
 }

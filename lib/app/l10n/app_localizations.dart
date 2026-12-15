@@ -3134,6 +3134,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The payment company could not be reached; nothing was refunded. Try again later.'**
   String get refundUnavailable;
+
+  /// UC-41 step 1: deletes the customer's personal data, on their request.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete personal data'**
+  String get customerErase;
+
+  /// UC-41 step 1: the confirmation's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this customer\'s personal data?'**
+  String get customerEraseTitle;
+
+  /// UC-41 steps 2 to 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Do this only on the customer\'s request. Their subscriptions are canceled at once, their saved cards removed, and their name, email, tax number and reference erased. Their bills, payments, refunds and receipts are kept for as long as tax law requires. This cannot be undone.'**
+  String get customerEraseBody;
+
+  /// UC-41: done.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer\'s personal data was deleted.'**
+  String get customerErasedDone;
+
+  /// UC-41: an erased customer's page.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal data deleted on {date}.'**
+  String customerErasedOn(String date);
 }
 
 class _AppLocalizationsDelegate

@@ -273,6 +273,8 @@ export 'seller_customers/models/seller_customer_detail_view.dart';
 export 'seller_customers/models/seller_customer_detail_view_data_output_request.dart';
 export 'seller_customers/models/seller_customer_detail_view_data_output_response.dart';
 export 'seller_customers/models/seller_customer_view.dart';
+export 'seller_customers/models/seller_customer_view_data_output_request.dart';
+export 'seller_customers/models/seller_customer_view_data_output_response.dart';
 export 'seller_customers/models/seller_customer_view_i_read_only_list_data_output_request.dart';
 export 'seller_customers/models/seller_customer_view_i_read_only_list_data_output_response.dart';
 export 'seller_customers/seller_customers_client.dart';

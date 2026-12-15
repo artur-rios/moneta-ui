@@ -78,15 +78,35 @@ class CustomerScreen extends ConsumerWidget {
                     l10n.customerReference(reference),
                 ].join(' · '),
               ),
+              if (page.customer.deletedAt case final deletedAt?) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.customerErasedOn(formatDate(deletedAt, locale)),
+                  key: const Key('customer-erased'),
+                ),
+              ],
               if (canAct) ...[
                 const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: OutlinedButton.icon(
-                    key: const Key('customer-export'),
-                    icon: const Icon(Icons.download),
-                    onPressed: () => unawaited(_export(context, ref)),
-                    label: Text(l10n.customerExport),
+                  child: Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      OutlinedButton.icon(
+                        key: const Key('customer-export'),
+                        icon: const Icon(Icons.download),
+                        onPressed: () => unawaited(_export(context, ref)),
+                        label: Text(l10n.customerExport),
+                      ),
+                      if (page.customer.deletedAt == null)
+                        OutlinedButton.icon(
+                          key: const Key('customer-erase'),
+                          icon: const Icon(Icons.delete_forever),
+                          onPressed: () => unawaited(_erase(context, ref)),
+                          label: Text(l10n.customerErase),
+                        ),
+                    ],
                   ),
                 ),
               ],
@@ -177,6 +197,46 @@ class CustomerScreen extends ConsumerWidget {
         },
       ],
     );
+  }
+
+  /// UC-41: on the customer's request, their personal data is deleted after the member confirms it.
+  Future<void> _erase(BuildContext context, WidgetRef ref) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.customerEraseTitle),
+        content: Text(l10n.customerEraseBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+          ),
+          FilledButton(
+            key: const Key('customer-erase-confirm'),
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l10n.customerErase),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true) {
+      return;
+    }
+    final refused = await ref
+        .read(customersRepositoryProvider)
+        .erase(sellerId, customerId);
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(switch (refused) {
+          null => l10n.customerErasedDone,
+          '' => l10n.requestUnavailable,
+          final message => message,
+        }),
+      ),
+    );
+    ref.invalidate(customerPageProvider(_ids));
   }
 
   /// Step 4 (FR-CU-05): the customer's data, downloaded as one JSON file to hand them.
