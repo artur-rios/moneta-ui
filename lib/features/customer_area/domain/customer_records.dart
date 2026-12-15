@@ -133,6 +133,8 @@ class CustomerBill {
     required this.dueAt,
     required this.payments,
     this.payable = false,
+    this.receiptId,
+    this.receiptNumber,
   });
 
   final String id;
@@ -146,6 +148,52 @@ class CustomerBill {
 
   /// UC-30: overdue, its subscription past due or suspended; the customer may pay it.
   final bool payable;
+
+  /// UC-36: its receipt, once paid and issued one.
+  final String? receiptId;
+  final int? receiptNumber;
+}
+
+/// UC-36 step 2: a paid bill's receipt, with the data it kept as of payment.
+class CustomerReceipt {
+  const CustomerReceipt({
+    required this.number,
+    required this.sellerName,
+    required this.customerName,
+    required this.currency,
+    required this.total,
+    required this.paidAt,
+    required this.lines,
+    this.sellerTaxNumber,
+    this.customerTaxNumber,
+    this.cardBrand,
+    this.cardLast4,
+  });
+
+  final int number;
+  final String sellerName;
+  final String? sellerTaxNumber;
+  final String customerName;
+  final String? customerTaxNumber;
+  final String currency;
+  final int total;
+  final DateTime paidAt;
+  final List<ReceiptLine> lines;
+  final String? cardBrand;
+  final String? cardLast4;
+}
+
+/// One line of a receipt: what was charged, how many, and its amount.
+class ReceiptLine {
+  const ReceiptLine({
+    required this.description,
+    required this.quantity,
+    required this.amount,
+  });
+
+  final String description;
+  final int quantity;
+  final int amount;
 }
 
 /// UC-39 step 3: the customer's billing details.

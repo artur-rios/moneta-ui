@@ -2487,6 +2487,48 @@ abstract class AppLocalizations {
   /// **'Failed'**
   String get refundFailed;
 
+  /// A paid bill's receipt, by its number: the button that opens it and its title.
+  ///
+  /// In en, this message translates to:
+  /// **'Receipt no. {number}'**
+  String receiptNumber(int number);
+
+  /// The day a receipt's bill was paid.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid on {date}'**
+  String receiptPaidOn(String date);
+
+  /// The seller or the customer on a receipt, with their tax number.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} · tax number {taxNumber}'**
+  String receiptParty(String name, String taxNumber);
+
+  /// One line of a receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'{description} × {quantity}: {amount}'**
+  String receiptLine(String description, int quantity, String amount);
+
+  /// A receipt's total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total: {amount}'**
+  String receiptTotal(String amount);
+
+  /// The card a receipt's bill was paid with.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid with {card}'**
+  String receiptPaidWith(String card);
+
+  /// The API could not answer the receipt.
+  ///
+  /// In en, this message translates to:
+  /// **'The receipt could not be loaded. Try again later.'**
+  String get receiptUnavailable;
+
   /// Opens the dialog to change a subscription's price or seats, and its title.
   ///
   /// In en, this message translates to:

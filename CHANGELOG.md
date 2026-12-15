@@ -131,3 +131,6 @@ All notable changes to this project are documented here. The format follows
   date, amount and whether they are being confirmed, refunded or failed.
 - `tool/generate_api_client.dart` handles a client whose methods swagger_parser writes directly against Dio, with no
   retrofit part to encode beside it (the seller area's payments).
+- Receipts in the customer area (UC-36, moneta-docs#40): a paid bill with a receipt offers "Receipt no. N", which opens
+  the receipt as of payment: the day paid, the seller and the customer with their tax numbers, the lines, the total and
+  the card.

@@ -24,6 +24,7 @@ import 'change_plan_dialog.dart';
 import 'choose_methods_dialog.dart';
 import 'customer_details_form.dart';
 import 'pay_bill_dialog.dart';
+import 'receipt_dialog.dart';
 import 'saved_methods_section.dart';
 
 /// The customer area's address.
@@ -500,6 +501,28 @@ class _BillTile extends ConsumerWidget {
     }
   }
 
+  /// UC-36 step 2: the bill's receipt, as of payment.
+  Future<void> _openReceipt(BuildContext context, WidgetRef ref) async {
+    final receipt = await ref
+        .read(customerAreaRepositoryProvider)
+        .receipt(bill.receiptId!);
+    if (!context.mounted) {
+      return;
+    }
+    if (receipt == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context).receiptUnavailable),
+        ),
+      );
+      return;
+    }
+    await showDialog<void>(
+      context: context,
+      builder: (_) => ReceiptDialog(receipt: receipt),
+    );
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
@@ -539,6 +562,16 @@ class _BillTile extends ConsumerWidget {
                   ].join(' · '),
                 ),
             ],
+            if (bill.receiptNumber case final number?
+                when bill.receiptId != null)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: Key('customer-bill-receipt-${bill.id}'),
+                  onPressed: () => unawaited(_openReceipt(context, ref)),
+                  child: Text(l10n.receiptNumber(number)),
+                ),
+              ),
             if (bill.payable) ...[
               const SizedBox(height: 8),
               FilledButton(

@@ -56,6 +56,9 @@ abstract interface class CustomerAreaRepository {
   /// The session's customer's bills, the latest due first (UC-39 step 2).
   Future<List<CustomerBill>> bills();
 
+  /// One of the customer's receipts (UC-36 step 2); null when the API could not answer it.
+  Future<CustomerReceipt?> receipt(String receiptId);
+
   /// The session's customer's billing details (UC-39 step 3).
   Future<CustomerDetails> details();
 

@@ -44,8 +44,13 @@ Map<String, Object?> _subscription({
   'backupMethod': null,
 };
 
-Map<String, Object?> _bill({List<Map<String, Object?>> refunds = const []}) => {
+Map<String, Object?> _bill({
+  List<Map<String, Object?>> refunds = const [],
+  String? receiptId,
+}) => {
   'id': 'b-1',
+  'receiptId': receiptId,
+  'receiptNumber': receiptId == null ? null : 7,
   'subscriptionId': 's-1',
   'reason': 'Renewal',
   'currency': 'BRL',
@@ -81,6 +86,34 @@ Map<String, Object?> _details({String? taxNumber}) => {
   'taxNumber': taxNumber,
 };
 
+Map<String, Object?> _receipt() => {
+  'id': 'rc-1',
+  'number': 7,
+  'issuedAt': '2027-03-10T12:05:00Z',
+  'content': {
+    'seller': {'name': 'Alpha', 'country': 'BR', 'taxNumber': '11222333000181'},
+    'customer': {
+      'name': 'Ada',
+      'email': 'ada@example.com',
+      'country': 'BR',
+      'taxNumber': '52998224725',
+    },
+    'bill': {
+      'id': 'b-1',
+      'reason': 'Renewal',
+      'currency': 'BRL',
+      'total': 1800,
+      'paidAt': '2027-03-10T12:00:00Z',
+      'periodStart': '2027-03-10T12:00:00Z',
+      'periodEnd': '2027-04-10T12:00:00Z',
+      'lines': [
+        {'description': 'Pro', 'quantity': 2, 'amount': 2000},
+      ],
+    },
+    'payment': {'method': 'Card', 'cardBrand': 'visa', 'cardLast4': '4242'},
+  },
+};
+
 FakeApi _api({
   List<Map<String, Object?>>? subscriptions,
   Map<String, Object?>? bill,
@@ -96,6 +129,10 @@ FakeApi _api({
   ..on(
     'GET /api/customer-area/details',
     FakeResponse(200, envelope(_details())),
+  )
+  ..on(
+    'GET /api/customer-area/receipts/rc-1',
+    FakeResponse(200, envelope(_receipt())),
   );
 
 Future<void> _open(
@@ -453,6 +490,68 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('Active'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a paid bill with its receipt, when the customer opens it, then the receipt as of payment is shown',
+    (tester) async {
+      // UC-36 step 2 (FR-IV-04)
+      await _open(tester, _api(bill: _bill(receiptId: 'rc-1')));
+
+      final open = find.byKey(const Key('customer-bill-receipt-b-1'));
+      await tester.ensureVisible(open);
+      expect(
+        find.descendant(of: open, matching: find.text('Receipt no. 7')),
+        findsOneWidget,
+      );
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+
+      final receipt = find.byKey(const Key('customer-receipt'));
+      expect(receipt, findsOneWidget);
+      for (final text in [
+        'Receipt no. 7',
+        'Paid on 3/10/2027',
+        'Alpha · tax number 11222333000181',
+        'Ada · tax number 52998224725',
+        'Pro × 2: R\$20.00',
+        'Total: R\$18.00',
+        'Paid with Visa •••• 4242',
+      ]) {
+        expect(
+          find.descendant(of: receipt, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+    },
+  );
+
+  testWidgets(
+    'given a paid bill with its receipt, when the area opens in Portuguese, then the receipt is named in Portuguese',
+    (tester) async {
+      await _open(
+        tester,
+        _api(bill: _bill(receiptId: 'rc-1')),
+        locale: const Locale('pt', 'BR'),
+      );
+
+      final open = find.byKey(const Key('customer-bill-receipt-b-1'));
+      await tester.ensureVisible(open);
+      expect(
+        find.descendant(of: open, matching: find.text('Recibo nº 7')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given a bill without a receipt, when the area opens, then no receipt is offered',
+    (tester) async {
+      await _open(tester, _api());
+
+      expect(find.byKey(const Key('customer-bill-receipt-b-1')), findsNothing);
     },
   );
 }

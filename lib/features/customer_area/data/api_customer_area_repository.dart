@@ -130,6 +130,8 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
             total: view.total ?? 0,
             dueAt: view.dueAt!,
             payable: view.payable ?? false,
+            receiptId: view.receiptId,
+            receiptNumber: view.receiptNumber,
             payments: [
               for (final payment
                   in view.payments ?? const <api.CustomerPaymentView>[])
@@ -155,6 +157,42 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
             ],
           ),
     ];
+  }
+
+  @override
+  Future<CustomerReceipt?> receipt(String receiptId) async {
+    try {
+      final view = (await _api.customerAreaRecords.customerAreaRecordsReceipt(
+        id: receiptId,
+      )).data;
+      final content = view?.content;
+      final bill = content?.bill;
+      if (view?.number == null || bill?.paidAt == null) {
+        return null;
+      }
+      return CustomerReceipt(
+        number: view!.number!,
+        sellerName: content?.seller?.name ?? '',
+        sellerTaxNumber: content?.seller?.taxNumber,
+        customerName: content?.customer?.name ?? content?.customer?.email ?? '',
+        customerTaxNumber: content?.customer?.taxNumber,
+        currency: bill!.currency ?? 'BRL',
+        total: bill.total ?? 0,
+        paidAt: bill.paidAt!,
+        lines: [
+          for (final line in bill.lines ?? const <api.ReceiptLine>[])
+            ReceiptLine(
+              description: line.description ?? '',
+              quantity: line.quantity ?? 1,
+              amount: line.amount ?? 0,
+            ),
+        ],
+        cardBrand: content?.payment?.cardBrand,
+        cardLast4: content?.payment?.cardLast4,
+      );
+    } on Object {
+      return null;
+    }
   }
 
   @override
