@@ -3278,6 +3278,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Renewal of {product}'**
   String reportRenewal(String product);
+
+  /// UC-44: the seller area's change history page.
+  ///
+  /// In en, this message translates to:
+  /// **'Change history'**
+  String get historyTitle;
+
+  /// UC-44 step 3: no kind filter.
+  ///
+  /// In en, this message translates to:
+  /// **'All records'**
+  String get historyAllKinds;
+
+  /// UC-44 step 3: no member filter.
+  ///
+  /// In en, this message translates to:
+  /// **'Everyone'**
+  String get historyEveryone;
+
+  /// UC-44 step 3: no period filter, or clearing it.
+  ///
+  /// In en, this message translates to:
+  /// **'Any time'**
+  String get historyAnyTime;
+
+  /// UC-44 step 4: nothing matches.
+  ///
+  /// In en, this message translates to:
+  /// **'No change matches.'**
+  String get historyEmpty;
+
+  /// UC-44 step 4: more entries match.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the 200 newest changes are shown; narrow the filters to see older ones.'**
+  String get historyMore;
+
+  /// An entry's values before the change.
+  ///
+  /// In en, this message translates to:
+  /// **'Before'**
+  String get historyBefore;
+
+  /// An entry's values after the change.
+  ///
+  /// In en, this message translates to:
+  /// **'After'**
+  String get historyAfter;
+
+  /// Who made a change, when they are no longer a member or are the platform admin.
+  ///
+  /// In en, this message translates to:
+  /// **'Platform admin or former member'**
+  String get historyActorUnknown;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment account'**
+  String get historyKindPaymentAccount;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Member'**
+  String get historyKindMember;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Product'**
+  String get historyKindProduct;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get historyKindPrice;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Coupon'**
+  String get historyKindCoupon;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription'**
+  String get historyKindSubscription;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get historyKindRefund;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Pix payment'**
+  String get historyKindManualPixPayment;
+
+  /// A kind of record: an integration.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get historyKindIntegration;
+
+  /// A kind of record.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get historyKindSettings;
+
+  /// A kind of record: the platform admin's suspensions and reactivations.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller suspension'**
+  String get historyKindSellerState;
 }
 
 class _AppLocalizationsDelegate
