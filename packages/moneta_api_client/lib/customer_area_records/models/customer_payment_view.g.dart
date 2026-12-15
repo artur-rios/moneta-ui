@@ -19,6 +19,7 @@ CustomerPaymentView _$CustomerPaymentViewFromJson(Map<String, dynamic> json) {
       'cardLast4',
       'createdAt',
       'settledAt',
+      'refunds',
     ],
     disallowNullValues: const ['id', 'method', 'amount', 'state', 'createdAt'],
   );
@@ -32,6 +33,9 @@ CustomerPaymentView _$CustomerPaymentViewFromJson(Map<String, dynamic> json) {
     cardLast4: json['cardLast4'] as String?,
     createdAt: CustomerPaymentView._read_createdAt(json['createdAt']),
     settledAt: CustomerPaymentView._read_settledAt(json['settledAt']),
+    refunds: (json['refunds'] as List<dynamic>?)
+        ?.map((e) => CustomerRefundView.fromJson(e as Map<String, dynamic>))
+        .toList(),
   );
 }
 
@@ -47,4 +51,5 @@ Map<String, dynamic> _$CustomerPaymentViewToJson(
   'cardLast4': ?instance.cardLast4,
   'createdAt': ?CustomerPaymentView._write_createdAt(instance.createdAt),
   'settledAt': ?CustomerPaymentView._write_settledAt(instance.settledAt),
+  'refunds': ?instance.refunds?.map((e) => e.toJson()).toList(),
 };

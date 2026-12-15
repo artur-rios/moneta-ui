@@ -517,7 +517,7 @@ class _BillTile extends ConsumerWidget {
               style: Theme.of(context).textTheme.titleMedium,
             ),
             Text(l10n.customerAreaBillDue(formatDate(bill.dueAt, locale))),
-            for (final payment in bill.payments)
+            for (final payment in bill.payments) ...[
               Text(
                 [
                   formatDate(payment.createdAt, locale),
@@ -528,6 +528,17 @@ class _BillTile extends ConsumerWidget {
                   _paymentState(l10n, payment.state),
                 ].join(' · '),
               ),
+              for (final refund in payment.refunds)
+                Text(
+                  [
+                    formatDate(refund.createdAt, locale),
+                    l10n.customerAreaRefund(
+                      formatMoney(refund.amount, bill.currency, locale),
+                    ),
+                    _refundState(l10n, refund.state),
+                  ].join(' · '),
+                ),
+            ],
             if (bill.payable) ...[
               const SizedBox(height: 8),
               FilledButton(
@@ -547,6 +558,14 @@ class _BillTile extends ConsumerWidget {
         'Open' => l10n.billOpen,
         'Paid' => l10n.billPaid,
         'Void' => l10n.billVoid,
+        _ => state,
+      };
+
+  static String _refundState(AppLocalizations l10n, String state) =>
+      switch (state) {
+        'Pending' => l10n.refundPending,
+        'Succeeded' => l10n.refundSucceeded,
+        'Failed' => l10n.refundFailed,
         _ => state,
       };
 

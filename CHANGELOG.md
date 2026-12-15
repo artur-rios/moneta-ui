@@ -127,3 +127,7 @@ All notable changes to this project are documented here. The format follows
 - Removing a saved card (UC-32, moneta-docs#33): the customer area lists the customer's **Saved cards**, says which can
   no longer be charged, and removes one after a confirmation that explains where its subscriptions move, then reads the
   subscriptions and cards again.
+- Refunds in the customer area (UC-34, moneta-docs#38): each payment of a bill lists its refunds under it, with their
+  date, amount and whether they are being confirmed, refunded or failed.
+- `tool/generate_api_client.dart` handles a client whose methods swagger_parser writes directly against Dio, with no
+  retrofit part to encode beside it (the seller area's payments).

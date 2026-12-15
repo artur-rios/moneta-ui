@@ -85,6 +85,22 @@ class CustomerSubscription {
   final bool cancelAtPeriodEnd;
 }
 
+/// UC-34: a refund of one of the customer's payments.
+class CustomerRefund {
+  const CustomerRefund({
+    required this.amount,
+    required this.state,
+    required this.createdAt,
+  });
+
+  /// In the bill's currency's minor units.
+  final int amount;
+
+  /// `Pending`, `Succeeded` or `Failed`.
+  final String state;
+  final DateTime createdAt;
+}
+
 /// A payment of one of the customer's bills.
 class CustomerPayment {
   const CustomerPayment({
@@ -93,6 +109,7 @@ class CustomerPayment {
     required this.method,
     this.cardBrand,
     this.cardLast4,
+    this.refunds = const [],
   });
 
   /// `Pending`, `Succeeded` or `Failed`.
@@ -101,6 +118,9 @@ class CustomerPayment {
   final String method;
   final String? cardBrand;
   final String? cardLast4;
+
+  /// Its refunds, oldest first.
+  final List<CustomerRefund> refunds;
 }
 
 /// UC-39 step 2: a bill in the customer area, with its payments.

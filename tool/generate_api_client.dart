@@ -58,10 +58,12 @@ Future<void> main() async {
     );
     final encoded = encodeClientLibrary(
       declaration: declaration.readAsStringSync(),
-      part: part.readAsStringSync(),
+      part: part.existsSync() ? part.readAsStringSync() : null,
     );
     declaration.writeAsStringSync(encoded.declaration);
-    part.writeAsStringSync(encoded.part);
+    if (encoded.part case final encodedPart?) {
+      part.writeAsStringSync(encodedPart);
+    }
   }
 
   // The generators emit their own line breaking, which `dart format` at the
