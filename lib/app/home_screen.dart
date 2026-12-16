@@ -6,11 +6,12 @@ import '../features/sellers/presentation/seller_home_screen.dart';
 import '../shared/session/sellers.dart';
 import '../shared/session/session_controller.dart';
 import 'l10n/app_localizations.dart';
+import 'public_home.dart';
 import 'responsive_page.dart';
 import 'router.dart';
 
-/// The app's root: what Moneta is, and, for someone signed in, the sellers they may act in (FR-AU-04) and, for the
-/// platform admin, the platform pages.
+/// The app's home, at /home, for someone signed in: the sellers they may act in (FR-AU-04) and, for the platform
+/// admin, the platform pages. A signed-out visitor (an expired session, a bookmark) gets the public home page.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
 
@@ -19,15 +20,25 @@ class HomeScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final session = ref.watch(sessionProvider);
+    if (session == null) {
+      return const PublicHomeLoader();
+    }
     return ResponsivePage(
       children: [
-        Text(l10n.appTitle, style: text.displaySmall),
+        Row(
+          children: [
+            Expanded(child: Text(l10n.appTitle, style: text.displaySmall)),
+            TextButton(
+              key: const Key('sign-out'),
+              onPressed: () => ref.read(sessionProvider.notifier).signOut(),
+              child: Text(l10n.signOut),
+            ),
+          ],
+        ),
         const SizedBox(height: 8),
         Text(l10n.tagline, style: text.titleLarge),
         const SizedBox(height: 16),
-        if (session == null)
-          Text(l10n.homeIntro, style: text.bodyLarge)
-        else ...[
+        ...[
           if (session.isPlatformAdmin)
             ListTile(
               contentPadding: EdgeInsets.zero,

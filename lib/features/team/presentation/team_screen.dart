@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../app/router.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
@@ -130,7 +131,7 @@ class TeamScreen extends ConsumerWidget {
     ref.invalidate(mySellersProvider);
     messenger.showSnackBar(SnackBar(content: Text(l10n.teamLeft(name))));
     if (context.mounted) {
-      context.go('/');
+      context.go(homePath);
     }
   }
 }

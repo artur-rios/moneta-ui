@@ -73,6 +73,11 @@ RUN api_origin="$(printf '%s' "$MONETA_API_URL" \
 # --no-web-resources-cdn bundles CanvasKit and Roboto into build/web, so the page loads its engine from 'self'.
 RUN flutter build web --release --no-web-resources-cdn --dart-define=MONETA_API_URL=${MONETA_API_URL}
 
+# The public home page at / (IR-28), static HTML from the app's translations (tool/build_static_pages.dart). Its
+# documentation links point at MONETA_DOCS_URL, the documentation site's root.
+ARG MONETA_DOCS_URL=https://docs.artur-rios.tech/moneta-docs
+RUN dart run tool/build_static_pages.dart build/web "$MONETA_DOCS_URL"
+
 # ---------------------------------------------------------------------------
 # Runtime stage: static files behind unprivileged nginx on port 8080.
 # ---------------------------------------------------------------------------

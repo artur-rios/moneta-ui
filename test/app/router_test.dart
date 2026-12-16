@@ -16,12 +16,12 @@ void main() {
     );
   });
 
-  test(
-    'given a member, when a platform page is opened, then they are sent home',
-    () {
-      expect(redirectFor(testSession(role: SessionRole.member), platform), '/');
-    },
-  );
+  test('given a member, when a platform page is opened, then they are sent to /home', () {
+    expect(
+      redirectFor(testSession(role: SessionRole.member), platform),
+      '/home',
+    );
+  });
 
   test(
     'given the platform admin, when a platform page is opened, then it opens',
@@ -37,10 +37,10 @@ void main() {
     );
   });
 
-  test('given a member signing in, when no page was asked for, then the home page opens', () {
+  test('given a member signing in, when no page was asked for, then the app home at /home opens', () {
     expect(
       redirectFor(testSession(role: SessionRole.member), Uri.parse('/sign-in')),
-      '/',
+      '/home',
     );
   });
 
@@ -57,16 +57,27 @@ void main() {
         testSession(role: SessionRole.member),
         Uri.parse('/sign-in?from=%2F%2Fevil.example'),
       ),
-      '/',
+      '/home',
     );
   });
 
   test(
-    'given nobody signed in, when the home page is opened, then it opens',
+    'given nobody signed in, when / is opened, then it is not redirected',
     () {
       expect(redirectFor(null, Uri.parse('/')), isNull);
     },
   );
+
+  test('given a signed-in member, when / is opened, then the app home at /home opens', () {
+    expect(
+      redirectFor(testSession(role: SessionRole.member), Uri.parse('/')),
+      '/home',
+    );
+  });
+
+  test('given nobody signed in, when /home is opened, then it is not redirected to sign-in', () {
+    expect(redirectFor(null, Uri.parse('/home')), isNull);
+  });
 
   test(
     'given nobody signed in, when an invitation link is opened, then it opens',

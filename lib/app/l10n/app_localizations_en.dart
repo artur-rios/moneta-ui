@@ -17,7 +17,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get homeIntro =>
-      'Card and Pix payments, subscriptions and invoices, through your own payment accounts.';
+      'Card payments, subscriptions and receipts, through your own Stripe account.';
 
   @override
   String get notFoundTitle => 'Page not found';
@@ -2064,4 +2064,75 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get customerRefundUnavailable =>
       'The refund could not be asked for right now. Try again later.';
+
+  @override
+  String get publicHomeSkipLink => 'Skip to the content';
+
+  @override
+  String get publicHomeDocumentation => 'Documentation';
+
+  @override
+  String get publicHomeReadDocs => 'Read the documentation';
+
+  @override
+  String get publicHomeLanguage => 'Language';
+
+  @override
+  String get publicHomeAudienceTitle => 'One system for everyone in the sale';
+
+  @override
+  String get publicHomeSellersTitle => 'For sellers';
+
+  @override
+  String get publicHomeSellersBody =>
+      'Connect your own Stripe account, build your catalogue of plans and products, and follow your customers, payments, refunds and disputes.';
+
+  @override
+  String get publicHomeCustomersTitle => 'For customers';
+
+  @override
+  String get publicHomeCustomersBody =>
+      'Pay on the seller\'s checkout, then manage your subscriptions, cards and billing details in your own area, and ask for a refund within 7 days of a payment.';
+
+  @override
+  String get publicHomeDevelopersTitle => 'For developers';
+
+  @override
+  String get publicHomeDevelopersBody =>
+      'Open checkouts and customer sessions from your app through the App API, receive signed webhooks, or use the ArturRios.Billing.Moneta package.';
+
+  @override
+  String get publicHomeHowTitle => 'How it works';
+
+  @override
+  String get publicHomeStep1Title => 'You are invited';
+
+  @override
+  String get publicHomeStep1Body =>
+      'Moneta\'s team invites you to create your seller, and you invite your own team as Owners, Admins or Viewers.';
+
+  @override
+  String get publicHomeStep2Title => 'Connect your account';
+
+  @override
+  String get publicHomeStep2Body =>
+      'Connect your own Stripe account and build your catalogue. The money goes straight to your account.';
+
+  @override
+  String get publicHomeStep3Title => 'Plug in your app';
+
+  @override
+  String get publicHomeStep3Body =>
+      'Your app opens checkouts through the App API, and Moneta runs the subscriptions: renewals, retries, receipts and the customer area.';
+
+  @override
+  String get publicHomeAccessTitle =>
+      'By invitation, free in the first version';
+
+  @override
+  String get publicHomeAccessBody =>
+      'Sellers join by invitation, and Moneta charges nothing in its first version: you pay only what your payment company charges. Cards through Stripe today; Pix and invoices come next.';
+
+  @override
+  String get publicHomeFooter => '© Artur Rios';
 }

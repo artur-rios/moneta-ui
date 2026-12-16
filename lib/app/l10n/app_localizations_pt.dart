@@ -17,7 +17,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get homeIntro =>
-      'Pagamentos com cartão e Pix, assinaturas e notas fiscais, pelas suas próprias contas de pagamento.';
+      'Pagamentos com cartão, assinaturas e recibos, pela sua própria conta Stripe.';
 
   @override
   String get notFoundTitle => 'Página não encontrada';
@@ -2073,6 +2073,77 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get customerRefundUnavailable =>
       'Não foi possível pedir o reembolso agora. Tente novamente mais tarde.';
+
+  @override
+  String get publicHomeSkipLink => 'Pular para o conteúdo';
+
+  @override
+  String get publicHomeDocumentation => 'Documentação';
+
+  @override
+  String get publicHomeReadDocs => 'Ler a documentação';
+
+  @override
+  String get publicHomeLanguage => 'Idioma';
+
+  @override
+  String get publicHomeAudienceTitle => 'Um sistema para todos na venda';
+
+  @override
+  String get publicHomeSellersTitle => 'Para vendedores';
+
+  @override
+  String get publicHomeSellersBody =>
+      'Conecte a sua própria conta Stripe, monte o seu catálogo de planos e produtos e acompanhe clientes, pagamentos, reembolsos e disputas.';
+
+  @override
+  String get publicHomeCustomersTitle => 'Para clientes';
+
+  @override
+  String get publicHomeCustomersBody =>
+      'Pague no checkout do vendedor e depois gerencie assinaturas, cartões e dados de cobrança na sua área, e peça reembolso em até 7 dias após um pagamento.';
+
+  @override
+  String get publicHomeDevelopersTitle => 'Para desenvolvedores';
+
+  @override
+  String get publicHomeDevelopersBody =>
+      'Abra checkouts e sessões de clientes pelo seu aplicativo com a App API, receba webhooks assinados ou use o pacote ArturRios.Billing.Moneta.';
+
+  @override
+  String get publicHomeHowTitle => 'Como funciona';
+
+  @override
+  String get publicHomeStep1Title => 'Você recebe um convite';
+
+  @override
+  String get publicHomeStep1Body =>
+      'A equipe do Moneta convida você a criar o seu vendedor, e você convida a sua equipe como Proprietários, Administradores ou Leitores.';
+
+  @override
+  String get publicHomeStep2Title => 'Conecte a sua conta';
+
+  @override
+  String get publicHomeStep2Body =>
+      'Conecte a sua própria conta Stripe e monte o seu catálogo. O dinheiro vai direto para a sua conta.';
+
+  @override
+  String get publicHomeStep3Title => 'Conecte o seu aplicativo';
+
+  @override
+  String get publicHomeStep3Body =>
+      'O seu aplicativo abre checkouts pela App API, e o Moneta cuida das assinaturas: renovações, novas tentativas, recibos e a área do cliente.';
+
+  @override
+  String get publicHomeAccessTitle =>
+      'Por convite, gratuito na primeira versão';
+
+  @override
+  String get publicHomeAccessBody =>
+      'Vendedores entram por convite, e o Moneta não cobra nada na primeira versão: você paga só o que a sua empresa de pagamento cobra. Cartões pela Stripe hoje; Pix e notas fiscais vêm em seguida.';
+
+  @override
+  String get publicHomeFooter => '© Artur Rios';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
