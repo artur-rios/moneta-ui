@@ -91,4 +91,33 @@ void main() {
     expect(container.read(sessionProvider), isNull);
     expect(store.session, isNull);
   });
+
+  test('given an expired stored session, when it is restored, then it is cleared and none is returned', () async {
+    final store = MemorySessionStore(testSession());
+
+    final restored = await restoreSession(
+      store,
+      testNow.add(const Duration(hours: 2)),
+    );
+
+    expect(restored, isNull);
+    expect(store.session, isNull);
+  });
+
+  test('given a live stored session, when it is restored, then it is kept and returned', () async {
+    final session = testSession();
+    final store = MemorySessionStore(session);
+
+    final restored = await restoreSession(store, testNow);
+
+    expect(restored, same(session));
+    expect(store.session, same(session));
+  });
+
+  test(
+    'given no stored session, when it is restored, then none is returned',
+    () async {
+      expect(await restoreSession(MemorySessionStore(), testNow), isNull);
+    },
+  );
 }

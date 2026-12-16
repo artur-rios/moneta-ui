@@ -15,7 +15,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   // The session is read before the first frame, so a deep link to a platform page does not flash the sign-in page.
   const store = SecureSessionStore();
-  final session = await store.read();
+  final session = await restoreSession(store, DateTime.now());
   const customerStore = SecureCustomerSessionStore();
   final customerSession = await customerStore.read();
   final preferences = await SharedPreferencesStore.open();
