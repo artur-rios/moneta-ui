@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:moneta_ui/app/public_home.dart';
 import 'package:moneta_ui/shared/leave.dart';
 import 'package:moneta_ui/shared/session/session.dart';
 
@@ -86,6 +87,26 @@ void main() {
 
       expect(store.session, isNull);
       expect(left, [Uri.base.resolve('/')]);
+    },
+  );
+
+  testWidgets(
+    'given the app itself was loaded at / (no public page is served, as under flutter run), when nobody is signed in, then sign-in opens instead of loading / again',
+    (tester) async {
+      final left = <Uri>[];
+      await pumpApp(
+        tester,
+        _api(),
+        overrides: [
+          launchAddressProvider.overrideWithValue(
+            Uri.parse('http://localhost:5000/'),
+          ),
+          leaveProvider.overrideWithValue((address) async => left.add(address)),
+        ],
+      );
+
+      expect(left, isEmpty);
+      expect(find.text('Sign in with your Heimdall account.'), findsOneWidget);
     },
   );
 }

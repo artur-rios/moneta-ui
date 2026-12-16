@@ -39,7 +39,7 @@ home page links to (`https://docs.artur-rios.tech/moneta-docs` when not given).
 
 The public home page at `/` is static HTML in both languages, written after `flutter build web` by
 `dart run tool/build_static_pages.dart build/web [<docs-url>]` from the app's translations; the app's own home is
-`/home`. The image and the `build-web` check run it; `flutter run` doesn't, so there `/` is the app.
+`/home`. The image and the `build-web` check run it; `flutter run` doesn't, so there `/` opens sign-in.
 
 ## Build and test
 

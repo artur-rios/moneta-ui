@@ -3,6 +3,7 @@ import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'app/public_home.dart';
 import 'shared/preferences.dart';
 import 'shared/session/customer_session.dart';
 import 'shared/session/customer_session_controller.dart';
@@ -24,6 +25,7 @@ Future<void> main() async {
       overrides: [
         sessionStoreProvider.overrideWithValue(store),
         initialSessionProvider.overrideWithValue(session),
+        launchAddressProvider.overrideWithValue(Uri.base),
         customerSessionStoreProvider.overrideWithValue(customerStore),
         initialCustomerSessionProvider.overrideWithValue(customerSession),
         preferencesProvider.overrideWithValue(preferences),
