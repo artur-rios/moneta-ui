@@ -10,3 +10,5 @@ source ci/flutter-env.sh
 
 flutter pub get
 flutter build web --release --no-web-resources-cdn
+# The public home page, as the Dockerfile writes it, so this check covers its generator.
+dart run tool/build_static_pages.dart build/web
