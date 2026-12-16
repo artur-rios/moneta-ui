@@ -1,0 +1,173 @@
+/// UC-40 steps 1 and 2: a customer in the seller area's search.
+class SellerCustomer {
+  const SellerCustomer({
+    required this.id,
+    required this.billingCountry,
+    required this.createdAt,
+    this.email,
+    this.name,
+    this.reference,
+    this.deletedAt,
+  });
+
+  final String id;
+
+  /// Null once their personal data was deleted (UC-41).
+  final String? email;
+  final String? name;
+  final String billingCountry;
+
+  /// How the seller's app knows them.
+  final String? reference;
+  final DateTime createdAt;
+  final DateTime? deletedAt;
+}
+
+/// UC-40 step 3: a customer's page, with their subscriptions and their bills' payments and refunds.
+class CustomerPage {
+  const CustomerPage({
+    required this.customer,
+    required this.subscriptions,
+    required this.bills,
+    this.taxNumber,
+  });
+
+  final SellerCustomer customer;
+  final String? taxNumber;
+  final List<CustomerPageSubscription> subscriptions;
+  final List<CustomerPageBill> bills;
+}
+
+/// A subscription on a customer's page.
+class CustomerPageSubscription {
+  const CustomerPageSubscription({
+    required this.id,
+    required this.productName,
+    required this.state,
+  });
+
+  final String id;
+  final String productName;
+
+  /// As the API spells it: `Trialing`, `Active`, `PastDue`, `Suspended` or `Canceled`.
+  final String state;
+}
+
+/// A bill on a customer's page.
+class CustomerPageBill {
+  const CustomerPageBill({
+    required this.id,
+    required this.state,
+    required this.currency,
+    required this.total,
+    required this.dueAt,
+    required this.payments,
+  });
+
+  final String id;
+
+  /// `Open`, `Paid` or `Void`.
+  final String state;
+  final String currency;
+  final int total;
+  final DateTime dueAt;
+  final List<CustomerPagePayment> payments;
+}
+
+/// A payment on a customer's page, which an Owner or Admin may refund (UC-34).
+class CustomerPagePayment {
+  const CustomerPagePayment({
+    required this.id,
+    required this.state,
+    required this.amount,
+    required this.createdAt,
+    required this.refunds,
+    this.cardBrand,
+    this.cardLast4,
+  });
+
+  final String id;
+
+  /// `Pending`, `Succeeded` or `Failed`.
+  final String state;
+  final int amount;
+  final DateTime createdAt;
+  final String? cardBrand;
+  final String? cardLast4;
+  final List<CustomerPageRefund> refunds;
+
+  /// What is left to refund: its amount less every refund that did not fail.
+  int get refundable => state == 'Succeeded'
+      ? amount -
+            refunds
+                .where((refund) => refund.state != 'Failed')
+                .fold(0, (sum, refund) => sum + refund.amount)
+      : 0;
+
+  /// Whether a refund of it is being confirmed: only one is asked at a time.
+  bool get refundPending => refunds.any((refund) => refund.state == 'Pending');
+}
+
+/// A refund of a payment on a customer's page.
+class CustomerPageRefund {
+  const CustomerPageRefund({
+    required this.amount,
+    required this.state,
+    required this.createdAt,
+  });
+
+  final int amount;
+
+  /// `Pending`, `Succeeded` or `Failed`.
+  final String state;
+  final DateTime createdAt;
+}
+
+/// How a refund asked from the seller area went (UC-34).
+sealed class RefundOutcome {
+  const RefundOutcome();
+}
+
+/// The company returned the money (201).
+class RefundDone extends RefundOutcome {
+  const RefundDone();
+}
+
+/// The company is confirming it (202); its events settle it.
+class RefundProcessing extends RefundOutcome {
+  const RefundProcessing();
+}
+
+/// The API refused it, with its reason (400, 403, 404, 409, 422).
+class RefundRefused extends RefundOutcome {
+  const RefundRefused(this.message);
+
+  final String message;
+}
+
+/// The API or the company could not be reached (503, or no answer); nothing was refunded.
+class RefundUnavailable extends RefundOutcome {
+  const RefundUnavailable();
+}
+
+/// The seller area's calls about customers (UC-40) and their refunds (UC-34).
+abstract interface class CustomersRepository {
+  /// The seller's customers whose email, name or reference contains [search], or the newest without one.
+  Future<List<SellerCustomer>> search(String sellerId, {String? search});
+
+  /// A customer's page.
+  Future<CustomerPage> customer(String sellerId, String customerId);
+
+  /// Everything kept about the customer, as the JSON text of one file (FR-CU-05); null when refused or unreachable.
+  Future<String?> export(String sellerId, String customerId);
+
+  /// Refunds [amount] of the payment, or whatever remains when null (UC-34).
+  Future<RefundOutcome> refund(
+    String sellerId,
+    String paymentId, {
+    int? amount,
+  });
+
+  /// Deletes the customer's personal data, on their request (UC-41): null once done, else why not ('' when unreachable).
+  Future<String?> erase(String sellerId, String customerId);
+}
