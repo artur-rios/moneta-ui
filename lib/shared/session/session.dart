@@ -44,6 +44,18 @@ abstract interface class SessionStore {
   Future<void> clear();
 }
 
+/// The session [store] keeps, or null; an expired one is forgotten here, at startup, so the browser no longer holds
+/// it: the public home page (`/`, IR-28) takes a browser that holds a session to the app, and an expired one would
+/// otherwise keep sending its visitor away from it.
+Future<Session?> restoreSession(SessionStore store, DateTime now) async {
+  final session = await store.read();
+  if (session != null && session.isExpiredAt(now)) {
+    await store.clear();
+    return null;
+  }
+  return session;
+}
+
 /// The session in flutter_secure_storage, as heimdall-ui keeps its own (Technology Stack Document).
 class SecureSessionStore implements SessionStore {
   const SecureSessionStore([this._storage = const FlutterSecureStorage()]);

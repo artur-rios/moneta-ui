@@ -31,9 +31,14 @@ import '../shared/session/session_controller.dart';
 import '../shared/session/sign_in_screen.dart';
 import 'home_screen.dart';
 import 'not_found_screen.dart';
+import 'public_home.dart';
 
 /// Where the app opens: the browser's address, which go_router reads itself. Overridden in tests.
 final initialLocationProvider = Provider<String?>((ref) => null);
+
+/// The app's home for someone signed in: their sellers and, for the platform admin, the platform pages. `/` is the
+/// public home page (IR-28), which nginx serves.
+const homePath = '/home';
 
 /// The sign-in page, which returns to `from` once signed in.
 const signInPath = '/sign-in';
@@ -58,7 +63,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     redirect: (context, state) =>
         redirectFor(ref.read(sessionProvider), state.uri),
     routes: [
-      GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+      // Reached only from inside the app (a full load of / gets the public page from nginx): signed in, the redirect
+      // goes to /home; signed out, the public page is loaded.
+      GoRoute(path: '/', builder: (context, state) => const PublicHomeLoader()),
+      GoRoute(path: homePath, builder: (context, state) => const HomeScreen()),
       GoRoute(
         path: signInPath,
         builder: (context, state) => const SignInScreen(),
@@ -219,15 +227,18 @@ String? redirectFor(Session? session, Uri uri) {
   if (uri.path.startsWith('/sellers/') && session == null) {
     return _signInFirst(uri);
   }
+  if (uri.path == '/' && session != null) {
+    return homePath;
+  }
   if (uri.path.startsWith('/platform')) {
     if (session == null) {
       return _signInFirst(uri);
     }
-    return session.isPlatformAdmin ? null : '/';
+    return session.isPlatformAdmin ? null : homePath;
   }
   if (uri.path == signInPath && session != null) {
     return _sameSite(uri.queryParameters['from']) ??
-        (session.isPlatformAdmin ? sellerInvitationsPath : '/');
+        (session.isPlatformAdmin ? sellerInvitationsPath : homePath);
   }
   return null;
 }

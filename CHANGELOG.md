@@ -6,6 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+### Added
+
+- A public home page at `/` (moneta-docs IR-28): static HTML generated at build time from the app's translations, in
+  Portuguese (Brazil) and English, saying what Moneta is and for whom, how a seller starts, and that sellers join by
+  invitation and pay nothing in the first version, with **Sign in** and links to the documentation. It is chosen by
+  `?lang=`, then by the language picked in the app, then by the browser's. The image's new optional
+  `MONETA_DOCS_URL` build argument sets the documentation's address (default
+  `https://docs.artur-rios.tech/moneta-docs`).
+- **Sign out** on the app's home.
+
+### Changed
+
+- The app's home moved to `/home`. A browser signed in to the app is taken there from `/`; a signed-out one at `/home`
+  gets the public page.
+- The not-found page's button opens the public page for someone signed out, instead of the app's empty home.
+- The intro sentence and the page's description now say what the first release does: card payments, subscriptions
+  and receipts through the seller's own Stripe account.
+
+### Fixed
+
+- An expired session is forgotten when the app starts, instead of staying in the browser until the API refused it.
+
 ## [0.1.0] - 2026-12-16
 
 ### Added
