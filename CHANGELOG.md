@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
 ### Added
 
 - A public home page at `/` (moneta-docs IR-28): static HTML generated at build time from the app's translations, in
