@@ -140,3 +140,10 @@ All notable changes to this project are documented here. The format follows
   their request.
 - Deleting a customer's personal data (UC-41, moneta-docs#42): an Owner or Admin deletes it from the customer's page,
   on their request, after a confirmation that says what goes and what is kept. An erased customer's page says when.
+- Reports in the seller area (UC-43, moneta-docs#44): every member sees, for a period they pick, what was charged,
+  refunded and kept per currency by day or month, the failed payments and the subscriptions in trouble, and what is
+  due: open bills and the next renewals.
+- The change history in the seller area (UC-44, moneta-docs#45): every member reviews who changed what and when,
+  filtered by kind of record, member and period, with each change's values before and after.
+- Disputes in the seller area (UC-35, moneta-docs#39): every member sees the disputes the payment companies report,
+  with the customer, amount and state, and opens an open one's page at its company to answer it.

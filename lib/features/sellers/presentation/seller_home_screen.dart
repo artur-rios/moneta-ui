@@ -144,6 +144,11 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
                 child: Text(l10n.reportsTitle),
               ),
               OutlinedButton(
+                key: const Key('open-disputes'),
+                onPressed: () => context.go('/sellers/${seller.id}/disputes'),
+                child: Text(l10n.disputesTitle),
+              ),
+              OutlinedButton(
                 key: const Key('open-history'),
                 onPressed: () => context.go('/sellers/${seller.id}/history'),
                 child: Text(l10n.historyTitle),

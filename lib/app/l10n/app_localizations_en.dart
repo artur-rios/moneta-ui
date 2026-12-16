@@ -1968,4 +1968,50 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get historyKindSellerState => 'Seller suspension';
+
+  @override
+  String get disputesTitle => 'Disputes';
+
+  @override
+  String get disputesIntro =>
+      'When a customer disputes a payment with their bank, answer it at the payment company before its deadline. A lost dispute suspends the subscription the payment paid for.';
+
+  @override
+  String get disputesEmpty => 'No payment was disputed.';
+
+  @override
+  String get disputesMore => 'Only the first 200 disputes are shown.';
+
+  @override
+  String get disputeStateOpen => 'Awaiting answer';
+
+  @override
+  String get disputeStateWon => 'Won';
+
+  @override
+  String get disputeStateLost => 'Lost';
+
+  @override
+  String disputeSummary(String customer, String amount) {
+    return '$customer · $amount';
+  }
+
+  @override
+  String disputeOpenedOn(String date) {
+    return 'Opened on $date';
+  }
+
+  @override
+  String disputeAnswerBy(String date) {
+    return 'Answer by $date';
+  }
+
+  @override
+  String get disputeAnswer => 'Answer at the company';
+
+  @override
+  String get disputeNoLink => 'Answer it in your payment company\'s dashboard.';
+
+  @override
+  String get disputeCustomerUnknown => 'Customer';
 }

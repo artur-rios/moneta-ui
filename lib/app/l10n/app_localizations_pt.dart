@@ -1977,6 +1977,52 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get historyKindSellerState => 'Suspensão do vendedor';
+
+  @override
+  String get disputesTitle => 'Disputas';
+
+  @override
+  String get disputesIntro =>
+      'Quando um cliente contesta um pagamento no banco, responda na empresa de pagamento antes do prazo. Uma disputa perdida suspende a assinatura paga por esse pagamento.';
+
+  @override
+  String get disputesEmpty => 'Nenhum pagamento foi contestado.';
+
+  @override
+  String get disputesMore => 'Só as 200 primeiras disputas são mostradas.';
+
+  @override
+  String get disputeStateOpen => 'Aguardando resposta';
+
+  @override
+  String get disputeStateWon => 'Ganha';
+
+  @override
+  String get disputeStateLost => 'Perdida';
+
+  @override
+  String disputeSummary(String customer, String amount) {
+    return '$customer · $amount';
+  }
+
+  @override
+  String disputeOpenedOn(String date) {
+    return 'Aberta em $date';
+  }
+
+  @override
+  String disputeAnswerBy(String date) {
+    return 'Responda até $date';
+  }
+
+  @override
+  String get disputeAnswer => 'Responder na empresa';
+
+  @override
+  String get disputeNoLink => 'Responda no painel da sua empresa de pagamento.';
+
+  @override
+  String get disputeCustomerUnknown => 'Cliente';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).
