@@ -9,6 +9,7 @@ import 'package:retrofit/retrofit.dart'
         RestApi,
         Extras,
         CancelRequest,
+        GET,
         POST,
         PUT,
         DELETE,
@@ -38,6 +39,62 @@ abstract class AppSubscriptionsClient {
 
   final Dio _transport;
 
+  Future<AppSubscriptionViewDataOutput$Response>
+  _appSubscriptionsGetWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/subscriptions/" + _pathSegment(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return AppSubscriptionViewDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// A subscription of the key's seller, with whether it gives access (FR-EV-13); 404 for any other.
+  @GET('/api/v1/subscriptions/{id}')
+  Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsGet({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
   Future<AppSubscriptionViewDataOutput$Response>
   _appSubscriptionsChangeWithOptions({
     Map<String, Object?> extra = const {
@@ -345,6 +402,40 @@ abstract class AppSubscriptionsClient {
 
 class _AppSubscriptionsClientWithOptions extends _AppSubscriptionsClient {
   _AppSubscriptionsClientWithOptions(Dio dio) : super._(dio, dio);
+
+  @override
+  Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.appSubscriptionsGet(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _appSubscriptionsGetWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          );
+  }
 
   @override
   Future<AppSubscriptionViewDataOutput$Response> appSubscriptionsChange({
