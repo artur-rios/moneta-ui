@@ -111,10 +111,10 @@ abstract class AppLocalizations {
   /// **'Payments for small sellers'**
   String get tagline;
 
-  /// The home page's short description of Moneta.
+  /// One sentence on what Moneta does, on the public home page (IR-28).
   ///
   /// In en, this message translates to:
-  /// **'Card and Pix payments, subscriptions and invoices, through your own payment accounts.'**
+  /// **'Card payments, subscriptions and receipts, through your own Stripe account.'**
   String get homeIntro;
 
   /// The title of the page shown for an address no page has.
@@ -3560,6 +3560,132 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The refund could not be asked for right now. Try again later.'**
   String get customerRefundUnavailable;
+
+  /// The public home page's first link, for keyboard and screen-reader users.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip to the content'**
+  String get publicHomeSkipLink;
+
+  /// The public home page's header link to Moneta's documentation site.
+  ///
+  /// In en, this message translates to:
+  /// **'Documentation'**
+  String get publicHomeDocumentation;
+
+  /// The public home page's secondary button, beside Sign in.
+  ///
+  /// In en, this message translates to:
+  /// **'Read the documentation'**
+  String get publicHomeReadDocs;
+
+  /// The accessible name of the public home page's language switch.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get publicHomeLanguage;
+
+  /// The heading over the public home page's three audiences.
+  ///
+  /// In en, this message translates to:
+  /// **'One system for everyone in the sale'**
+  String get publicHomeAudienceTitle;
+
+  /// The sellers' card title.
+  ///
+  /// In en, this message translates to:
+  /// **'For sellers'**
+  String get publicHomeSellersTitle;
+
+  /// The sellers' card text.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your own Stripe account, build your catalogue of plans and products, and follow your customers, payments, refunds and disputes.'**
+  String get publicHomeSellersBody;
+
+  /// The customers' card title.
+  ///
+  /// In en, this message translates to:
+  /// **'For customers'**
+  String get publicHomeCustomersTitle;
+
+  /// The customers' card text.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay on the seller\'s checkout, then manage your subscriptions, cards and billing details in your own area, and ask for a refund within 7 days of a payment.'**
+  String get publicHomeCustomersBody;
+
+  /// The developers' card title.
+  ///
+  /// In en, this message translates to:
+  /// **'For developers'**
+  String get publicHomeDevelopersTitle;
+
+  /// The developers' card text.
+  ///
+  /// In en, this message translates to:
+  /// **'Open checkouts and customer sessions from your app through the App API, receive signed webhooks, or use the ArturRios.Billing.Moneta package.'**
+  String get publicHomeDevelopersBody;
+
+  /// The heading of the public home page's three steps.
+  ///
+  /// In en, this message translates to:
+  /// **'How it works'**
+  String get publicHomeHowTitle;
+
+  /// Step 1's title.
+  ///
+  /// In en, this message translates to:
+  /// **'You are invited'**
+  String get publicHomeStep1Title;
+
+  /// Step 1's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Moneta\'s team invites you to create your seller, and you invite your own team as Owners, Admins or Viewers.'**
+  String get publicHomeStep1Body;
+
+  /// Step 2's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your account'**
+  String get publicHomeStep2Title;
+
+  /// Step 2's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your own Stripe account and build your catalogue. The money goes straight to your account.'**
+  String get publicHomeStep2Body;
+
+  /// Step 3's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Plug in your app'**
+  String get publicHomeStep3Title;
+
+  /// Step 3's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Your app opens checkouts through the App API, and Moneta runs the subscriptions: renewals, retries, receipts and the customer area.'**
+  String get publicHomeStep3Body;
+
+  /// The access note's title.
+  ///
+  /// In en, this message translates to:
+  /// **'By invitation, free in the first version'**
+  String get publicHomeAccessTitle;
+
+  /// The access note's text.
+  ///
+  /// In en, this message translates to:
+  /// **'Sellers join by invitation, and Moneta charges nothing in its first version: you pay only what your payment company charges. Cards through Stripe today; Pix and invoices come next.'**
+  String get publicHomeAccessBody;
+
+  /// The public home page's footer line.
+  ///
+  /// In en, this message translates to:
+  /// **'© Artur Rios'**
+  String get publicHomeFooter;
 }
 
 class _AppLocalizationsDelegate
