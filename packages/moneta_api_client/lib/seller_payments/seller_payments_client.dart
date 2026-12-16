@@ -4,7 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
-import 'models/refund_command_output_data_output_response.dart'
+import '../customer_area_records/models/refund_command_output_data_output_response.dart'
     as models
     show RefundCommandOutputDataOutput$Response;
 import 'models/refund_payment_command.dart' as models show RefundPaymentCommand;

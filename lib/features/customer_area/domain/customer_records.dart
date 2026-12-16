@@ -107,10 +107,14 @@ class CustomerPayment {
     required this.state,
     required this.createdAt,
     required this.method,
+    this.id = '',
     this.cardBrand,
     this.cardLast4,
     this.refunds = const [],
+    this.refundOption,
   });
+
+  final String id;
 
   /// `Pending`, `Succeeded` or `Failed`.
   final String state;
@@ -121,6 +125,10 @@ class CustomerPayment {
 
   /// Its refunds, oldest first.
   final List<CustomerRefund> refunds;
+
+  /// UC-33: `Automatic` within 7 days of it, `AskSeller` after or for a manual Pix payment, null when there is
+  /// nothing to refund.
+  final String? refundOption;
 }
 
 /// UC-39 step 2: a bill in the customer area, with its payments.

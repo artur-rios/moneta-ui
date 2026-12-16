@@ -6,7 +6,7 @@ import '../../app_customers/models/app_bill_view.dart';
 import '../../app_customers/models/app_payment_view.dart';
 import '../../app_customers/models/app_subscription_view.dart';
 import '../../customer_area_methods/models/customer_method_view.dart';
-import 'app_refund_view.dart';
+import '../../customer_area_records/models/app_refund_view.dart';
 import 'exported_customer.dart';
 import 'exported_receipt.dart';
 

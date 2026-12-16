@@ -5,6 +5,7 @@ import 'package:json_annotation/json_annotation.dart';
 import '../../app_customers/models/payment_failure_kind.dart';
 import '../../app_customers/models/payment_kind.dart';
 import '../../app_customers/models/payment_state.dart';
+import 'customer_refund_option.dart';
 import 'customer_refund_view.dart';
 
 part 'customer_payment_view.g.dart';
@@ -26,6 +27,7 @@ class CustomerPaymentView {
     this.createdAt,
     this.settledAt,
     this.refunds,
+    this.refundOption,
   });
 
   factory CustomerPaymentView.fromJson(Map<String, Object?> json) =>
@@ -89,6 +91,13 @@ class CustomerPaymentView {
   @JsonKey(includeIfNull: false)
   final List<CustomerRefundView>? refunds;
 
+  @JsonKey(
+    includeIfNull: false,
+    fromJson: CustomerPaymentView._read_refundOption,
+    toJson: CustomerPaymentView._write_refundOption,
+  )
+  final CustomerRefundOption? refundOption;
+
   static PaymentKind? _read_method(Object? value) =>
       value == null ? null : PaymentKind.fromJson(value);
 
@@ -121,6 +130,12 @@ class CustomerPaymentView {
 
   static Object? _write_settledAt(DateTime? value) =>
       value?.toUtc().toIso8601String();
+
+  static CustomerRefundOption? _read_refundOption(Object? value) =>
+      value == null ? null : CustomerRefundOption.fromJson(value);
+
+  static Object? _write_refundOption(CustomerRefundOption? value) =>
+      value?.toJson();
 
   Map<String, Object?> toJson() => _$CustomerPaymentViewToJson(this);
 }

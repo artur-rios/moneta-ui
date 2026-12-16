@@ -17,6 +17,7 @@ import '../domain/bill_payment.dart';
 import '../domain/cancellation.dart';
 import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
+import '../domain/customer_refund.dart';
 import '../domain/plan_change.dart';
 import 'cancel_subscription_dialog.dart';
 import 'card_text.dart';
@@ -501,6 +502,63 @@ class _BillTile extends ConsumerWidget {
     }
   }
 
+  /// UC-33: the customer confirms, and the payment is refunded in full.
+  Future<void> _refund(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerPayment payment,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(l10n.customerRefundTitle),
+        content: Text(l10n.customerRefundBody),
+        actions: [
+          TextButton(
+            key: const Key('customer-refund-keep'),
+            onPressed: () => Navigator.of(dialog).pop(false),
+            child: Text(l10n.customerRefundKeep),
+          ),
+          FilledButton(
+            key: const Key('customer-refund-confirm'),
+            onPressed: () => Navigator.of(dialog).pop(true),
+            child: Text(l10n.customerRefundConfirm),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !context.mounted) {
+      return;
+    }
+    final outcome = await ref
+        .read(customerAreaRepositoryProvider)
+        .refundPayment(payment.id);
+    if (!context.mounted) {
+      return;
+    }
+    ref
+      ..invalidate(customerSubscriptionsProvider)
+      ..invalidate(customerBillsProvider);
+    final message = switch (outcome) {
+      CustomerRefundDone() => l10n.customerRefundDone,
+      CustomerRefundProcessing() => l10n.customerRefundProcessing,
+      CustomerRefundRefused(problem: CustomerRefundProblem.askSeller) =>
+        l10n.customerRefundAskSeller,
+      CustomerRefundRefused(problem: CustomerRefundProblem.disputed) =>
+        l10n.customerRefundDisputed,
+      CustomerRefundRefused(problem: CustomerRefundProblem.alreadyRefunded) =>
+        l10n.customerRefundAlready,
+      CustomerRefundRefused(problem: CustomerRefundProblem.settling) =>
+        l10n.customerRefundSettling,
+      CustomerRefundRefused(problem: CustomerRefundProblem.declined) =>
+        l10n.customerRefundDeclined,
+      CustomerRefundUnavailable() => l10n.customerRefundUnavailable,
+    };
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+  }
+
   /// UC-36 step 2: the bill's receipt, as of payment.
   Future<void> _openReceipt(BuildContext context, WidgetRef ref) async {
     final receipt = await ref
@@ -561,6 +619,17 @@ class _BillTile extends ConsumerWidget {
                     _refundState(l10n, refund.state),
                   ].join(' · '),
                 ),
+              if (payment.refundOption == 'Automatic')
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    key: Key('customer-payment-refund-${payment.id}'),
+                    onPressed: () => unawaited(_refund(context, ref, payment)),
+                    child: Text(l10n.customerPaymentRefund),
+                  ),
+                )
+              else if (payment.refundOption == 'AskSeller')
+                Text(l10n.customerPaymentAskSeller),
             ],
             if (bill.receiptNumber case final number?
                 when bill.receiptId != null)
