@@ -24,27 +24,27 @@ void main() {
   testWidgets(
     'given a Brazilian browser, when the app opens, then it speaks Portuguese',
     (tester) async {
-      await _pump(tester, const Locale('pt', 'BR'));
+      await _pump(tester, const Locale('pt', 'BR'), at: '/nowhere');
 
-      expect(find.text('Pagamentos para pequenos vendedores'), findsOneWidget);
+      expect(find.text('Página não encontrada'), findsOneWidget);
     },
   );
 
   testWidgets(
     'given an English browser, when the app opens, then it speaks English',
     (tester) async {
-      await _pump(tester, const Locale('en', 'US'));
+      await _pump(tester, const Locale('en', 'US'), at: '/nowhere');
 
-      expect(find.text('Payments for small sellers'), findsOneWidget);
+      expect(find.text('Page not found'), findsOneWidget);
     },
   );
 
   testWidgets(
     'given any other language, when the app opens, then it falls back to English',
     (tester) async {
-      await _pump(tester, const Locale('de', 'DE'));
+      await _pump(tester, const Locale('de', 'DE'), at: '/nowhere');
 
-      expect(find.text('Payments for small sellers'), findsOneWidget);
+      expect(find.text('Page not found'), findsOneWidget);
     },
   );
 
