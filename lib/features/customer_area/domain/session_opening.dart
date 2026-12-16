@@ -3,6 +3,7 @@ import 'bill_payment.dart';
 import 'cancellation.dart';
 import 'card_setup.dart';
 import 'customer_records.dart';
+import 'customer_refund.dart';
 import 'plan_change.dart';
 
 /// What opening a session link came to (UC-37 step 4).
@@ -81,6 +82,9 @@ abstract interface class CustomerAreaRepository {
     required String priceId,
     required int quantity,
   });
+
+  /// UC-33: refunds one of the customer's payments in full, within 7 days of it.
+  Future<CustomerRefundOutcome> refundPayment(String paymentId);
 
   /// Cancels the subscription [subscriptionId] now, or at the end of its period (UC-29 steps 1 to 3).
   Future<CancellationOutcome> cancelSubscription(

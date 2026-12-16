@@ -2023,6 +2023,56 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get disputeCustomerUnknown => 'Cliente';
+
+  @override
+  String get customerPaymentRefund => 'Pedir reembolso';
+
+  @override
+  String get customerPaymentAskSeller =>
+      'Para receber este pagamento de volta, fale com o vendedor.';
+
+  @override
+  String get customerRefundTitle => 'Reembolsar este pagamento?';
+
+  @override
+  String get customerRefundBody =>
+      'O pagamento inteiro volta para a forma como você pagou. Se ele pagou uma assinatura, sua assinatura termina agora.';
+
+  @override
+  String get customerRefundConfirm => 'Reembolsar';
+
+  @override
+  String get customerRefundKeep => 'Manter';
+
+  @override
+  String get customerRefundDone => 'Seu pagamento foi reembolsado.';
+
+  @override
+  String get customerRefundProcessing =>
+      'Seu reembolso foi pedido; a empresa de pagamento está confirmando.';
+
+  @override
+  String get customerRefundAskSeller =>
+      'Este pagamento não é mais reembolsado aqui. Fale com o vendedor.';
+
+  @override
+  String get customerRefundDisputed =>
+      'Este pagamento está em disputa com seu banco, então não pode ser reembolsado aqui.';
+
+  @override
+  String get customerRefundAlready => 'Este pagamento já foi reembolsado.';
+
+  @override
+  String get customerRefundSettling =>
+      'Um pagamento desta assinatura está sendo confirmado. Tente novamente em alguns minutos.';
+
+  @override
+  String get customerRefundDeclined =>
+      'A empresa de pagamento recusou este reembolso. Fale com o vendedor.';
+
+  @override
+  String get customerRefundUnavailable =>
+      'Não foi possível pedir o reembolso agora. Tente novamente mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

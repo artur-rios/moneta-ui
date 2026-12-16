@@ -2014,4 +2014,54 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get disputeCustomerUnknown => 'Customer';
+
+  @override
+  String get customerPaymentRefund => 'Ask for a refund';
+
+  @override
+  String get customerPaymentAskSeller =>
+      'To get this payment back, ask the seller.';
+
+  @override
+  String get customerRefundTitle => 'Refund this payment?';
+
+  @override
+  String get customerRefundBody =>
+      'The whole payment goes back to how you paid. If it paid for a subscription, your subscription ends now.';
+
+  @override
+  String get customerRefundConfirm => 'Refund';
+
+  @override
+  String get customerRefundKeep => 'Keep it';
+
+  @override
+  String get customerRefundDone => 'Your payment was refunded.';
+
+  @override
+  String get customerRefundProcessing =>
+      'Your refund was asked for; the payment company is confirming it.';
+
+  @override
+  String get customerRefundAskSeller =>
+      'This payment is no longer refunded here. Ask the seller.';
+
+  @override
+  String get customerRefundDisputed =>
+      'This payment is disputed with your bank, so it can\'t be refunded here.';
+
+  @override
+  String get customerRefundAlready => 'This payment was already refunded.';
+
+  @override
+  String get customerRefundSettling =>
+      'A payment of this subscription is being confirmed. Try again in a few minutes.';
+
+  @override
+  String get customerRefundDeclined =>
+      'The payment company refused this refund. Ask the seller.';
+
+  @override
+  String get customerRefundUnavailable =>
+      'The refund could not be asked for right now. Try again later.';
 }

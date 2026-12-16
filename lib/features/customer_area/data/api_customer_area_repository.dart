@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart' as api;
 
@@ -8,6 +9,7 @@ import '../domain/bill_payment.dart';
 import '../domain/cancellation.dart';
 import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
+import '../domain/customer_refund.dart';
 import '../domain/plan_change.dart';
 import '../domain/session_opening.dart';
 
@@ -137,6 +139,7 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
                   in view.payments ?? const <api.CustomerPaymentView>[])
                 if (payment.createdAt != null)
                   CustomerPayment(
+                    id: payment.id ?? '',
                     state: payment.state?.toJson() ?? '',
                     createdAt: payment.createdAt!,
                     method: payment.method?.toJson() ?? '',
@@ -153,6 +156,7 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
                             createdAt: refund.createdAt!,
                           ),
                     ],
+                    refundOption: payment.refundOption?.toJson(),
                   ),
             ],
           ),
@@ -323,6 +327,43 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
         }
       }
       return const ChangeUnavailable();
+    }
+  }
+
+  static const _refundProblems = <String, CustomerRefundProblem>{
+    'This payment is not refunded automatically: 7 days have passed, or it was paid outside a payment company. Ask the seller.':
+        CustomerRefundProblem.askSeller,
+    'This payment is disputed with your bank, so it cannot be refunded here.':
+        CustomerRefundProblem.disputed,
+    'This payment was already refunded.': CustomerRefundProblem.alreadyRefunded,
+    'A payment of this subscription is being confirmed. Try again in a few minutes.':
+        CustomerRefundProblem.settling,
+  };
+
+  @override
+  Future<CustomerRefundOutcome> refundPayment(String paymentId) async {
+    try {
+      final answer = await _api.customerAreaRecords.customerAreaRecordsRefund(
+        id: paymentId,
+      );
+      return answer.data?.refund?.state?.toJson() == 'Pending'
+          ? const CustomerRefundProcessing()
+          : const CustomerRefundDone();
+    } on Object catch (error) {
+      // The generated client accepts only the first success status of an operation whose answers share one schema:
+      // 202, the company confirming the refund, arrives here.
+      if (error is DioException && error.response?.statusCode == 202) {
+        return const CustomerRefundProcessing();
+      }
+      final failure = ApiFailure.from(error);
+      for (final message in failure.errors) {
+        if (_refundProblems[message] case final problem?) {
+          return CustomerRefundRefused(problem);
+        }
+      }
+      return failure.status == 422
+          ? const CustomerRefundRefused(CustomerRefundProblem.declined)
+          : const CustomerRefundUnavailable();
     }
   }
 

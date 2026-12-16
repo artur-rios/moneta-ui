@@ -562,5 +562,19 @@
   "disputeAnswerBy": "Responda até {date}",
   "disputeAnswer": "Responder na empresa",
   "disputeNoLink": "Responda no painel da sua empresa de pagamento.",
-  "disputeCustomerUnknown": "Cliente"
+  "disputeCustomerUnknown": "Cliente",
+  "customerPaymentRefund": "Pedir reembolso",
+  "customerPaymentAskSeller": "Para receber este pagamento de volta, fale com o vendedor.",
+  "customerRefundTitle": "Reembolsar este pagamento?",
+  "customerRefundBody": "O pagamento inteiro volta para a forma como você pagou. Se ele pagou uma assinatura, sua assinatura termina agora.",
+  "customerRefundConfirm": "Reembolsar",
+  "customerRefundKeep": "Manter",
+  "customerRefundDone": "Seu pagamento foi reembolsado.",
+  "customerRefundProcessing": "Seu reembolso foi pedido; a empresa de pagamento está confirmando.",
+  "customerRefundAskSeller": "Este pagamento não é mais reembolsado aqui. Fale com o vendedor.",
+  "customerRefundDisputed": "Este pagamento está em disputa com seu banco, então não pode ser reembolsado aqui.",
+  "customerRefundAlready": "Este pagamento já foi reembolsado.",
+  "customerRefundSettling": "Um pagamento desta assinatura está sendo confirmado. Tente novamente em alguns minutos.",
+  "customerRefundDeclined": "A empresa de pagamento recusou este reembolso. Fale com o vendedor.",
+  "customerRefundUnavailable": "Não foi possível pedir o reembolso agora. Tente novamente mais tarde."
 }

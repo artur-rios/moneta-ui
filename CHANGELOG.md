@@ -147,3 +147,6 @@ All notable changes to this project are documented here. The format follows
   filtered by kind of record, member and period, with each change's values before and after.
 - Disputes in the seller area (UC-35, moneta-docs#39): every member sees the disputes the payment companies report,
   with the customer, amount and state, and opens an open one's page at its company to answer it.
+- Refunds within 7 days (UC-33, moneta-docs#37): in the customer area, a payment of the last 7 days offers "Ask for a
+  refund", which, once confirmed, returns it in full and ends the subscription it paid for; an older one tells the
+  customer to ask the seller.

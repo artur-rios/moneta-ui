@@ -38,6 +38,8 @@ import 'models/customer_receipt_view_data_output_response.dart'
 import 'models/customer_subscription_view_i_read_only_list_data_output_response.dart'
     show CustomerSubscriptionViewIReadOnlyListDataOutput$Response;
 import 'models/pay_customer_bill_command.dart' show PayCustomerBillCommand;
+import 'models/refund_command_output_data_output_response.dart'
+    show RefundCommandOutputDataOutput$Response;
 import 'models/subscription_change_command_output_data_output_response.dart'
     show SubscriptionChangeCommandOutputDataOutput$Response;
 import 'models/update_customer_details_command.dart'
@@ -197,6 +199,64 @@ abstract class CustomerAreaRecordsClient {
   /// One of the customer's receipts, as of payment (UC-36 step 2, FR-CA-05).
   @GET('/api/customer-area/receipts/{id}')
   Future<CustomerReceiptViewDataOutput$Response> customerAreaRecordsReceipt({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
+  Future<RefundCommandOutputDataOutput$Response>
+  _customerAreaRecordsRefundWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/customer-area/payments/" + _pathSegment(id) + "/refund",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return RefundCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Refunds one of the customer's payments in full, within 7 days of it (UC-33), through the payment company that
+  /// took it, and cancels at once the subscription it paid for: 201 when the company refunded it, 202 while it
+  /// confirms. 404 for a payment of another customer; 409 for a payment 7 days old or more or paid outside a
+  /// company (ask the seller), disputed, already refunded, or whose subscription has a payment being confirmed;
+  /// 422 when the company refuses; 503 when it cannot be reached and nothing was refunded.
+  @POST('/api/customer-area/payments/{id}/refund')
+  Future<RefundCommandOutputDataOutput$Response> customerAreaRecordsRefund({
     @Extras()
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -773,6 +833,39 @@ class _CustomerAreaRecordsClientWithOptions extends _CustomerAreaRecordsClient {
             id: id,
           )
         : _customerAreaRecordsReceiptWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          );
+  }
+
+  @override
+  Future<RefundCommandOutputDataOutput$Response> customerAreaRecordsRefund({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"UiToken": []},
+      ],
+      "openapi.securitySchemes": {
+        "UiToken": {
+          "type": "http",
+          "scheme": "bearer",
+          "description": "Heimdall's token, or a customer session's, on the UI API (/api/ outside /api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.customerAreaRecordsRefund(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _customerAreaRecordsRefundWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

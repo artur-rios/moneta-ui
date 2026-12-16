@@ -3476,6 +3476,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Customer'**
   String get disputeCustomerUnknown;
+
+  /// Asks for a payment's refund within 7 days (UC-33).
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a refund'**
+  String get customerPaymentRefund;
+
+  /// A payment past 7 days, or paid outside a payment company.
+  ///
+  /// In en, this message translates to:
+  /// **'To get this payment back, ask the seller.'**
+  String get customerPaymentAskSeller;
+
+  /// Confirms a refund within 7 days.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund this payment?'**
+  String get customerRefundTitle;
+
+  /// What a refund within 7 days does.
+  ///
+  /// In en, this message translates to:
+  /// **'The whole payment goes back to how you paid. If it paid for a subscription, your subscription ends now.'**
+  String get customerRefundBody;
+
+  /// Confirms the refund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund'**
+  String get customerRefundConfirm;
+
+  /// Leaves the payment as it is.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it'**
+  String get customerRefundKeep;
+
+  /// The payment company returned the money.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment was refunded.'**
+  String get customerRefundDone;
+
+  /// The payment company confirms the refund later.
+  ///
+  /// In en, this message translates to:
+  /// **'Your refund was asked for; the payment company is confirming it.'**
+  String get customerRefundProcessing;
+
+  /// 7 days have passed, or it was paid outside a payment company.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is no longer refunded here. Ask the seller.'**
+  String get customerRefundAskSeller;
+
+  /// The payment is disputed.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment is disputed with your bank, so it can\'t be refunded here.'**
+  String get customerRefundDisputed;
+
+  /// The payment was refunded before.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment was already refunded.'**
+  String get customerRefundAlready;
+
+  /// A renewal is being confirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'A payment of this subscription is being confirmed. Try again in a few minutes.'**
+  String get customerRefundSettling;
+
+  /// The company refused the refund.
+  ///
+  /// In en, this message translates to:
+  /// **'The payment company refused this refund. Ask the seller.'**
+  String get customerRefundDeclined;
+
+  /// The API could not be reached.
+  ///
+  /// In en, this message translates to:
+  /// **'The refund could not be asked for right now. Try again later.'**
+  String get customerRefundUnavailable;
 }
 
 class _AppLocalizationsDelegate

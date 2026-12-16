@@ -2,8 +2,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
-import '../../customer_area_records/models/refund_kind.dart';
-import '../../customer_area_records/models/refund_state.dart';
+import 'refund_kind.dart';
+import 'refund_state.dart';
 
 part 'app_refund_view.g.dart';
 
