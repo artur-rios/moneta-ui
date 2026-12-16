@@ -3398,6 +3398,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Seller suspension'**
   String get historyKindSellerState;
+
+  /// The seller area's page of chargebacks the payment companies report (UC-35).
+  ///
+  /// In en, this message translates to:
+  /// **'Disputes'**
+  String get disputesTitle;
+
+  /// What the disputes page is for.
+  ///
+  /// In en, this message translates to:
+  /// **'When a customer disputes a payment with their bank, answer it at the payment company before its deadline. A lost dispute suspends the subscription the payment paid for.'**
+  String get disputesIntro;
+
+  /// The disputes page with none.
+  ///
+  /// In en, this message translates to:
+  /// **'No payment was disputed.'**
+  String get disputesEmpty;
+
+  /// The list was cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the first 200 disputes are shown.'**
+  String get disputesMore;
+
+  /// A dispute still open.
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting answer'**
+  String get disputeStateOpen;
+
+  /// A dispute the seller won: they keep the money.
+  ///
+  /// In en, this message translates to:
+  /// **'Won'**
+  String get disputeStateWon;
+
+  /// A dispute the seller lost: the money went back to the customer.
+  ///
+  /// In en, this message translates to:
+  /// **'Lost'**
+  String get disputeStateLost;
+
+  /// A dispute's line: who disputed and how much.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} · {amount}'**
+  String disputeSummary(String customer, String amount);
+
+  /// When the company reported it.
+  ///
+  /// In en, this message translates to:
+  /// **'Opened on {date}'**
+  String disputeOpenedOn(String date);
+
+  /// The company's deadline.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer by {date}'**
+  String disputeAnswerBy(String date);
+
+  /// Opens the dispute's page at the payment company.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer at the company'**
+  String get disputeAnswer;
+
+  /// A dispute Moneta has no link for.
+  ///
+  /// In en, this message translates to:
+  /// **'Answer it in your payment company\'s dashboard.'**
+  String get disputeNoLink;
+
+  /// A dispute whose customer's details were deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get disputeCustomerUnknown;
 }
 
 class _AppLocalizationsDelegate

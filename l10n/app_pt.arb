@@ -549,5 +549,18 @@
   "historyKindManualPixPayment": "Pagamento Pix manual",
   "historyKindIntegration": "App",
   "historyKindSettings": "Configurações",
-  "historyKindSellerState": "Suspensão do vendedor"
+  "historyKindSellerState": "Suspensão do vendedor",
+  "disputesTitle": "Disputas",
+  "disputesIntro": "Quando um cliente contesta um pagamento no banco, responda na empresa de pagamento antes do prazo. Uma disputa perdida suspende a assinatura paga por esse pagamento.",
+  "disputesEmpty": "Nenhum pagamento foi contestado.",
+  "disputesMore": "Só as 200 primeiras disputas são mostradas.",
+  "disputeStateOpen": "Aguardando resposta",
+  "disputeStateWon": "Ganha",
+  "disputeStateLost": "Perdida",
+  "disputeSummary": "{customer} · {amount}",
+  "disputeOpenedOn": "Aberta em {date}",
+  "disputeAnswerBy": "Responda até {date}",
+  "disputeAnswer": "Responder na empresa",
+  "disputeNoLink": "Responda no painel da sua empresa de pagamento.",
+  "disputeCustomerUnknown": "Cliente"
 }

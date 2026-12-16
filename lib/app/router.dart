@@ -12,6 +12,7 @@ import '../features/customer_area/presentation/customer_link_screen.dart';
 import '../features/customer_area/presentation/customer_sign_in_screen.dart';
 import '../features/customers/presentation/customer_screen.dart';
 import '../features/customers/presentation/customers_screen.dart';
+import '../features/disputes/presentation/disputes_screen.dart';
 import '../features/history/presentation/history_screen.dart';
 import '../features/integrations/presentation/deliveries_screen.dart';
 import '../features/integrations/presentation/integrations_screen.dart';
@@ -171,6 +172,11 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sellers/:sellerId/members',
         builder: (context, state) =>
             TeamScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/disputes',
+        builder: (context, state) =>
+            DisputesScreen(sellerId: state.pathParameters['sellerId']!),
       ),
       GoRoute(
         path: '/sellers/:sellerId/history',
