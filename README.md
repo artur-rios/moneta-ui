@@ -34,6 +34,13 @@ One build setting, given with `--dart-define` (or the image's build argument): `
 companies' public keys are not build settings: each seller's payment account sends its own to the checkout through
 the API.
 
+The image has one more, optional, build argument: `MONETA_DOCS_URL`, the documentation site's root, which the public
+home page links to (`https://docs.artur-rios.tech/moneta-docs` when not given).
+
+The public home page at `/` is static HTML in both languages, written after `flutter build web` by
+`dart run tool/build_static_pages.dart build/web [<docs-url>]` from the app's translations; the app's own home is
+`/home`. The image and the `build-web` check run it; `flutter run` doesn't, so there `/` is the app.
+
 ## Build and test
 
 Requires Flutter 3.50.1 (`ci/flutter-env.sh` pins it).
