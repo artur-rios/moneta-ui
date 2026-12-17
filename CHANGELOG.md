@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
 ### Fixed
 
 - An account whose sign-in asks for a second factor right after it is created now opens sign-in at the code step,
