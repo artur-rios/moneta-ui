@@ -2,7 +2,7 @@ name: moneta_ui
 description: "Moneta's web app: the checkout, the customer area and the seller area."
 publish_to: 'none'
 
-version: 0.3.0
+version: 0.3.1
 
 environment:
   sdk: ^3.13.2
