@@ -6,6 +6,31 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
+### Added
+
+- Creating an account on the invitation page (FR-AU-14, moneta-docs#96): signed out, an invitation's page shows a
+  form with the invitation's address, read-only, a name and a password typed twice. Moneta creates the account and
+  signs the person in, and the page goes on to accepting the invitation. **I already have an account** opens sign-in
+  with the address filled in, and an address that already has an account is sent there with "This address already
+  has an account. Sign in instead.".
+- Password recovery (UC-45, FR-AU-15, FR-AU-16): **Forgot your password?** on the sign-in page opens
+  `/forgot-password`, which says the same whatever the address; the emailed link opens `/reset-password?token=…`,
+  which sets the new password and opens sign-in with "Your password is set. Sign in with it.". A link without its
+  token, or one that is invalid, expired or used, offers to ask for a new one.
+
+### Changed
+
+- The pages no longer name Heimdall: the sign-in page asks for "your email and password", and the invitation page no
+  longer sends people to register elsewhere. The API client is regenerated from moneta-api's new document
+  (`heimdallResult` `NotAsked`).
+
+### Upgrading
+
+- Needs the moneta-api release with `POST /api/invitations/{token}/account` and the password endpoints. Heimdall's
+  Moneta scope sends its reset link to this app's `/reset-password` (moneta-api's README).
+
 ## [0.2.0] - 2026-12-16
 
 ### Added

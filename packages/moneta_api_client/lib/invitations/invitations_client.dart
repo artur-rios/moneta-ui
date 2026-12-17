@@ -16,8 +16,12 @@ import 'package:retrofit/retrofit.dart'
         Headers,
         Path;
 
+import '../auth/models/sign_in_command_output_data_output_response.dart'
+    show SignInCommandOutputDataOutput$Response;
 import 'models/accept_seller_invitation_command.dart'
     show AcceptSellerInvitationCommand;
+import 'models/create_invitation_account_command.dart'
+    show CreateInvitationAccountCommand;
 import 'models/invitation_query_output_data_output_response.dart'
     show InvitationQueryOutputDataOutput$Response;
 import 'models/seller_membership_command_output_data_output_response.dart'
@@ -131,6 +135,52 @@ abstract class InvitationsClient {
     @Path('token') required String token,
     @Body() required AcceptSellerInvitationCommand body,
   });
+  Future<SignInCommandOutputDataOutput$Response>
+  _invitationsCreateAccountWithOptions({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String token,
+    required CreateInvitationAccountCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/invitations/" + _pathSegment(token) + "/account",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return SignInCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Creates the invitee's account in Moneta's scope, for the invitation's address, and signs them in (FR-AU-14):
+  /// answers as `POST /api/auth/sign-in` does, a two-step challenge included. The invitation stays open, to be
+  /// accepted next. 400 with Heimdall's messages for a name or password it refuses; 404 for a link no invitation
+  /// has; 409 when it was used, revoked or has expired, when the address already has an account ("Sign in
+  /// instead."), or when Heimdall no longer accepts the invitation; 429 with `Retry-After` when the caller's
+  /// address or the invitation tried too often; 503 when Heimdall cannot register anyone now.
+  @POST('/api/invitations/{token}/account')
+  @Headers({'Content-Type': 'application/json'})
+  Future<SignInCommandOutputDataOutput$Response> invitationsCreateAccount({
+    @Extras() Map<String, Object?> extra = const {},
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('token') required String token,
+    @Body() required CreateInvitationAccountCommand body,
+  });
 }
 
 class _InvitationsClientWithOptions extends _InvitationsClient {
@@ -186,6 +236,31 @@ class _InvitationsClientWithOptions extends _InvitationsClient {
             body: body,
           )
         : _invitationsAcceptWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            token: token,
+            body: body,
+          );
+  }
+
+  @override
+  Future<SignInCommandOutputDataOutput$Response> invitationsCreateAccount({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String token,
+    required CreateInvitationAccountCommand body,
+  }) {
+    return options == null
+        ? super.invitationsCreateAccount(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            token: token,
+            body: body,
+          )
+        : _invitationsCreateAccountWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

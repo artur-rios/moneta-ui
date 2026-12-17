@@ -8,6 +8,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/dates.dart';
+import '../../../shared/session/auth_repository.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
 import '../../../shared/session/session_controller.dart';
@@ -15,7 +16,8 @@ import '../data/api_invitations_repository.dart';
 import '../domain/invitation.dart';
 import 'invitation_controller.dart';
 
-/// An invitation's link: what it invites to, then, signed in with the address it was sent to, either the seller's
+/// An invitation's link: what it invites to; signed out, the form that creates the invitee's account (FR-AU-14) or the
+/// way to sign in; then, signed in with the address it was sent to, either the seller's
 /// name and country and the seller created with the person as its first Owner (UC-02), or the seller joined in the
 /// invitation's role (UC-05).
 class InvitationScreen extends ConsumerWidget {
@@ -142,7 +144,6 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
     final locale = Localizations.localeOf(context);
     final signedIn = ref.watch(sessionProvider) != null;
     final invitation = widget.invitation;
-    final from = Uri.encodeQueryComponent('/invitations/${widget.token}');
     final joining = invitation.kind == InvitationKind.member;
 
     return Column(
@@ -166,16 +167,10 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
           style: text.bodyLarge,
         ),
         const SizedBox(height: 24),
-        if (!signedIn) ...[
-          // AF-04: sign in, or register through Heimdall first, and come back here.
-          Text(l10n.invitationSignInFirst, style: text.bodyMedium),
-          const SizedBox(height: 16),
-          FilledButton(
-            key: const Key('invitation-sign-in'),
-            onPressed: () => context.go('/sign-in?from=$from'),
-            child: Text(l10n.signIn),
-          ),
-        ] else
+        if (!signedIn)
+          // AF-04: create the account here, or sign in, and accept next.
+          _AccountForm(token: widget.token, email: invitation.email)
+        else
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 420),
             child: Form(
@@ -269,6 +264,184 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
             ),
           ),
       ],
+    );
+  }
+}
+
+/// The sign-in page for [email], returning to [token]'s invitation, with [notice] above its form.
+String _signInFor(String token, String email, {String? notice}) => Uri(
+  path: '/sign-in',
+  queryParameters: {
+    'from': '/invitations/$token',
+    'email': email,
+    'notice': ?notice,
+  },
+).toString();
+
+/// An invitee's account, created on Moneta's page with the invitation's address (FR-AU-14, UC-02 step 3).
+class _AccountForm extends ConsumerStatefulWidget {
+  const _AccountForm({required this.token, required this.email});
+
+  final String token;
+  final String email;
+
+  @override
+  ConsumerState<_AccountForm> createState() => _AccountFormState();
+}
+
+class _AccountFormState extends ConsumerState<_AccountForm> {
+  final _form = GlobalKey<FormState>();
+  late final _email = TextEditingController(text: widget.email);
+  final _name = TextEditingController();
+  final _password = TextEditingController();
+  final _confirm = TextEditingController();
+  bool _busy = false;
+  AccountRefused? _refused;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _name.dispose();
+    _password.dispose();
+    _confirm.dispose();
+    super.dispose();
+  }
+
+  Future<void> _create() async {
+    setState(() => _refused = null);
+    if (!(_form.currentState?.validate() ?? false)) {
+      return;
+    }
+    setState(() => _busy = true);
+    final outcome = await ref
+        .read(authRepositoryProvider)
+        .createAccount(widget.token, _name.text, _password.text);
+    if (!mounted) {
+      return;
+    }
+    switch (outcome) {
+      case AccountCreated(:final session):
+        // The page turns to the acceptance step once the session starts.
+        await ref.read(sessionProvider.notifier).grant(session);
+      case AccountNeedsSignIn():
+        context.go(_signInFor(widget.token, widget.email));
+      case AccountRefused(problem: AccountProblem.alreadyHasAccount):
+        // AF-09: the address has an account; sign in with it instead.
+        context.go(
+          _signInFor(widget.token, widget.email, notice: 'account-exists'),
+        );
+      case final AccountRefused refused:
+        setState(() {
+          _busy = false;
+          _refused = refused;
+        });
+        _form.currentState?.validate();
+    }
+  }
+
+  String? _problem(AppLocalizations l10n) => switch (_refused) {
+    null => null,
+    AccountRefused(problem: AccountProblem.codeNotAccepted) =>
+      l10n.invitationCannotCreateAccount,
+    AccountRefused(problem: AccountProblem.addressNotAccepted) =>
+      l10n.invitationAddressNotAccepted,
+    AccountRefused(
+      problem: AccountProblem.invitationUnusable,
+      :final failure?,
+    ) =>
+      InvitationScreen.refusalMessage(
+        l10n,
+        ApiInvitationsRepository.refusalOf(failure),
+      ),
+    AccountRefused(problem: AccountProblem.tooManyAttempts) =>
+      l10n.tooManyAttempts,
+    AccountRefused(problem: AccountProblem.invalidFields) => null,
+    _ => l10n.requestUnavailable,
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final problem = _problem(l10n);
+    String? fieldErrors(List<String>? errors) =>
+        errors == null || errors.isEmpty ? null : errors.join('\n');
+
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Form(
+        key: _form,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(l10n.createAccountTitle, style: text.titleLarge),
+            const SizedBox(height: 8),
+            Text(l10n.invitationSignInFirst, style: text.bodyMedium),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('account-email'),
+              controller: _email,
+              readOnly: true,
+              decoration: InputDecoration(labelText: l10n.emailLabel),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('account-name'),
+              controller: _name,
+              decoration: InputDecoration(labelText: l10n.nameLabel),
+              autofillHints: const [AutofillHints.name],
+              validator: (value) => (value ?? '').trim().isEmpty
+                  ? l10n.fieldRequired
+                  : fieldErrors(_refused?.nameErrors),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('account-password'),
+              controller: _password,
+              decoration: InputDecoration(labelText: l10n.passwordLabel),
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              validator: (value) => (value ?? '').isEmpty
+                  ? l10n.fieldRequired
+                  : fieldErrors(_refused?.passwordErrors),
+            ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('account-confirm'),
+              controller: _confirm,
+              decoration: InputDecoration(labelText: l10n.confirmPasswordLabel),
+              obscureText: true,
+              autofillHints: const [AutofillHints.newPassword],
+              validator: (value) =>
+                  value != _password.text ? l10n.passwordsDoNotMatch : null,
+              onFieldSubmitted: (_) => _busy ? null : _create(),
+            ),
+            if (problem != null) ...[
+              const SizedBox(height: 16),
+              Text(
+                problem,
+                key: const Key('account-problem'),
+                style: text.bodyMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.error,
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+            FilledButton(
+              key: const Key('create-account'),
+              onPressed: _busy ? null : _create,
+              child: Text(l10n.createAccount),
+            ),
+            const SizedBox(height: 8),
+            TextButton(
+              key: const Key('already-have-account'),
+              onPressed: () =>
+                  context.go(_signInFor(widget.token, widget.email)),
+              child: Text(l10n.alreadyHaveAccount),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

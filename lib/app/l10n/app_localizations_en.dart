@@ -41,7 +41,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordLabel => 'Password';
 
   @override
-  String get signInIntro => 'Sign in with your Heimdall account.';
+  String get signInIntro => 'Sign in with your email and password.';
 
   @override
   String get twoFactorTitle => 'Two-step verification';
@@ -86,7 +86,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get signInRestricted =>
-      'Your account\'s data processing is restricted, so Moneta cannot be used. Manage your account in Heimdall.';
+      'Your account\'s data processing is restricted, so Moneta cannot be used.';
 
   @override
   String get signInTooMany => 'Too many attempts. Try again in a few minutes.';
@@ -222,7 +222,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get invitationSignInFirst =>
-      'Sign in with that address to accept it. No Heimdall account yet? Heimdall emailed that address a registration invitation: register through its link, then come back to this page.';
+      'Create your account to accept it, or sign in if you already have one.';
 
   @override
   String get sellerNameLabel => 'Seller name';
@@ -2135,4 +2135,77 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get publicHomeFooter => '© Artur Rios';
+
+  @override
+  String get createAccountTitle => 'Create your account';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get confirmPasswordLabel => 'Confirm password';
+
+  @override
+  String get createAccount => 'Create account';
+
+  @override
+  String get alreadyHaveAccount => 'I already have an account';
+
+  @override
+  String get passwordsDoNotMatch => 'The passwords do not match.';
+
+  @override
+  String get accountExistsSignIn =>
+      'This address already has an account. Sign in instead.';
+
+  @override
+  String get invitationCannotCreateAccount =>
+      'This invitation can no longer create an account. Ask for a new one.';
+
+  @override
+  String get invitationAddressNotAccepted =>
+      'This invitation\'s address cannot have an account. Ask for a new invitation.';
+
+  @override
+  String get forgotPassword => 'Forgot your password?';
+
+  @override
+  String get forgotPasswordTitle => 'Reset your password';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Enter your address and we\'ll email you a link to set a new password.';
+
+  @override
+  String get sendResetLink => 'Send the link';
+
+  @override
+  String get resetLinkSent =>
+      'If the address has an account, a link to reset its password is on its way.';
+
+  @override
+  String get resetPasswordTitle => 'Set a new password';
+
+  @override
+  String get newPasswordLabel => 'New password';
+
+  @override
+  String get setPassword => 'Set the password';
+
+  @override
+  String get passwordSet => 'Your password is set. Sign in with it.';
+
+  @override
+  String get resetLinkIncomplete =>
+      'This link is incomplete. Ask for a new one.';
+
+  @override
+  String get resetLinkUnusable =>
+      'This link is invalid, has expired or was already used. Ask for a new one.';
+
+  @override
+  String get askNewResetLink => 'Ask for a new link';
+
+  @override
+  String get tooManyAttempts => 'Too many attempts. Try again later.';
 }

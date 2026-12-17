@@ -1,15 +1,37 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n/app_localizations.dart';
 import '../../app/responsive_page.dart';
 import 'auth_repository.dart';
+import 'password_screens.dart';
 import 'sign_in_controller.dart';
+
+/// What the sign-in page says above its form, as its `notice` query names it: never text taken from the address.
+enum SignInNotice {
+  /// An invitee's address already has an account (UC-02 AF-09).
+  accountExists('account-exists'),
+
+  /// A reset link set a new password (UC-45 step 5).
+  passwordSet('password-set');
+
+  const SignInNotice(this.query);
+
+  final String query;
+
+  static SignInNotice? parse(String? query) =>
+      values.where((notice) => notice.query == query).firstOrNull;
+}
 
 /// Sign-in through Heimdall (FR-AU-01): an email and a password, then a code when Heimdall asks for a second factor.
 /// Members and the platform admin use the same form; once signed in, the router takes each where they belong.
+/// [email] fills the address in, for an invitee sent here from their invitation.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({super.key});
+  const SignInScreen({this.email, this.notice, super.key});
+
+  final String? email;
+  final SignInNotice? notice;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -17,7 +39,7 @@ class SignInScreen extends ConsumerStatefulWidget {
 
 class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _form = GlobalKey<FormState>();
-  final _email = TextEditingController();
+  late final _email = TextEditingController(text: widget.email);
   final _password = TextEditingController();
   final _code = TextEditingController();
   bool _recovery = false;
@@ -67,6 +89,17 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           state.awaitingCode ? l10n.twoFactorIntro : l10n.signInIntro,
           style: text.bodyLarge,
         ),
+        if (widget.notice case final notice? when !state.awaitingCode) ...[
+          const SizedBox(height: 16),
+          Text(
+            switch (notice) {
+              SignInNotice.accountExists => l10n.accountExistsSignIn,
+              SignInNotice.passwordSet => l10n.passwordSet,
+            },
+            key: const Key('sign-in-notice'),
+            style: text.bodyMedium,
+          ),
+        ],
         const SizedBox(height: 24),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),
@@ -93,6 +126,14 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     autofillHints: const [AutofillHints.password],
                     validator: required,
                     onFieldSubmitted: (_) => _submit(),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      key: const Key('forgot-password'),
+                      onPressed: () => context.go(forgotPasswordPath),
+                      child: Text(l10n.forgotPassword),
+                    ),
                   ),
                 ] else ...[
                   TextFormField(

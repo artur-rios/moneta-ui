@@ -41,7 +41,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passwordLabel => 'Senha';
 
   @override
-  String get signInIntro => 'Entre com a sua conta do Heimdall.';
+  String get signInIntro => 'Entre com seu email e sua senha.';
 
   @override
   String get twoFactorTitle => 'Verificação em duas etapas';
@@ -87,7 +87,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get signInRestricted =>
-      'O tratamento dos dados da sua conta está restrito, por isso o Moneta não pode ser usado. Gerencie sua conta no Heimdall.';
+      'O tratamento dos dados da sua conta está restrito, por isso o Moneta não pode ser usado.';
 
   @override
   String get signInTooMany =>
@@ -225,7 +225,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get invitationSignInFirst =>
-      'Entre com esse endereço para aceitá-lo. Ainda não tem conta no Heimdall? O Heimdall enviou a esse endereço um convite de cadastro: cadastre-se pelo link dele e depois volte a esta página.';
+      'Crie sua conta para aceitá-lo, ou entre se já tiver uma.';
 
   @override
   String get sellerNameLabel => 'Nome do vendedor';
@@ -2144,6 +2144,78 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get publicHomeFooter => '© Artur Rios';
+
+  @override
+  String get createAccountTitle => 'Crie sua conta';
+
+  @override
+  String get nameLabel => 'Nome';
+
+  @override
+  String get confirmPasswordLabel => 'Confirme a senha';
+
+  @override
+  String get createAccount => 'Criar conta';
+
+  @override
+  String get alreadyHaveAccount => 'Já tenho uma conta';
+
+  @override
+  String get passwordsDoNotMatch => 'As senhas não conferem.';
+
+  @override
+  String get accountExistsSignIn =>
+      'Este endereço já tem uma conta. Entre com ela.';
+
+  @override
+  String get invitationCannotCreateAccount =>
+      'Este convite não pode mais criar uma conta. Peça um novo.';
+
+  @override
+  String get invitationAddressNotAccepted =>
+      'O endereço deste convite não pode ter uma conta. Peça um novo convite.';
+
+  @override
+  String get forgotPassword => 'Esqueceu sua senha?';
+
+  @override
+  String get forgotPasswordTitle => 'Redefina sua senha';
+
+  @override
+  String get forgotPasswordIntro =>
+      'Informe seu endereço e enviaremos um link para criar uma nova senha.';
+
+  @override
+  String get sendResetLink => 'Enviar o link';
+
+  @override
+  String get resetLinkSent =>
+      'Se o endereço tiver uma conta, um link para redefinir a senha está a caminho.';
+
+  @override
+  String get resetPasswordTitle => 'Crie uma nova senha';
+
+  @override
+  String get newPasswordLabel => 'Nova senha';
+
+  @override
+  String get setPassword => 'Salvar a senha';
+
+  @override
+  String get passwordSet => 'Sua senha foi definida. Entre com ela.';
+
+  @override
+  String get resetLinkIncomplete => 'Este link está incompleto. Peça um novo.';
+
+  @override
+  String get resetLinkUnusable =>
+      'Este link é inválido, expirou ou já foi usado. Peça um novo.';
+
+  @override
+  String get askNewResetLink => 'Pedir um novo link';
+
+  @override
+  String get tooManyAttempts => 'Muitas tentativas. Tente de novo mais tarde.';
 }
 
 /// The translations for Portuguese, as used in Brazil (`pt_BR`).

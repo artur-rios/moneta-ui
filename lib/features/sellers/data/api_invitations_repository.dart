@@ -48,7 +48,7 @@ class ApiInvitationsRepository implements InvitationsRepository {
         ),
       );
     } on Object catch (error) {
-      return InvitationUnusable(_refusal(ApiFailure.from(error)));
+      return InvitationUnusable(refusalOf(ApiFailure.from(error)));
     }
   }
 
@@ -81,7 +81,7 @@ class ApiInvitationsRepository implements InvitationsRepository {
               : null,
         );
       }
-      return AcceptanceRefused(_refusal(failure));
+      return AcceptanceRefused(refusalOf(failure));
     }
   }
 
@@ -96,11 +96,12 @@ class ApiInvitationsRepository implements InvitationsRepository {
           ? const AcceptanceRefused(InvitationRefusal.unavailable)
           : SellerJoined(data!.sellerId!);
     } on Object catch (error) {
-      return AcceptanceRefused(_refusal(ApiFailure.from(error)));
+      return AcceptanceRefused(refusalOf(ApiFailure.from(error)));
     }
   }
 
-  static InvitationRefusal _refusal(ApiFailure failure) =>
+  /// What the page says for an API refusal of an invitation [failure] carries; the account form reuses it.
+  static InvitationRefusal refusalOf(ApiFailure failure) =>
       switch (failure.status) {
         404 => InvitationRefusal.notFound,
         403 => InvitationRefusal.otherAddress,

@@ -11,6 +11,32 @@ import '../../support/pump_app.dart';
 const _token = 'tok-1';
 const _read = 'GET /api/invitations/$_token';
 const _accept = 'POST /api/invitations/$_token/accept';
+const _account = 'POST /api/invitations/$_token/account';
+
+Map<String, Object?> _signedIn() => envelope(
+  {
+    'token': 'token-9',
+    'expiresAt': testNow.add(const Duration(hours: 1)).toIso8601String(),
+    'role': 'Member',
+    'requiresTwoFactor': false,
+  },
+  messages: ['Signed in.'],
+);
+
+Future<void> _createAccount(
+  WidgetTester tester, {
+  String password = 'a-long-password',
+  String? confirm,
+}) async {
+  await tester.enterText(find.byKey(const Key('account-name')), 'Ada Lovelace');
+  await tester.enterText(find.byKey(const Key('account-password')), password);
+  await tester.enterText(
+    find.byKey(const Key('account-confirm')),
+    confirm ?? password,
+  );
+  await tester.tap(find.byKey(const Key('create-account')));
+  await tester.pumpAndSettle();
+}
 
 Map<String, Object?> _open() => envelope({
   'kind': 'Seller',
@@ -53,7 +79,7 @@ Future<void> _fill(
 
 void main() {
   testWidgets(
-    'given an open invitation and nobody signed in, when its link is opened, then it asks to sign in or register first',
+    'given a signed-out invitee, when the invitation opens, then the account form shows the address read-only',
     (tester) async {
       final api = FakeApi()..on(_read, FakeResponse(200, _open()));
 
@@ -63,11 +89,159 @@ void main() {
         find.text("You're invited to create a seller on Moneta."),
         findsOneWidget,
       );
-      expect(find.textContaining('ada@example.com'), findsWidgets);
+      expect(find.text('Create your account'), findsOneWidget);
+      final address = tester.widget<TextField>(
+        find.descendant(
+          of: find.byKey(const Key('account-email')),
+          matching: find.byType(TextField),
+        ),
+      );
+      expect(address.controller?.text, 'ada@example.com');
+      expect(address.readOnly, isTrue);
       expect(find.byKey(const Key('seller-name')), findsNothing);
-      await tester.tap(find.byKey(const Key('invitation-sign-in')));
+      expect(find.textContaining('Heimdall'), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'given the account form, when choosing I already have an account, then sign-in opens with the address',
+    (tester) async {
+      final api = FakeApi()..on(_read, FakeResponse(200, _open()));
+      await pumpApp(tester, api, at: '/invitations/$_token');
+
+      await tester.tap(find.byKey(const Key('already-have-account')));
       await tester.pumpAndSettle();
-      expect(find.text('Sign in with your Heimdall account.'), findsOneWidget);
+
+      expect(
+        find.text('Sign in with your email and password.'),
+        findsOneWidget,
+      );
+      expect(find.text('ada@example.com'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given the account form, when the passwords differ, then it says they do not match and calls nothing',
+    (tester) async {
+      final api = FakeApi()..on(_read, FakeResponse(200, _open()));
+      await pumpApp(tester, api, at: '/invitations/$_token');
+
+      await _createAccount(tester, confirm: 'another-password');
+
+      expect(find.text('The passwords do not match.'), findsOneWidget);
+      expect(api.requests.where((r) => r.method == 'POST'), isEmpty);
+    },
+  );
+
+  testWidgets(
+    'given the account is created, when the API answers a token, then the accept step shows',
+    (tester) async {
+      final api = FakeApi()
+        ..on(_read, FakeResponse(200, _open()))
+        ..on(_account, FakeResponse(200, _signedIn()))
+        ..on(
+          'GET /api/me/sellers',
+          FakeResponse(200, envelope({'sellers': <Object?>[]})),
+        );
+      final store = MemorySessionStore();
+      await pumpApp(tester, api, at: '/invitations/$_token', store: store);
+
+      await _createAccount(tester);
+
+      expect(api.requests.firstWhere((r) => r.method == 'POST').body, {
+        'name': 'Ada Lovelace',
+        'password': 'a-long-password',
+      });
+      expect(find.byKey(const Key('seller-name')), findsOneWidget);
+      expect(find.byKey(const Key('accept-invitation')), findsOneWidget);
+      expect(store.session?.token, 'token-9');
+    },
+  );
+
+  testWidgets(
+    'given the API answers already-has-an-account, when submitting, then sign-in shows with that message',
+    (tester) async {
+      final api = FakeApi()
+        ..on(_read, FakeResponse(200, _open()))
+        ..on(
+          _account,
+          FakeResponse(
+            409,
+            envelope(
+              null,
+              errors: ['This address already has an account. Sign in instead.'],
+            ),
+          ),
+        );
+      await pumpApp(tester, api, at: '/invitations/$_token');
+
+      await _createAccount(tester);
+
+      expect(
+        find.text('Sign in with your email and password.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text('This address already has an account. Sign in instead.'),
+        findsOneWidget,
+      );
+      expect(find.text('ada@example.com'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given the API answers a password field error, when submitting, then it shows under the password',
+    (tester) async {
+      final api = FakeApi()
+        ..on(_read, FakeResponse(200, _open()))
+        ..on(
+          _account,
+          FakeResponse(
+            400,
+            envelope(null, errors: ['Password must be at least 8 characters.']),
+          ),
+        );
+      await pumpApp(tester, api, at: '/invitations/$_token');
+
+      await _createAccount(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('account-password')),
+          matching: find.text('Password must be at least 8 characters.'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given the API says the invitation can no longer create an account, when submitting, then it says to ask for a new one',
+    (tester) async {
+      final api = FakeApi()
+        ..on(_read, FakeResponse(200, _open()))
+        ..on(
+          _account,
+          FakeResponse(
+            409,
+            envelope(
+              null,
+              errors: [
+                'This invitation can no longer create an account. Ask for a new one.',
+              ],
+            ),
+          ),
+        );
+      await pumpApp(tester, api, at: '/invitations/$_token');
+
+      await _createAccount(tester);
+
+      expect(
+        find.text(
+          'This invitation can no longer create an account. Ask for a new one.',
+        ),
+        findsOneWidget,
+      );
     },
   );
 
@@ -183,7 +357,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(sessionProvider), isNull);
-      expect(find.byKey(const Key('invitation-sign-in')), findsOneWidget);
+      expect(find.byKey(const Key('already-have-account')), findsOneWidget);
     },
   );
 
@@ -284,7 +458,7 @@ void main() {
 
   group('a member invitation (UC-05)', () {
     testWidgets(
-      'given nobody signed in, when its link is opened, then it names the seller and role and asks to sign in first',
+      'given nobody signed in, when its link is opened, then it names the seller and role and offers the account form',
       (tester) async {
         final api = FakeApi()..on(_read, FakeResponse(200, _openToJoin()));
 
@@ -294,7 +468,8 @@ void main() {
           find.text("You're invited to join Olga's Shop on Moneta as Admin."),
           findsOneWidget,
         );
-        expect(find.byKey(const Key('invitation-sign-in')), findsOneWidget);
+        expect(find.byKey(const Key('create-account')), findsOneWidget);
+        expect(find.byKey(const Key('already-have-account')), findsOneWidget);
         expect(find.byKey(const Key('seller-name')), findsNothing);
       },
     );
