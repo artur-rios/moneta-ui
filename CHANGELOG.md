@@ -19,6 +19,11 @@ All notable changes to this project are documented here. The format follows
   `/forgot-password`, which says the same whatever the address; the emailed link opens `/reset-password?token=…`,
   which sets the new password and opens sign-in with "Your password is set. Sign in with it.". A link without its
   token, or one that is invalid, expired or used, offers to ask for a new one.
+- An account whose sign-in asks for a second factor right after it is created now opens sign-in at the code step,
+  with "Your account was created. Finish signing in to continue.", instead of the email and password step (UC-02
+  AF-15). A page reloaded there falls back to the email and password.
+- The name and password messages the account form and the reset page get back are shown in the page's language
+  (Portuguese or English); a message the app does not know is shown as the API wrote it.
 
 ### Changed
 

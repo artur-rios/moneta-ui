@@ -79,6 +79,49 @@ Future<void> _fill(
 
 void main() {
   testWidgets(
+    'given the API asks for a second factor, when the account is created, then sign-in opens at its code step and answers that challenge',
+    (tester) async {
+      final api = FakeApi()
+        ..on(_read, FakeResponse(200, _open()))
+        ..on(
+          _account,
+          FakeResponse(
+            200,
+            envelope({
+              'requiresTwoFactor': true,
+              'challengeToken': 'challenge-7',
+              'availableMethods': ['Email'],
+            }),
+          ),
+        )
+        ..on(
+          'POST /api/auth/two-factor/verify',
+          FakeResponse(200, _signedIn()),
+        );
+      final container = await pumpApp(tester, api, at: '/invitations/$_token');
+
+      await _createAccount(tester);
+
+      expect(find.text('Two-step verification'), findsOneWidget);
+      expect(find.byKey(const Key('sign-in-code')), findsOneWidget);
+      expect(
+        find.text('Your account was created. Finish signing in to continue.'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(find.byKey(const Key('sign-in-code')), '123456');
+      await tester.tap(find.byKey(const Key('sign-in-submit')));
+      await tester.pumpAndSettle();
+
+      expect(api.requests.lastWhere((r) => r.path.endsWith('/verify')).body, {
+        'challengeToken': 'challenge-7',
+        'code': '123456',
+      });
+      expect(container.read(sessionProvider)?.token, 'token-9');
+    },
+  );
+
+  testWidgets(
     'given a signed-out invitee, when the invitation opens, then the account form shows the address read-only',
     (tester) async {
       final api = FakeApi()..on(_read, FakeResponse(200, _open()));
@@ -209,6 +252,81 @@ void main() {
         find.descendant(
           of: find.byKey(const Key('account-password')),
           matching: find.text('Password must be at least 8 characters.'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given Heimdall refuses the name and the password in Portuguese, when submitting, then each shows translated under its field',
+    (tester) async {
+      final api = FakeApi()
+        ..on(_read, FakeResponse(200, _open()))
+        ..on(
+          _account,
+          FakeResponse(
+            400,
+            envelope(
+              null,
+              errors: [
+                'Name must be at most 200 characters.',
+                'Password must be at least 8 characters.',
+              ],
+            ),
+          ),
+        );
+      await pumpApp(
+        tester,
+        api,
+        at: '/invitations/$_token',
+        locale: const Locale('pt', 'BR'),
+      );
+
+      await _createAccount(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('account-name')),
+          matching: find.text('O nome deve ter no máximo 200 caracteres.'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('account-password')),
+          matching: find.text('A senha deve ter pelo menos 8 caracteres.'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    'given a field message the page does not know, when submitting, then it shows as the API wrote it',
+    (tester) async {
+      final api = FakeApi()
+        ..on(_read, FakeResponse(200, _open()))
+        ..on(
+          _account,
+          FakeResponse(
+            400,
+            envelope(null, errors: ['Password must not be a common one.']),
+          ),
+        );
+      await pumpApp(
+        tester,
+        api,
+        at: '/invitations/$_token',
+        locale: const Locale('pt', 'BR'),
+      );
+
+      await _createAccount(tester);
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('account-password')),
+          matching: find.text('Password must not be a common one.'),
         ),
         findsOneWidget,
       );

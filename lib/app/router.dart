@@ -26,6 +26,7 @@ import '../features/sellers/presentation/seller_home_screen.dart';
 import '../features/sellers/presentation/seller_invitations_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/team/presentation/team_screen.dart';
+import '../shared/session/auth_repository.dart';
 import '../shared/session/password_screens.dart';
 import '../shared/session/session.dart';
 import '../shared/session/session_controller.dart';
@@ -73,6 +74,10 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) => SignInScreen(
           email: state.uri.queryParameters['email'],
           notice: SignInNotice.parse(state.uri.queryParameters['notice']),
+          challenge: switch (state.extra) {
+            final ChallengeIssued challenge => challenge,
+            _ => null,
+          },
         ),
       ),
       // UC-45: password recovery, open to anyone, like the sign-in page.
