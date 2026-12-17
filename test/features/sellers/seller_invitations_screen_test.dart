@@ -334,7 +334,10 @@ void main() {
       );
 
       expect(container.read(sessionProvider), isNull);
-      expect(find.text('Sign in with your Heimdall account.'), findsOneWidget);
+      expect(
+        find.text('Sign in with your email and password.'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -353,7 +356,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(container.read(sessionProvider), isNull);
-      expect(find.text('Sign in with your Heimdall account.'), findsOneWidget);
+      expect(
+        find.text('Sign in with your email and password.'),
+        findsOneWidget,
+      );
     },
   );
 }

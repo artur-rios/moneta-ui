@@ -29,7 +29,10 @@ void main() {
     (tester) async {
       await pumpApp(tester, FakeApi(), at: '/platform/seller-invitations');
 
-      expect(find.text('Sign in with your Heimdall account.'), findsOneWidget);
+      expect(
+        find.text('Sign in with your email and password.'),
+        findsOneWidget,
+      );
     },
   );
 
@@ -268,7 +271,20 @@ void main() {
         locale: const Locale('pt', 'BR'),
       );
 
-      expect(find.text('Entre com a sua conta do Heimdall.'), findsOneWidget);
+      expect(find.text('Entre com seu email e sua senha.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given sign-in, when tapping forgot your password, then the recovery page opens',
+    (tester) async {
+      await pumpApp(tester, FakeApi(), at: '/sign-in');
+
+      await tester.tap(find.byKey(const Key('forgot-password')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Reset your password'), findsOneWidget);
+      expect(find.byKey(const Key('recovery-email')), findsOneWidget);
     },
   );
 }

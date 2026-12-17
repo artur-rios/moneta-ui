@@ -159,10 +159,10 @@ abstract class AppLocalizations {
   /// **'Password'**
   String get passwordLabel;
 
-  /// Under the sign-in title: Moneta's accounts are Heimdall's.
+  /// Under the sign-in title.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with your Heimdall account.'**
+  /// **'Sign in with your email and password.'**
   String get signInIntro;
 
   /// The second-factor step's title.
@@ -246,7 +246,7 @@ abstract class AppLocalizations {
   /// Heimdall restricted the account's processing.
   ///
   /// In en, this message translates to:
-  /// **'Your account\'s data processing is restricted, so Moneta cannot be used. Manage your account in Heimdall.'**
+  /// **'Your account\'s data processing is restricted, so Moneta cannot be used.'**
   String get signInRestricted;
 
   /// Rate limited.
@@ -486,7 +486,7 @@ abstract class AppLocalizations {
   /// Asks to sign in, or register first (UC-02 AF-04).
   ///
   /// In en, this message translates to:
-  /// **'Sign in with that address to accept it. No Heimdall account yet? Heimdall emailed that address a registration invitation: register through its link, then come back to this page.'**
+  /// **'Create your account to accept it, or sign in if you already have one.'**
   String get invitationSignInFirst;
 
   /// The seller's name field.
@@ -3686,6 +3686,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'© Artur Rios'**
   String get publicHomeFooter;
+
+  /// The invitation page's account form, signed out (FR-AU-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Create your account'**
+  String get createAccountTitle;
+
+  /// The account form's name field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// The password, typed again.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get confirmPasswordLabel;
+
+  /// Submits the account form.
+  ///
+  /// In en, this message translates to:
+  /// **'Create account'**
+  String get createAccount;
+
+  /// Switches from the account form to sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'I already have an account'**
+  String get alreadyHaveAccount;
+
+  /// The confirmation differs from the password.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords do not match.'**
+  String get passwordsDoNotMatch;
+
+  /// UC-02 AF-09: shown on sign-in.
+  ///
+  /// In en, this message translates to:
+  /// **'This address already has an account. Sign in instead.'**
+  String get accountExistsSignIn;
+
+  /// UC-02 AF-11.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation can no longer create an account. Ask for a new one.'**
+  String get invitationCannotCreateAccount;
+
+  /// Heimdall takes no account for the address.
+  ///
+  /// In en, this message translates to:
+  /// **'This invitation\'s address cannot have an account. Ask for a new invitation.'**
+  String get invitationAddressNotAccepted;
+
+  /// Sign-in's link to password recovery (UC-45).
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot your password?'**
+  String get forgotPassword;
+
+  /// The recovery page's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset your password'**
+  String get forgotPasswordTitle;
+
+  /// Under the recovery page's title.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your address and we\'ll email you a link to set a new password.'**
+  String get forgotPasswordIntro;
+
+  /// Submits the recovery page.
+  ///
+  /// In en, this message translates to:
+  /// **'Send the link'**
+  String get sendResetLink;
+
+  /// FR-AU-15: the same for every address.
+  ///
+  /// In en, this message translates to:
+  /// **'If the address has an account, a link to reset its password is on its way.'**
+  String get resetLinkSent;
+
+  /// The reset page's title (UC-45 step 4).
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new password'**
+  String get resetPasswordTitle;
+
+  /// The reset page's password field.
+  ///
+  /// In en, this message translates to:
+  /// **'New password'**
+  String get newPasswordLabel;
+
+  /// Submits the reset page.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the password'**
+  String get setPassword;
+
+  /// Shown on sign-in after a reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is set. Sign in with it.'**
+  String get passwordSet;
+
+  /// The reset page opened without a token.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is incomplete. Ask for a new one.'**
+  String get resetLinkIncomplete;
+
+  /// UC-45 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'This link is invalid, has expired or was already used. Ask for a new one.'**
+  String get resetLinkUnusable;
+
+  /// From the reset page to recovery.
+  ///
+  /// In en, this message translates to:
+  /// **'Ask for a new link'**
+  String get askNewResetLink;
+
+  /// 429 on the recovery pages.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many attempts. Try again later.'**
+  String get tooManyAttempts;
 }
 
 class _AppLocalizationsDelegate

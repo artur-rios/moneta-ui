@@ -2,7 +2,8 @@
 
 enum HeimdallInvitationResultValue {
   sent("Sent"),
-  alreadyRegistered("AlreadyRegistered");
+  alreadyRegistered("AlreadyRegistered"),
+  notAsked("NotAsked");
 
   const HeimdallInvitationResultValue(this.value);
   final String value;
@@ -15,6 +16,9 @@ sealed class HeimdallInvitationResult {
   );
   static const alreadyRegistered = HeimdallInvitationResultKnown(
     HeimdallInvitationResultValue.alreadyRegistered,
+  );
+  static const notAsked = HeimdallInvitationResultKnown(
+    HeimdallInvitationResultValue.notAsked,
   );
   factory HeimdallInvitationResult.fromJson(Object? json) {
     if (!(json is String)) {

@@ -106,7 +106,10 @@ void main() {
       );
 
       expect(left, isEmpty);
-      expect(find.text('Sign in with your Heimdall account.'), findsOneWidget);
+      expect(
+        find.text('Sign in with your email and password.'),
+        findsOneWidget,
+      );
     },
   );
 }
