@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-17
+
+### Fixed
+
+- An account whose sign-in asks for a second factor right after it is created now opens sign-in at the code step,
+  with "Your account was created. Finish signing in to continue.", instead of the email and password step (UC-02
+  AF-15). A page reloaded there falls back to the email and password.
+- The name and password messages the account form and the reset page get back are shown in the page's language
+  (Portuguese or English); a message the app does not know is shown as the API wrote it.
+
 ## [0.3.0] - 2026-12-17
 
 ### Added

@@ -2196,6 +2196,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get passwordSet => 'Your password is set. Sign in with it.';
 
   @override
+  String get accountNameRequired => 'Name is required.';
+
+  @override
+  String get accountNameTooLong => 'Name must be at most 200 characters.';
+
+  @override
+  String get accountPasswordRequired => 'Password is required.';
+
+  @override
+  String get accountPasswordTooShort =>
+      'Password must be at least 8 characters.';
+
+  @override
+  String get accountCreatedFinishSignIn =>
+      'Your account was created. Finish signing in to continue.';
+
+  @override
   String get resetLinkIncomplete =>
       'This link is incomplete. Ask for a new one.';
 

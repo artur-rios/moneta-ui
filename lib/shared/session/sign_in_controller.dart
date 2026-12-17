@@ -69,6 +69,12 @@ class SignInController extends Notifier<SignInState> {
     );
   }
 
+  /// The code step of a challenge another page started: account creation's sign-in (UC-02 AF-15).
+  void resume(ChallengeIssued challenge) => state = SignInState(
+    challengeToken: challenge.challengeToken,
+    methods: challenge.methods,
+  );
+
   /// Back to the credentials: Heimdall's challenge expired, or the person wants another account.
   void restart() => state = const SignInState();
 
