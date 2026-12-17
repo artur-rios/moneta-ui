@@ -8,10 +8,15 @@ import 'package:retrofit/retrofit.dart'
     show RestApi, Extras, CancelRequest, POST, ParseErrorLogger, Body, Headers;
 
 import 'models/google_sign_in_command.dart' show GoogleSignInCommand;
+import 'models/password_command_output_data_output_response.dart'
+    show PasswordCommandOutputDataOutput$Response;
+import 'models/request_password_recovery_command.dart'
+    show RequestPasswordRecoveryCommand;
 import 'models/resend_two_factor_code_command.dart'
     show ResendTwoFactorCodeCommand;
 import 'models/resend_two_factor_code_command_output_data_output_response.dart'
     show ResendTwoFactorCodeCommandOutputDataOutput$Response;
+import 'models/reset_password_command.dart' show ResetPasswordCommand;
 import 'models/sign_in_command.dart' show SignInCommand;
 import 'models/sign_in_command_output_data_output_response.dart'
     show SignInCommandOutputDataOutput$Response;
@@ -182,6 +187,86 @@ abstract class AuthClient {
     Options? options,
     @Body() required GoogleSignInCommand body,
   });
+  Future<PasswordCommandOutputDataOutput$Response>
+  _authRequestPasswordRecoveryWithOptions({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required RequestPasswordRecoveryCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/auth/password-recovery",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return PasswordCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Asks for a password-reset link (FR-AU-15): 202 with the same message whatever the address, an unknown one
+  /// included. The link, from Moneta's sender, opens moneta-ui's reset page.
+  @POST('/api/auth/password-recovery')
+  @Headers({'Content-Type': 'application/json'})
+  Future<PasswordCommandOutputDataOutput$Response> authRequestPasswordRecovery({
+    @Extras() Map<String, Object?> extra = const {},
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required RequestPasswordRecoveryCommand body,
+  });
+  Future<PasswordCommandOutputDataOutput$Response>
+  _authResetPasswordWithOptions({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required ResetPasswordCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/auth/password-reset",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return PasswordCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// Sets a new password with the reset link's token (FR-AU-16). 400 with Heimdall's message for an invalid,
+  /// expired or used token, or a password that breaks its rules.
+  @POST('/api/auth/password-reset')
+  @Headers({'Content-Type': 'application/json'})
+  Future<PasswordCommandOutputDataOutput$Response> authResetPassword({
+    @Extras() Map<String, Object?> extra = const {},
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required ResetPasswordCommand body,
+  });
 }
 
 class _AuthClientWithOptions extends _AuthClient {
@@ -269,6 +354,50 @@ class _AuthClientWithOptions extends _AuthClient {
             body: body,
           )
         : _authGoogleWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          );
+  }
+
+  @override
+  Future<PasswordCommandOutputDataOutput$Response> authRequestPasswordRecovery({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required RequestPasswordRecoveryCommand body,
+  }) {
+    return options == null
+        ? super.authRequestPasswordRecovery(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          )
+        : _authRequestPasswordRecoveryWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          );
+  }
+
+  @override
+  Future<PasswordCommandOutputDataOutput$Response> authResetPassword({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required ResetPasswordCommand body,
+  }) {
+    return options == null
+        ? super.authResetPassword(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            body: body,
+          )
+        : _authResetPasswordWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

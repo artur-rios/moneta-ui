@@ -26,6 +26,7 @@ import '../features/sellers/presentation/seller_home_screen.dart';
 import '../features/sellers/presentation/seller_invitations_screen.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/team/presentation/team_screen.dart';
+import '../shared/session/password_screens.dart';
 import '../shared/session/session.dart';
 import '../shared/session/session_controller.dart';
 import '../shared/session/sign_in_screen.dart';
@@ -69,7 +70,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(path: homePath, builder: (context, state) => const HomeScreen()),
       GoRoute(
         path: signInPath,
-        builder: (context, state) => const SignInScreen(),
+        builder: (context, state) => SignInScreen(
+          email: state.uri.queryParameters['email'],
+          notice: SignInNotice.parse(state.uri.queryParameters['notice']),
+        ),
+      ),
+      // UC-45: password recovery, open to anyone, like the sign-in page.
+      GoRoute(
+        path: forgotPasswordPath,
+        builder: (context, state) => const ForgotPasswordScreen(),
+      ),
+      GoRoute(
+        path: resetPasswordPath,
+        builder: (context, state) =>
+            ResetPasswordScreen(token: state.uri.queryParameters['token']),
       ),
       GoRoute(
         path: sellerInvitationsPath,
