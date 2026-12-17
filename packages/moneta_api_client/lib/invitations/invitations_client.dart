@@ -170,7 +170,8 @@ abstract class InvitationsClient {
   /// answers as `POST /api/auth/sign-in` does, a two-step challenge included. The invitation stays open, to be
   /// accepted next. 400 with Heimdall's messages for a name or password it refuses; 404 for a link no invitation
   /// has; 409 when it was used, revoked or has expired, when the address already has an account ("Sign in
-  /// instead."), or when Heimdall no longer accepts the invitation; 503 when Heimdall cannot register anyone now.
+  /// instead."), or when Heimdall no longer accepts the invitation; 429 with `Retry-After` when the caller's
+  /// address or the invitation tried too often; 503 when Heimdall cannot register anyone now.
   @POST('/api/invitations/{token}/account')
   @Headers({'Content-Type': 'application/json'})
   Future<SignInCommandOutputDataOutput$Response> invitationsCreateAccount({
