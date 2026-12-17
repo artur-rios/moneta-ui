@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-17
+
 ### Added
 
 - Creating an account on the invitation page (FR-AU-14, moneta-docs#96): signed out, an invitation's page shows a
