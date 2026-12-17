@@ -14,7 +14,10 @@ enum SignInNotice {
   accountExists('account-exists'),
 
   /// A reset link set a new password (UC-45 step 5).
-  passwordSet('password-set');
+  passwordSet('password-set'),
+
+  /// An invitee's account was created, and signing in needs one more step (UC-02 AF-15).
+  accountCreated('account-created');
 
   const SignInNotice(this.query);
 
@@ -28,10 +31,13 @@ enum SignInNotice {
 /// Members and the platform admin use the same form; once signed in, the router takes each where they belong.
 /// [email] fills the address in, for an invitee sent here from their invitation.
 class SignInScreen extends ConsumerStatefulWidget {
-  const SignInScreen({this.email, this.notice, super.key});
+  const SignInScreen({this.email, this.notice, this.challenge, super.key});
 
   final String? email;
   final SignInNotice? notice;
+
+  /// A challenge another page started, whose code step this page opens at.
+  final ChallengeIssued? challenge;
 
   @override
   ConsumerState<SignInScreen> createState() => _SignInScreenState();
@@ -43,6 +49,19 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _password = TextEditingController();
   final _code = TextEditingController();
   bool _recovery = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.challenge case final challenge?) {
+      // After the first frame: a provider is not changed while the tree builds.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _controller.resume(challenge);
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -89,12 +108,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           state.awaitingCode ? l10n.twoFactorIntro : l10n.signInIntro,
           style: text.bodyLarge,
         ),
-        if (widget.notice case final notice? when !state.awaitingCode) ...[
+        if (widget.notice case final notice?
+            when !state.awaitingCode ||
+                notice == SignInNotice.accountCreated) ...[
           const SizedBox(height: 16),
           Text(
             switch (notice) {
               SignInNotice.accountExists => l10n.accountExistsSignIn,
               SignInNotice.passwordSet => l10n.passwordSet,
+              SignInNotice.accountCreated => l10n.accountCreatedFinishSignIn,
             },
             key: const Key('sign-in-notice'),
             style: text.bodyMedium,

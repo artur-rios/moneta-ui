@@ -96,6 +96,36 @@ void main() {
   }
 
   testWidgets(
+    'given a password the API refuses in Portuguese, when setting it, then the translated message shows under the password',
+    (tester) async {
+      final api = FakeApi()
+        ..on(
+          _reset,
+          FakeResponse(
+            400,
+            envelope(null, errors: ['Password must be at least 8 characters.']),
+          ),
+        );
+      await pumpApp(
+        tester,
+        api,
+        at: '/reset-password?token=t',
+        locale: const Locale('pt', 'BR'),
+      );
+
+      await _set(tester, password: 'short');
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('reset-password')),
+          matching: find.text('A senha deve ter pelo menos 8 caracteres.'),
+        ),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
     'given a password the API refuses, when setting it, then its message shows under the password',
     (tester) async {
       final api = FakeApi()

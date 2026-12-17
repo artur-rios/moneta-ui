@@ -70,9 +70,11 @@ final class AccountCreated extends AccountCreation {
   final Session session;
 }
 
-/// The account exists, but signing in needs a step of the sign-in page (a second factor).
+/// The account exists, but signing in needs a step of the sign-in page: the second factor of [challenge].
 final class AccountNeedsSignIn extends AccountCreation {
-  const AccountNeedsSignIn();
+  const AccountNeedsSignIn(this.challenge);
+
+  final ChallengeIssued challenge;
 }
 
 final class AccountRefused extends AccountCreation {
@@ -160,7 +162,7 @@ class AuthRepository {
     }
     return switch (_signedIn(data)) {
       SignedIn(:final session) => AccountCreated(session),
-      ChallengeIssued() => const AccountNeedsSignIn(),
+      final ChallengeIssued challenge => AccountNeedsSignIn(challenge),
       SignInRefused() => const AccountRefused(AccountProblem.unavailable),
     };
   }

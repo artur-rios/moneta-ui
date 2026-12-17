@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n/app_localizations.dart';
 import '../../app/responsive_page.dart';
+import 'account_field_messages.dart';
 import 'auth_repository.dart';
 import 'sign_in_screen.dart';
 
@@ -226,11 +227,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
                         // Read at validation, after a refusal set [_refused] and before the page rebuilt.
                         validator: (value) => (value ?? '').isEmpty
                             ? l10n.fieldRequired
-                            : switch (_refused?.passwordErrors) {
-                                final errors? when errors.isNotEmpty =>
-                                  errors.join('\n'),
-                                _ => null,
-                              },
+                            : localizedFieldMessages(
+                                l10n,
+                                _refused?.passwordErrors,
+                              ),
                       ),
                       const SizedBox(height: 16),
                       TextFormField(

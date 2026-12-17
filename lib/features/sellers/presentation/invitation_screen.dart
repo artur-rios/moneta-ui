@@ -8,6 +8,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/dates.dart';
+import '../../../shared/session/account_field_messages.dart';
 import '../../../shared/session/auth_repository.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
@@ -323,8 +324,13 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
       case AccountCreated(:final session):
         // The page turns to the acceptance step once the session starts.
         await ref.read(sessionProvider.notifier).grant(session);
-      case AccountNeedsSignIn():
-        context.go(_signInFor(widget.token, widget.email));
+      case AccountNeedsSignIn(:final challenge):
+        // UC-02 AF-15: the account exists and Heimdall asks for a second factor; the sign-in page takes the
+        // challenge (a reload loses it, and the person signs in with the password they just chose).
+        context.go(
+          _signInFor(widget.token, widget.email, notice: 'account-created'),
+          extra: challenge,
+        );
       case AccountRefused(problem: AccountProblem.alreadyHasAccount):
         // AF-09: the address has an account; sign in with it instead.
         context.go(
@@ -365,7 +371,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     final text = Theme.of(context).textTheme;
     final problem = _problem(l10n);
     String? fieldErrors(List<String>? errors) =>
-        errors == null || errors.isEmpty ? null : errors.join('\n');
+        localizedFieldMessages(l10n, errors);
 
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 420),

@@ -2205,6 +2205,23 @@ class AppLocalizationsPt extends AppLocalizations {
   String get passwordSet => 'Sua senha foi definida. Entre com ela.';
 
   @override
+  String get accountNameRequired => 'O nome é obrigatório.';
+
+  @override
+  String get accountNameTooLong => 'O nome deve ter no máximo 200 caracteres.';
+
+  @override
+  String get accountPasswordRequired => 'A senha é obrigatória.';
+
+  @override
+  String get accountPasswordTooShort =>
+      'A senha deve ter pelo menos 8 caracteres.';
+
+  @override
+  String get accountCreatedFinishSignIn =>
+      'Sua conta foi criada. Conclua a entrada para continuar.';
+
+  @override
   String get resetLinkIncomplete => 'Este link está incompleto. Peça um novo.';
 
   @override

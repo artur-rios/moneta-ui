@@ -3795,6 +3795,36 @@ abstract class AppLocalizations {
   /// **'Your password is set. Sign in with it.'**
   String get passwordSet;
 
+  /// The identity service's refusal of an empty name, translated (FR-AU-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Name is required.'**
+  String get accountNameRequired;
+
+  /// The identity service's refusal of a long name, translated (FR-AU-14).
+  ///
+  /// In en, this message translates to:
+  /// **'Name must be at most 200 characters.'**
+  String get accountNameTooLong;
+
+  /// The identity service's refusal of an empty password, translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password is required.'**
+  String get accountPasswordRequired;
+
+  /// The identity service's refusal of a short password, translated.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 8 characters.'**
+  String get accountPasswordTooShort;
+
+  /// UC-02 AF-15: shown on sign-in when creating the account needs a second factor.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account was created. Finish signing in to continue.'**
+  String get accountCreatedFinishSignIn;
+
   /// The reset page opened without a token.
   ///
   /// In en, this message translates to:
