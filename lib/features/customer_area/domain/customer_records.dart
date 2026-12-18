@@ -1,3 +1,5 @@
+import '../../../shared/plan_change.dart';
+
 /// A saved payment method as its customer sees it (FR-CA-04).
 class CustomerMethod {
   const CustomerMethod({
@@ -21,23 +23,6 @@ class CustomerMethod {
 
   /// Not reported revoked or no longer chargeable (FR-PM-09).
   final bool usable;
-}
-
-/// The change a subscription takes at its next renewal.
-class ScheduledChange {
-  const ScheduledChange({
-    required this.productName,
-    required this.unitAmount,
-    required this.interval,
-    required this.quantity,
-    required this.at,
-  });
-
-  final String productName;
-  final int? unitAmount;
-  final String? interval;
-  final int quantity;
-  final DateTime at;
 }
 
 /// UC-39 step 1: a subscription in the customer area.

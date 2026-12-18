@@ -1,3 +1,6 @@
+/// A change of a subscription's price or seats (UC-28), asked from the customer area or the seller area.
+library;
+
 /// UC-28 step 1: a price a subscription may move to, in its currency.
 class PriceOption {
   const PriceOption({
@@ -23,6 +26,23 @@ class PriceOption {
 
   /// The subscription's own price.
   final bool current;
+}
+
+/// The change a subscription takes at its next renewal (step 5).
+class ScheduledChange {
+  const ScheduledChange({
+    required this.productName,
+    required this.unitAmount,
+    required this.interval,
+    required this.quantity,
+    required this.at,
+  });
+
+  final String productName;
+  final int? unitAmount;
+  final String? interval;
+  final int quantity;
+  final DateTime at;
 }
 
 /// What became of a change of price or seats (UC-28 steps 3 to 6).

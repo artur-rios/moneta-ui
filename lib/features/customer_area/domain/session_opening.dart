@@ -1,10 +1,10 @@
 import '../../../shared/cancellation.dart';
+import '../../../shared/plan_change.dart';
 import '../../../shared/session/customer_session.dart';
 import 'bill_payment.dart';
 import 'card_setup.dart';
 import 'customer_records.dart';
 import 'customer_refund.dart';
-import 'plan_change.dart';
 
 /// What opening a session link came to (UC-37 step 4).
 sealed class SessionOpening {
