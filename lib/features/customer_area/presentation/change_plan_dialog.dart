@@ -3,10 +3,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
-import '../../../shared/money.dart';
+import '../../../shared/plan_change.dart';
+import '../../../shared/plan_change_messages.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/customer_records.dart';
-import '../domain/plan_change.dart';
 
 /// The prices a subscription may move to (UC-28 step 1).
 final customerChangePricesProvider = FutureProvider.autoDispose
@@ -69,7 +69,8 @@ class _ChangePlanDialogState extends ConsumerState<ChangePlanDialog> {
           _busy = false;
           _problem = problem;
         });
-      case ChangeUnavailable():
+      // The customer gets no reason they could not act on, such as a price of another seller (AF-07).
+      case ChangeUnavailable() || ChangeDenied():
         setState(() {
           _busy = false;
           _failed = true;
@@ -78,23 +79,6 @@ class _ChangePlanDialogState extends ConsumerState<ChangePlanDialog> {
         Navigator.of(context).pop(outcome);
     }
   }
-
-  String _terms(AppLocalizations l10n, String locale, PriceOption price) {
-    final amount = formatMoney(price.amount, price.currency, locale);
-    final terms =
-        '${price.productName}, ${price.interval == 'Yearly' ? l10n.checkoutYearly(amount) : l10n.checkoutMonthly(amount)}';
-    return price.current ? l10n.customerChangeCurrent(terms) : terms;
-  }
-
-  static String _problemText(AppLocalizations l10n, ChangeProblem problem) =>
-      switch (problem) {
-        ChangeProblem.declined => l10n.customerChangeDeclined,
-        ChangeProblem.noCard => l10n.customerChangeNoCard,
-        ChangeProblem.quantity => l10n.customerChangeQuantity,
-        ChangeProblem.priceUnavailable => l10n.customerChangePriceUnavailable,
-        ChangeProblem.closed => l10n.customerChangeClosed,
-        ChangeProblem.waiting => l10n.customerChangeStillWaiting,
-      };
 
   @override
   Widget build(BuildContext context) {
@@ -113,7 +97,7 @@ class _ChangePlanDialogState extends ConsumerState<ChangePlanDialog> {
         options.firstOrNull;
     final message = _problem == null
         ? (_failed ? l10n.requestUnavailable : null)
-        : _problemText(l10n, _problem!);
+        : planChangeProblemText(l10n, _problem!);
 
     return AlertDialog(
       title: Text(l10n.customerChangePlan),
@@ -136,7 +120,7 @@ class _ChangePlanDialogState extends ConsumerState<ChangePlanDialog> {
                   for (final price in options)
                     DropdownMenuItem(
                       value: price.id,
-                      child: Text(_terms(l10n, locale, price)),
+                      child: Text(priceOptionText(l10n, locale, price)),
                     ),
                 ],
                 onChanged: _busy ? null : (id) => setState(() => _priceId = id),

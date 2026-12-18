@@ -1,4 +1,5 @@
 import '../../../shared/cancellation.dart';
+import '../../../shared/plan_change.dart';
 
 /// UC-40 steps 1 and 2: a customer in the seller area's search.
 class SellerCustomer {
@@ -40,13 +41,21 @@ class CustomerPage {
   final List<CustomerPageBill> bills;
 }
 
-/// A subscription on a customer's page, which an Owner or Admin may cancel, or whose cancellation they may undo
-/// (UC-29).
+/// A subscription on a customer's page, whose plan, seats or coupon an Owner or Admin may change (UC-28), and which
+/// they may cancel, or whose cancellation they may undo (UC-29).
 class CustomerPageSubscription {
   const CustomerPageSubscription({
     required this.id,
     required this.productName,
     required this.state,
+    this.priceId = '',
+    this.currency = 'BRL',
+    this.unitAmount,
+    this.interval,
+    this.perSeat = false,
+    this.quantity = 1,
+    this.couponCode,
+    this.scheduledChange,
     this.currentPeriodEnd,
     this.cancelAtPeriodEnd = false,
   });
@@ -57,6 +66,24 @@ class CustomerPageSubscription {
 
   /// As the API spells it: `Trialing`, `Active`, `PastDue`, `Suspended` or `Canceled`.
   final String state;
+
+  /// Its price's public identifier.
+  final String priceId;
+
+  /// `BRL` or `USD`, for good: a change keeps it.
+  final String currency;
+
+  /// Its price's amount per period, in minor units of [currency].
+  final int? unitAmount;
+
+  /// `Monthly` or `Yearly`.
+  final String? interval;
+  final bool perSeat;
+  final int quantity;
+  final String? couponCode;
+
+  /// The price or seats it takes at its next renewal (UC-28 step 5).
+  final ScheduledChange? scheduledChange;
 
   /// When its current period ends: it renews then, or ends when [cancelAtPeriodEnd].
   final DateTime? currentPeriodEnd;
@@ -69,6 +96,12 @@ class CustomerPageSubscription {
 
   /// Whether a cancellation at the end of the period waits, which can be undone (step 5).
   bool get cancellationPending => cancelable && cancelAtPeriodEnd;
+
+  /// Whether its price, seats or coupon can be changed: Trialing, Active or PastDue (UC-28 AF-10).
+  bool get changeable => switch (state) {
+    'Trialing' || 'Active' || 'PastDue' => true,
+    _ => false,
+  };
 }
 
 /// A bill on a customer's page.
@@ -168,8 +201,8 @@ class RefundUnavailable extends RefundOutcome {
   const RefundUnavailable();
 }
 
-/// The seller area's calls about customers (UC-40), their refunds (UC-34) and the cancellation of their subscriptions
-/// (UC-29).
+/// The seller area's calls about customers (UC-40), their refunds (UC-34), and the change (UC-28) and cancellation
+/// (UC-29) of their subscriptions.
 abstract interface class CustomersRepository {
   /// The seller's customers whose email, name or reference contains [search], or the newest without one.
   Future<List<SellerCustomer>> search(String sellerId, {String? search});
@@ -189,6 +222,25 @@ abstract interface class CustomersRepository {
 
   /// Deletes the customer's personal data, on their request (UC-41): null once done, else why not ('' when unreachable).
   Future<String?> erase(String sellerId, String customerId);
+
+  /// UC-28 step 1 (FR-SB-24): the seller's plan prices a subscription in [currency] may move to, not archived, of
+  /// products not archived, oldest first; [currentPriceId] is marked as the subscription's own.
+  Future<List<PriceOption>> changePrices(
+    String sellerId, {
+    required String currency,
+    required String currentPriceId,
+  });
+
+  /// UC-28: moves the subscription to [priceId] with [quantity] seats, sets the coupon [couponCode] or removes it, or
+  /// several at once; what is left out stays as it is.
+  Future<PlanChangeOutcome> changeSubscription(
+    String sellerId,
+    String subscriptionId, {
+    String? priceId,
+    int? quantity,
+    String? couponCode,
+    bool removeCoupon = false,
+  });
 
   /// Cancels the subscription [subscriptionId] now, or at the end of its period (UC-29 steps 1 to 3).
   Future<CancellationOutcome> cancelSubscription(

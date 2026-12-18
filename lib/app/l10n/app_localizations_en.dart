@@ -1940,6 +1940,89 @@ class AppLocalizationsEn extends AppLocalizations {
       'The cancellation is undone: the subscription renews as before.';
 
   @override
+  String get sellerChangeNote =>
+      'A higher price or more seats applies now: the customer\'s default card is charged for the rest of the period, prorated. A lower price or fewer seats applies at the next renewal. A coupon applies from the next bill.';
+
+  @override
+  String sellerChangeDropsScheduled(String date) {
+    return 'Confirming the current plan and seats cancels the change scheduled for $date.';
+  }
+
+  @override
+  String sellerChangeRemoveCoupon(String code) {
+    return 'Remove the coupon $code';
+  }
+
+  @override
+  String get sellerChangeApplied => 'The change applies now.';
+
+  @override
+  String sellerChangeCharged(String amount) {
+    return 'The change applies now, and the customer\'s card was charged $amount.';
+  }
+
+  @override
+  String sellerChangeScheduled(String date) {
+    return 'The change applies at the renewal on $date.';
+  }
+
+  @override
+  String get sellerChangeScheduledUndated =>
+      'The change applies at the next renewal.';
+
+  @override
+  String get sellerChangeKept =>
+      'The subscription keeps its terms, and no change is scheduled.';
+
+  @override
+  String get sellerChangeWaiting =>
+      'The card\'s payment is being confirmed; the change applies once it is.';
+
+  @override
+  String get sellerCouponSet => 'The coupon applies from the next bill.';
+
+  @override
+  String get sellerCouponRemoved => 'The coupon was removed.';
+
+  @override
+  String get sellerChangeDeclined =>
+      'The customer\'s card was declined, so nothing changed.';
+
+  @override
+  String get sellerChangeNoCard =>
+      'The subscription has no card to charge for this change, so nothing changed. The customer adds one in the customer area.';
+
+  @override
+  String get sellerChangeClosed =>
+      'A suspended or canceled subscription cannot be changed.';
+
+  @override
+  String get changeCouponUnknown => 'This coupon code does not exist.';
+
+  @override
+  String get changeCouponArchived => 'This coupon is archived.';
+
+  @override
+  String get changeCouponExpired => 'This coupon has expired.';
+
+  @override
+  String get changeCouponUsedUp => 'This coupon has been used up.';
+
+  @override
+  String get changeCouponNotForProduct =>
+      'This coupon does not apply to this subscription\'s product.';
+
+  @override
+  String get changeCouponCurrency =>
+      'This coupon\'s amount is in another currency than the subscription\'s.';
+
+  @override
+  String get changeCouponRequired => 'Enter the coupon\'s code.';
+
+  @override
+  String get changeNothing => 'Choose another plan, other seats or a coupon.';
+
+  @override
   String get reportsTitle => 'Reports';
 
   @override

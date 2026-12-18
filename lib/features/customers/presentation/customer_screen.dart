@@ -11,11 +11,14 @@ import '../../../shared/cancellation.dart';
 import '../../../shared/cancellation_messages.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/money.dart';
+import '../../../shared/plan_change.dart';
+import '../../../shared/plan_change_messages.dart';
 import '../../../shared/save_file.dart';
 import '../../../shared/session/sellers.dart';
 import '../data/api_customers_repository.dart';
 import '../domain/customers.dart';
 import 'seller_cancel_subscription_dialog.dart';
+import 'seller_change_plan_dialog.dart';
 
 /// A customer's page (UC-40 step 3).
 final customerPageProvider = FutureProvider.autoDispose
@@ -25,8 +28,8 @@ final customerPageProvider = FutureProvider.autoDispose
           .customer(ids.sellerId, ids.customerId),
     );
 
-/// Whether [membership] may cancel subscriptions, refund payments and export customers: an Owner or Admin of an
-/// active seller.
+/// Whether [membership] may change and cancel subscriptions, refund payments and export customers: an Owner or Admin
+/// of an active seller.
 bool canActOnCustomers(SellerMembership? membership) =>
     membership != null &&
     membership.active &&
@@ -34,8 +37,8 @@ bool canActOnCustomers(SellerMembership? membership) =>
         membership.role == SellerRole.admin);
 
 /// UC-40 step 3: a customer's details, subscriptions, and bills with their payments and refunds. An Owner or Admin
-/// cancels a subscription or undoes its cancellation from here (UC-29), refunds a payment (UC-34), and exports the
-/// customer's data on their request (step 4).
+/// changes a subscription's plan, seats or coupon from here (UC-28), cancels it or undoes its cancellation (UC-29),
+/// refunds a payment (UC-34), and exports the customer's data on their request (step 4).
 class CustomerScreen extends ConsumerWidget {
   const CustomerScreen({
     required this.sellerId,
@@ -123,6 +126,8 @@ class CustomerScreen extends ConsumerWidget {
                 _SubscriptionCard(
                   subscription: subscription,
                   canAct: canAct,
+                  onChange: () =>
+                      unawaited(_change(context, ref, subscription)),
                   onCancel: () =>
                       unawaited(_cancel(context, ref, subscription)),
                   onUndo: () => unawaited(_undo(context, ref, subscription)),
@@ -262,6 +267,34 @@ class CustomerScreen extends ConsumerWidget {
     messenger.showSnackBar(SnackBar(content: Text(l10n.customerExported)));
   }
 
+  /// UC-28: the member picks the terms in the dialog, which asks the API; what it took is said, and the page read
+  /// again.
+  Future<void> _change(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerPageSubscription subscription,
+  ) async {
+    final outcome = await showDialog<ChangeTaken>(
+      context: context,
+      builder: (_) => SellerChangePlanDialog(
+        sellerId: sellerId,
+        subscription: subscription,
+      ),
+    );
+    if (outcome == null || !context.mounted) {
+      return;
+    }
+    final message = sellerPlanChangeMessage(
+      AppLocalizations.of(context),
+      Localizations.localeOf(context).toString(),
+      outcome,
+      subscription.currency,
+    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+    ref.invalidate(customerPageProvider(_ids));
+  }
+
   /// UC-29: the member chooses when, the API is asked, and the answer is said.
   Future<void> _cancel(
     BuildContext context,
@@ -352,18 +385,21 @@ class CustomerScreen extends ConsumerWidget {
   }
 }
 
-/// A subscription on the customer's page: its state, when its period ends or when it is canceled, and its identifier
-/// to copy. An Owner or Admin cancels it, or undoes its cancellation, from here (UC-29).
+/// A subscription on the customer's page: its state, its terms and coupon, the change scheduled for its renewal, when
+/// its period ends or when it is canceled, and its identifier to copy. An Owner or Admin changes its plan, seats or
+/// coupon (UC-28), cancels it, or undoes its cancellation (UC-29), from here.
 class _SubscriptionCard extends StatelessWidget {
   const _SubscriptionCard({
     required this.subscription,
     required this.canAct,
+    required this.onChange,
     required this.onCancel,
     required this.onUndo,
   });
 
   final CustomerPageSubscription subscription;
   final bool canAct;
+  final VoidCallback onChange;
   final VoidCallback onCancel;
   final VoidCallback onUndo;
 
@@ -385,6 +421,31 @@ class _SubscriptionCard extends StatelessWidget {
               '${s.productName} · ${subscriptionStateLabel(l10n, s.state)}',
               style: text.titleSmall,
             ),
+            if (s.unitAmount != null || s.couponCode != null)
+              Text(
+                [
+                  if (s.unitAmount != null)
+                    planTerms(
+                      l10n,
+                      locale,
+                      unitAmount: s.unitAmount,
+                      currency: s.currency,
+                      interval: s.interval,
+                      perSeat: s.perSeat,
+                      quantity: s.quantity,
+                    ),
+                  if (s.couponCode case final code?)
+                    l10n.customerAreaCoupon(code),
+                ].join(' · '),
+              ),
+            if (s.scheduledChange case final change?)
+              Text(
+                l10n.customerAreaScheduled(
+                  formatDate(change.at, locale),
+                  '${change.productName}, ${planTerms(l10n, locale, unitAmount: change.unitAmount, currency: s.currency, interval: change.interval, perSeat: s.perSeat, quantity: change.quantity)}',
+                ),
+                key: Key('subscription-scheduled-${s.id}'),
+              ),
             if ((s.cancelable, s.currentPeriodEnd) case (true, final end?))
               Text(
                 s.cancellationPending
@@ -423,6 +484,12 @@ class _SubscriptionCard extends StatelessWidget {
                 child: Wrap(
                   spacing: 8,
                   children: [
+                    if (s.changeable)
+                      TextButton(
+                        key: Key('subscription-change-${s.id}'),
+                        onPressed: onChange,
+                        child: Text(l10n.customerChangePlan),
+                      ),
                     if (s.cancellationPending)
                       TextButton(
                         key: Key('subscription-uncancel-${s.id}'),
