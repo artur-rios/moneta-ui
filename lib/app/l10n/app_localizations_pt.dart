@@ -1949,6 +1949,90 @@ class AppLocalizationsPt extends AppLocalizations {
       'O cancelamento foi desfeito: a assinatura renova como antes.';
 
   @override
+  String get sellerChangeNote =>
+      'Um preço maior ou mais assentos vale na hora: o cartão padrão do cliente é cobrado pelo resto do período, proporcionalmente. Um preço menor ou menos assentos vale na próxima renovação. Um cupom vale a partir da próxima cobrança.';
+
+  @override
+  String sellerChangeDropsScheduled(String date) {
+    return 'Confirmar o plano e os assentos atuais cancela a mudança agendada para $date.';
+  }
+
+  @override
+  String sellerChangeRemoveCoupon(String code) {
+    return 'Remover o cupom $code';
+  }
+
+  @override
+  String get sellerChangeApplied => 'A mudança vale a partir de agora.';
+
+  @override
+  String sellerChangeCharged(String amount) {
+    return 'A mudança vale a partir de agora, e o cartão do cliente foi cobrado em $amount.';
+  }
+
+  @override
+  String sellerChangeScheduled(String date) {
+    return 'A mudança vale a partir da renovação em $date.';
+  }
+
+  @override
+  String get sellerChangeScheduledUndated =>
+      'A mudança vale a partir da próxima renovação.';
+
+  @override
+  String get sellerChangeKept =>
+      'A assinatura mantém os termos atuais, e nenhuma mudança está agendada.';
+
+  @override
+  String get sellerChangeWaiting =>
+      'O pagamento no cartão está sendo confirmado; a mudança vale assim que ele for.';
+
+  @override
+  String get sellerCouponSet => 'O cupom vale a partir da próxima cobrança.';
+
+  @override
+  String get sellerCouponRemoved => 'O cupom foi removido.';
+
+  @override
+  String get sellerChangeDeclined =>
+      'O cartão do cliente foi recusado, então nada mudou.';
+
+  @override
+  String get sellerChangeNoCard =>
+      'A assinatura não tem cartão para cobrar esta mudança, então nada mudou. O cliente adiciona um na área do cliente.';
+
+  @override
+  String get sellerChangeClosed =>
+      'Uma assinatura suspensa ou cancelada não pode ser mudada.';
+
+  @override
+  String get changeCouponUnknown => 'Este código de cupom não existe.';
+
+  @override
+  String get changeCouponArchived => 'Este cupom está arquivado.';
+
+  @override
+  String get changeCouponExpired => 'Este cupom expirou.';
+
+  @override
+  String get changeCouponUsedUp => 'Este cupom já foi todo usado.';
+
+  @override
+  String get changeCouponNotForProduct =>
+      'Este cupom não vale para o produto desta assinatura.';
+
+  @override
+  String get changeCouponCurrency =>
+      'O valor deste cupom está em outra moeda que não a da assinatura.';
+
+  @override
+  String get changeCouponRequired => 'Informe o código do cupom.';
+
+  @override
+  String get changeNothing =>
+      'Escolha outro plano, outros assentos ou um cupom.';
+
+  @override
   String get reportsTitle => 'Relatórios';
 
   @override

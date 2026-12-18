@@ -69,7 +69,8 @@ class _ChangePlanDialogState extends ConsumerState<ChangePlanDialog> {
           _busy = false;
           _problem = problem;
         });
-      case ChangeUnavailable():
+      // The customer gets no reason they could not act on, such as a price of another seller (AF-07).
+      case ChangeUnavailable() || ChangeDenied():
         setState(() {
           _busy = false;
           _failed = true;

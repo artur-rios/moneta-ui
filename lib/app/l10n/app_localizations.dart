@@ -3297,6 +3297,138 @@ abstract class AppLocalizations {
   /// **'The cancellation is undone: the subscription renews as before.'**
   String get sellerCancellationUndone;
 
+  /// UC-28 in the seller area: when a change applies and what it charges.
+  ///
+  /// In en, this message translates to:
+  /// **'A higher price or more seats applies now: the customer\'s default card is charged for the rest of the period, prorated. A lower price or fewer seats applies at the next renewal. A coupon applies from the next bill.'**
+  String get sellerChangeNote;
+
+  /// UC-28: the current terms again drop the change scheduled for the renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirming the current plan and seats cancels the change scheduled for {date}.'**
+  String sellerChangeDropsScheduled(String date);
+
+  /// FR-CP-07: takes the subscription's coupon off.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the coupon {code}'**
+  String sellerChangeRemoveCoupon(String code);
+
+  /// UC-28 step 3 done in the seller area.
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies now.'**
+  String get sellerChangeApplied;
+
+  /// UC-28 step 3: applied, with the prorated charge.
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies now, and the customer\'s card was charged {amount}.'**
+  String sellerChangeCharged(String amount);
+
+  /// UC-28 step 5: scheduled for the renewal.
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies at the renewal on {date}.'**
+  String sellerChangeScheduled(String date);
+
+  /// UC-28 step 5, when the renewal's date is not known.
+  ///
+  /// In en, this message translates to:
+  /// **'The change applies at the next renewal.'**
+  String get sellerChangeScheduledUndated;
+
+  /// UC-28: the current terms again.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription keeps its terms, and no change is scheduled.'**
+  String get sellerChangeKept;
+
+  /// UC-28: 202, the change waits for its charge.
+  ///
+  /// In en, this message translates to:
+  /// **'The card\'s payment is being confirmed; the change applies once it is.'**
+  String get sellerChangeWaiting;
+
+  /// FR-CP-07: coupon set.
+  ///
+  /// In en, this message translates to:
+  /// **'The coupon applies from the next bill.'**
+  String get sellerCouponSet;
+
+  /// FR-CP-07: coupon removed.
+  ///
+  /// In en, this message translates to:
+  /// **'The coupon was removed.'**
+  String get sellerCouponRemoved;
+
+  /// UC-28 AF-05 in the seller area.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer\'s card was declined, so nothing changed.'**
+  String get sellerChangeDeclined;
+
+  /// UC-28 AF-05: no card to charge.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription has no card to charge for this change, so nothing changed. The customer adds one in the customer area.'**
+  String get sellerChangeNoCard;
+
+  /// UC-28 AF-10 in the seller area.
+  ///
+  /// In en, this message translates to:
+  /// **'A suspended or canceled subscription cannot be changed.'**
+  String get sellerChangeClosed;
+
+  /// UC-28 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon code does not exist.'**
+  String get changeCouponUnknown;
+
+  /// UC-28 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon is archived.'**
+  String get changeCouponArchived;
+
+  /// UC-28 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has expired.'**
+  String get changeCouponExpired;
+
+  /// UC-28 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon has been used up.'**
+  String get changeCouponUsedUp;
+
+  /// UC-28 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon does not apply to this subscription\'s product.'**
+  String get changeCouponNotForProduct;
+
+  /// UC-28 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'This coupon\'s amount is in another currency than the subscription\'s.'**
+  String get changeCouponCurrency;
+
+  /// FR-CP-07: a coupon is set by its code.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the coupon\'s code.'**
+  String get changeCouponRequired;
+
+  /// UC-28 step 1: nothing was asked.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose another plan, other seats or a coupon.'**
+  String get changeNothing;
+
   /// UC-43: the seller area's reports page.
   ///
   /// In en, this message translates to:
