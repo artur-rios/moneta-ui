@@ -3,10 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
+import '../../../shared/cancellation.dart';
+import '../../../shared/cancellation_api.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../checkout/domain/checkout.dart';
 import '../domain/bill_payment.dart';
-import '../domain/cancellation.dart';
 import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
 import '../domain/customer_refund.dart';
@@ -367,59 +368,28 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
     }
   }
 
-  static const _cancellationProblems = <String, CancellationProblem>{
-    'This subscription is canceled and cannot be changed; the customer buys again through a new checkout.':
-        CancellationProblem.alreadyCanceled,
-    'This subscription has no cancellation to undo, or its period has already ended.':
-        CancellationProblem.nothingToUndo,
-    'A payment of this subscription is being confirmed. Try again in a few minutes.':
-        CancellationProblem.settling,
-  };
-
   @override
   Future<CancellationOutcome> cancelSubscription(
     String subscriptionId, {
     required bool immediately,
-  }) => _cancellation(() async {
-    final view = (await _api.customerAreaRecords.customerAreaRecordsCancel(
+  }) => askCancellation(
+    () => _api.customerAreaRecords.customerAreaRecordsCancel(
       id: subscriptionId,
       body: api.CancelCustomerSubscriptionCommand(
         timing: immediately
             ? api.CancelTiming.immediately
             : api.CancelTiming.atPeriodEnd,
       ),
-    )).data?.subscription;
-    return switch ((view?.state?.toJson(), view?.currentPeriodEnd)) {
-      (final state, final end?) when state != 'Canceled' => CancelScheduled(
-        end,
-      ),
-      _ => const CanceledNow(),
-    };
-  });
+    ),
+  );
 
   @override
   Future<CancellationOutcome> undoCancellation(String subscriptionId) =>
-      _cancellation(() async {
-        await _api.customerAreaRecords.customerAreaRecordsUncancel(
+      askUndoCancellation(
+        () => _api.customerAreaRecords.customerAreaRecordsUncancel(
           id: subscriptionId,
-        );
-        return const CancellationUndone();
-      });
-
-  Future<CancellationOutcome> _cancellation(
-    Future<CancellationOutcome> Function() ask,
-  ) async {
-    try {
-      return await ask();
-    } on Object catch (error) {
-      for (final message in ApiFailure.from(error).errors) {
-        if (_cancellationProblems[message] case final problem?) {
-          return CancellationRefused(problem);
-        }
-      }
-      return const CancellationUnavailable();
-    }
-  }
+        ),
+      );
 
   /// moneta-api's `BillPaymentMessages` the customer area tells apart.
   static const _savedCardProblems = <String, SavedCardProblem>{

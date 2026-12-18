@@ -1,4 +1,4 @@
-/// What became of a cancellation, or of undoing one (UC-29).
+/// What became of a cancellation, or of undoing one (UC-29), asked from the customer area or the seller area.
 sealed class CancellationOutcome {
   const CancellationOutcome();
 }
@@ -20,11 +20,19 @@ class CancellationUndone extends CancellationOutcome {
   const CancellationUndone();
 }
 
-/// The API refused, and nothing changed.
+/// The API refused, for one of the reasons the UI tells apart, and nothing changed.
 class CancellationRefused extends CancellationOutcome {
   const CancellationRefused(this.problem);
 
   final CancellationProblem problem;
+}
+
+/// The API refused for another reason, with its [message]: a member's role or a suspended seller (403, AF-05), or a
+/// subscription of another seller (404, AF-04). Nothing changed.
+class CancellationDenied extends CancellationOutcome {
+  const CancellationDenied(this.message);
+
+  final String message;
 }
 
 /// The API could not be reached, or answered something unexpected.

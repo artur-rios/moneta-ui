@@ -6,6 +6,15 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- The seller area's customer page shows each subscription's state, when its current period ends, "Cancels on <date>"
+  when it is set to end with its period, and its ID, which a button copies for support and the App API. An Owner or
+  Admin can **Cancel subscription** there, at the end of the period (the default) or now, which ends the customer's
+  access at once and voids the open bills, and **Undo cancellation** while one waits for the period's end (UC-29,
+  artur-rios/moneta-docs#104). A suspended subscription, or one already ending with its period, can only be canceled
+  now. A Viewer, or the members of a suspended seller, see the subscriptions without these buttons.
+
 ### Security
 
 - The checkout page shows an email the app gave as read-only ("Given by the app you came from") instead of letting

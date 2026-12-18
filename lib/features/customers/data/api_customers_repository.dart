@@ -5,6 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
+import '../../../shared/cancellation.dart';
+import '../../../shared/cancellation_api.dart';
 import '../domain/customers.dart';
 
 final customersRepositoryProvider = Provider<CustomersRepository>(
@@ -66,6 +68,8 @@ class ApiCustomersRepository implements CustomersRepository {
             id: subscription.id ?? '',
             productName: subscription.productName ?? '',
             state: subscription.state?.toJson() ?? '',
+            currentPeriodEnd: subscription.currentPeriodEnd,
+            cancelAtPeriodEnd: subscription.cancelAtPeriodEnd ?? false,
           ),
       ],
       bills: [
@@ -156,4 +160,32 @@ class ApiCustomersRepository implements CustomersRepository {
           : RefundRefused(failure.errors.join('\n'));
     }
   }
+
+  @override
+  Future<CancellationOutcome> cancelSubscription(
+    String sellerId,
+    String subscriptionId, {
+    required bool immediately,
+  }) => askCancellation(
+    () => _api.sellerSubscriptions.sellerSubscriptionsCancel(
+      sellerId: sellerId,
+      id: subscriptionId,
+      body: api.CancelSellerSubscriptionCommand(
+        timing: immediately
+            ? api.CancelTiming.immediately
+            : api.CancelTiming.atPeriodEnd,
+      ),
+    ),
+  );
+
+  @override
+  Future<CancellationOutcome> undoCancellation(
+    String sellerId,
+    String subscriptionId,
+  ) => askUndoCancellation(
+    () => _api.sellerSubscriptions.sellerSubscriptionsUncancel(
+      sellerId: sellerId,
+      id: subscriptionId,
+    ),
+  );
 }

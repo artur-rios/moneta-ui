@@ -1889,6 +1889,57 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sellerSubscriptionPeriodEnds(String date) {
+    return 'Current period ends on $date';
+  }
+
+  @override
+  String sellerSubscriptionCancelsOn(String date) {
+    return 'Cancels on $date';
+  }
+
+  @override
+  String sellerSubscriptionId(String id) {
+    return 'ID $id';
+  }
+
+  @override
+  String get sellerSubscriptionIdCopied => 'Subscription ID copied.';
+
+  @override
+  String sellerCancelAtPeriodEnd(String date) {
+    return 'At the end of the period ($date)';
+  }
+
+  @override
+  String get sellerCancelAtPeriodEndNote =>
+      'The customer keeps access until then, and nothing more is charged.';
+
+  @override
+  String get sellerCancelNow => 'Now';
+
+  @override
+  String get sellerCancelNowNote =>
+      'The customer loses access at once, and the subscription\'s open bills are voided.';
+
+  @override
+  String sellerCancelPendingNote(String date) {
+    return 'This subscription already ends on $date. Canceling now ends it today.';
+  }
+
+  @override
+  String sellerCanceledAtPeriodEnd(String date) {
+    return 'The subscription stays active until $date, then ends.';
+  }
+
+  @override
+  String get sellerCanceledNow => 'The subscription is canceled.';
+
+  @override
+  String get sellerCancellationUndone =>
+      'The cancellation is undone: the subscription renews as before.';
+
+  @override
   String get reportsTitle => 'Reports';
 
   @override
