@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
 ### Added
 
 - The seller area's customer page shows each subscription's state, when its current period ends, "Cancels on <date>"
