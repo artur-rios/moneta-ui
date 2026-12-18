@@ -24,6 +24,10 @@ Map<String, Object?> _view({
   bool couponCodesAllowed = false,
   bool suspended = false,
   int? trialDays,
+  String? email,
+  bool emailFixed = false,
+  bool emailCodeSent = false,
+  int? emailCodeTriesLeft,
 }) => {
   'id': _id,
   'state': state,
@@ -45,7 +49,10 @@ Map<String, Object?> _view({
   'subtotal': currency == null ? null : total + discount,
   'discount': currency == null ? null : discount,
   'total': currency == null ? null : total,
-  'email': currency == null ? null : 'ada@example.com',
+  'email': email ?? (currency == null ? null : 'ada@example.com'),
+  'emailFixed': emailFixed,
+  'emailCodeSent': emailCodeSent,
+  'emailCodeTriesLeft': emailCodeTriesLeft,
   'customerName': currency == null ? null : 'Ada Lovelace',
   'billingCountry': currency == null ? null : (currency == 'BRL' ? 'BR' : 'US'),
   'taxNumberRequired': false,
@@ -703,6 +710,138 @@ void main() {
 
       expect(find.byKey(const Key('checkout-paid')), findsOneWidget);
       expect(harness.left, [Uri.parse('https://app.example.com/ok')]);
+    },
+  );
+
+  // FR-CK-36 to FR-CK-38, AF-17 and AF-18.
+
+  testWidgets(
+    'given an email the app gave, when the page opens, then it is shown and cannot be changed',
+    (tester) async {
+      final harness = _Harness()
+        ..api.on(
+          'GET $_api',
+          FakeResponse(
+            200,
+            _shown(_view(email: 'ada@example.com', emailFixed: true)),
+          ),
+        );
+
+      await harness.pump(tester);
+
+      final field = tester.widget<TextField>(
+        find.byKey(const Key('checkout-email')),
+      );
+      expect(field.readOnly, isTrue);
+      expect(field.controller!.text, 'ada@example.com');
+      expect(
+        find.text("Given by the app you came from; it can't be changed here."),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets(
+    "given a customer's email typed, when the code sent to it is confirmed, then the customer may pay by card",
+    (tester) async {
+      final waiting = _view(
+        currency: 'BRL',
+        emailCodeSent: true,
+        emailCodeTriesLeft: 5,
+      );
+      final harness = _Harness();
+      harness.api
+        ..on('GET $_api', FakeResponse(200, _shown(_view())))
+        ..on(
+          'PUT $_api/customer',
+          FakeResponse(
+            200,
+            _answer(
+              waiting,
+              messages: ['We sent a code to this email: type it to go on.'],
+            ),
+          ),
+        )
+        ..on(
+          'POST $_api/email-code',
+          FakeResponse(
+            200,
+            _answer(_view(currency: 'BRL'), messages: ['Email confirmed.']),
+          ),
+        );
+      await harness.pump(tester);
+      await tester.enterText(
+        find.byKey(const Key('checkout-email')),
+        'ada@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('checkout-name')),
+        'Ada Lovelace',
+      );
+      await tester.tap(find.byKey(const Key('checkout-country')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Brazil').last);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('checkout-tax-number')),
+        '529.982.247-25',
+      );
+      await _tap(tester, const Key('checkout-continue'));
+
+      expect(find.byKey(const Key('checkout-pay-by-card')), findsNothing);
+      expect(
+        find.textContaining('We sent a 6-digit code to ada@example.com'),
+        findsOneWidget,
+      );
+
+      await tester.enterText(
+        find.byKey(const Key('checkout-email-code')),
+        '123456',
+      );
+      await _tap(tester, const Key('checkout-confirm-code'));
+
+      expect(harness.requests('POST $_api/email-code').single.body, {
+        'code': '123456',
+      });
+      expect(find.byKey(const Key('checkout-pay-by-card')), findsOneWidget);
+      expect(find.byKey(const Key('checkout-email-code')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'given a code waiting, when a wrong code is typed, then the page says how many tries are left',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(
+          view: _view(
+            currency: 'BRL',
+            emailCodeSent: true,
+            emailCodeTriesLeft: 5,
+          ),
+        );
+      harness.api.on(
+        'POST $_api/email-code',
+        FakeResponse(
+          400,
+          _answer(
+            _view(currency: 'BRL', emailCodeSent: true, emailCodeTriesLeft: 4),
+            errors: [CheckoutMessages.emailCodeWrong],
+          ),
+        ),
+      );
+      await harness.pump(tester);
+
+      await tester.enterText(
+        find.byKey(const Key('checkout-email-code')),
+        '000000',
+      );
+      await _tap(tester, const Key('checkout-confirm-code'));
+
+      expect(
+        find.text('This code is not right. 4 tries left.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('checkout-pay-by-card')), findsNothing);
     },
   );
 }

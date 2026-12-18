@@ -2049,6 +2049,66 @@ abstract class AppLocalizations {
   /// **'Type a valid email.'**
   String get checkoutEmailInvalid;
 
+  /// FR-CK-38: an email the app gave, shown read-only.
+  ///
+  /// In en, this message translates to:
+  /// **'Given by the app you came from; it can\'t be changed here.'**
+  String get checkoutEmailFixed;
+
+  /// AF-17.
+  ///
+  /// In en, this message translates to:
+  /// **'This email was given by the app you came from and can\'t be changed.'**
+  String get checkoutEmailFixedRefused;
+
+  /// AF-18 (FR-CK-37).
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account with this seller. We sent a 6-digit code to {email}: type it to go on.'**
+  String checkoutCodeSent(String email);
+
+  /// AF-18: the code field.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get checkoutCode;
+
+  /// AF-18: sends the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get checkoutConfirmCode;
+
+  /// AF-18: gives the details again, which sends a new code.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get checkoutNewCode;
+
+  /// AF-18.
+  ///
+  /// In en, this message translates to:
+  /// **'{tries, plural, =0{This code is not right. Send a new code.} =1{This code is not right. 1 try left.} other{This code is not right. {tries} tries left.}}'**
+  String checkoutCodeWrong(int tries);
+
+  /// AF-18: expired, tries used up, or none sent.
+  ///
+  /// In en, this message translates to:
+  /// **'This code no longer works. Send a new code.'**
+  String get checkoutCodeSpent;
+
+  /// AF-18: paying before the code.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm your email with the code we sent to it first.'**
+  String get checkoutCodeRequired;
+
+  /// FR-CK-37: the email's budget of codes is spent.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many codes were sent to this email. Try again later.'**
+  String get checkoutTooManyCodes;
+
   /// AF-04.
   ///
   /// In en, this message translates to:

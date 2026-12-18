@@ -23,6 +23,9 @@ class CheckoutPage {
     this.discount,
     this.total,
     this.email,
+    this.emailFixed = false,
+    this.emailCodeSent = false,
+    this.emailCodeTriesLeft,
     this.customerName,
     this.billingCountry,
   });
@@ -54,6 +57,15 @@ class CheckoutPage {
   final int? discount;
   final int? total;
   final String? email;
+
+  /// The app gave the email, or named its customer: the page shows it and cannot change it (FR-CK-36).
+  final bool emailFixed;
+
+  /// A code went to the email, a customer's the app did not vouch for, and must come back before paying (FR-CK-37).
+  final bool emailCodeSent;
+
+  /// The tries the code sent has left, while one is waiting.
+  final int? emailCodeTriesLeft;
   final String? customerName;
   final String? billingCountry;
 
@@ -130,6 +142,21 @@ enum CheckoutProblem {
   /// AF-13.
   sellerCannotTakePayments,
 
+  /// AF-17: the app gave the email, and another was sent (FR-CK-36).
+  emailFixed,
+
+  /// AF-18: the code is not right; the page still has tries left.
+  emailCodeWrong,
+
+  /// AF-18: the code expired, its tries are used up, or none was sent: a new one is needed.
+  emailCodeSpent,
+
+  /// AF-18: a payment waits for the email's code.
+  emailCodeRequired,
+
+  /// Too many codes went to this email (FR-CK-37).
+  tooManyCodes,
+
   /// A field the customer gave is not valid; [CheckoutAnswer.fields] says which.
   invalid,
 
@@ -174,6 +201,9 @@ abstract interface class CheckoutRepository {
     required String country,
     String? taxNumber,
   });
+
+  /// AF-18 (FR-CK-37): the code sent to a customer's email.
+  Future<CheckoutAnswer> confirmEmail(String checkoutId, String code);
 
   Future<CheckoutAnswer> applyCoupon(String checkoutId, String code);
 

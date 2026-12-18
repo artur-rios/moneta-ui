@@ -1159,6 +1159,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checkoutEmailInvalid => 'Digite um e-mail válido.';
 
   @override
+  String get checkoutEmailFixed =>
+      'Informado pelo app de onde você veio; não pode ser alterado aqui.';
+
+  @override
+  String get checkoutEmailFixedRefused =>
+      'Este e-mail foi informado pelo app de onde você veio e não pode ser alterado.';
+
+  @override
+  String checkoutCodeSent(String email) {
+    return 'Este e-mail já tem conta com este vendedor. Enviamos um código de 6 dígitos para $email: digite-o para continuar.';
+  }
+
+  @override
+  String get checkoutCode => 'Código';
+
+  @override
+  String get checkoutConfirmCode => 'Confirmar';
+
+  @override
+  String get checkoutNewCode => 'Enviar um novo código';
+
+  @override
+  String checkoutCodeWrong(int tries) {
+    String _temp0 = intl.Intl.pluralLogic(
+      tries,
+      locale: localeName,
+      other: 'Este código não está certo. Restam $tries tentativas.',
+      one: 'Este código não está certo. Resta 1 tentativa.',
+      zero: 'Este código não está certo. Envie um novo código.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutCodeSpent =>
+      'Este código não funciona mais. Envie um novo código.';
+
+  @override
+  String get checkoutCodeRequired =>
+      'Confirme seu e-mail com o código que enviamos para ele antes.';
+
+  @override
+  String get checkoutTooManyCodes =>
+      'Foram enviados códigos demais para este e-mail. Tente mais tarde.';
+
+  @override
   String get checkoutNameInvalid => 'Digite seu nome, com até 200 caracteres.';
 
   @override

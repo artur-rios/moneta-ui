@@ -83,6 +83,7 @@ export 'checkout_page/models/checkout_page_query_output.dart';
 export 'checkout_page/models/checkout_page_query_output_data_output_request.dart';
 export 'checkout_page/models/checkout_page_query_output_data_output_response.dart';
 export 'checkout_page/models/checkout_page_view.dart';
+export 'checkout_page/models/confirm_checkout_email_command.dart';
 export 'checkout_page/models/pay_checkout_command.dart';
 export 'checkout_page/models/payment_method_kind.dart';
 export 'checkout_page/models/set_checkout_customer_command.dart';
