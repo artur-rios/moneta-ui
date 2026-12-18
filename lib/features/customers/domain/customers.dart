@@ -1,3 +1,5 @@
+import '../../../shared/cancellation.dart';
+
 /// UC-40 steps 1 and 2: a customer in the seller area's search.
 class SellerCustomer {
   const SellerCustomer({
@@ -38,19 +40,35 @@ class CustomerPage {
   final List<CustomerPageBill> bills;
 }
 
-/// A subscription on a customer's page.
+/// A subscription on a customer's page, which an Owner or Admin may cancel, or whose cancellation they may undo
+/// (UC-29).
 class CustomerPageSubscription {
   const CustomerPageSubscription({
     required this.id,
     required this.productName,
     required this.state,
+    this.currentPeriodEnd,
+    this.cancelAtPeriodEnd = false,
   });
 
+  /// Its public identifier, which support and the App API name it by.
   final String id;
   final String productName;
 
   /// As the API spells it: `Trialing`, `Active`, `PastDue`, `Suspended` or `Canceled`.
   final String state;
+
+  /// When its current period ends: it renews then, or ends when [cancelAtPeriodEnd].
+  final DateTime? currentPeriodEnd;
+
+  /// UC-29 step 2: canceled when [currentPeriodEnd] comes, until then undoable.
+  final bool cancelAtPeriodEnd;
+
+  /// Whether it can still be canceled: anything but Canceled (AF-01).
+  bool get cancelable => state != 'Canceled';
+
+  /// Whether a cancellation at the end of the period waits, which can be undone (step 5).
+  bool get cancellationPending => cancelable && cancelAtPeriodEnd;
 }
 
 /// A bill on a customer's page.
@@ -150,7 +168,8 @@ class RefundUnavailable extends RefundOutcome {
   const RefundUnavailable();
 }
 
-/// The seller area's calls about customers (UC-40) and their refunds (UC-34).
+/// The seller area's calls about customers (UC-40), their refunds (UC-34) and the cancellation of their subscriptions
+/// (UC-29).
 abstract interface class CustomersRepository {
   /// The seller's customers whose email, name or reference contains [search], or the newest without one.
   Future<List<SellerCustomer>> search(String sellerId, {String? search});
@@ -170,4 +189,17 @@ abstract interface class CustomersRepository {
 
   /// Deletes the customer's personal data, on their request (UC-41): null once done, else why not ('' when unreachable).
   Future<String?> erase(String sellerId, String customerId);
+
+  /// Cancels the subscription [subscriptionId] now, or at the end of its period (UC-29 steps 1 to 3).
+  Future<CancellationOutcome> cancelSubscription(
+    String sellerId,
+    String subscriptionId, {
+    required bool immediately,
+  });
+
+  /// Undoes a cancellation at the end of the period (UC-29 step 5).
+  Future<CancellationOutcome> undoCancellation(
+    String sellerId,
+    String subscriptionId,
+  );
 }

@@ -7,12 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/billing_states.dart';
+import '../../../shared/cancellation.dart';
+import '../../../shared/cancellation_messages.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/money.dart';
 import '../../../shared/save_file.dart';
 import '../../../shared/session/sellers.dart';
 import '../data/api_customers_repository.dart';
 import '../domain/customers.dart';
+import 'seller_cancel_subscription_dialog.dart';
 
 /// A customer's page (UC-40 step 3).
 final customerPageProvider = FutureProvider.autoDispose
@@ -22,7 +25,8 @@ final customerPageProvider = FutureProvider.autoDispose
           .customer(ids.sellerId, ids.customerId),
     );
 
-/// Whether [membership] may refund payments and export customers: an Owner or Admin of an active seller.
+/// Whether [membership] may cancel subscriptions, refund payments and export customers: an Owner or Admin of an
+/// active seller.
 bool canActOnCustomers(SellerMembership? membership) =>
     membership != null &&
     membership.active &&
@@ -30,7 +34,8 @@ bool canActOnCustomers(SellerMembership? membership) =>
         membership.role == SellerRole.admin);
 
 /// UC-40 step 3: a customer's details, subscriptions, and bills with their payments and refunds. An Owner or Admin
-/// refunds a payment from here (UC-34) and exports the customer's data on their request (step 4).
+/// cancels a subscription or undoes its cancellation from here (UC-29), refunds a payment (UC-34), and exports the
+/// customer's data on their request (step 4).
 class CustomerScreen extends ConsumerWidget {
   const CustomerScreen({
     required this.sellerId,
@@ -115,10 +120,12 @@ class CustomerScreen extends ConsumerWidget {
               if (page.subscriptions.isEmpty)
                 Text(l10n.customerNoSubscriptions),
               for (final subscription in page.subscriptions)
-                Text(
-                  '${subscription.productName} · '
-                  '${subscriptionStateLabel(l10n, subscription.state)}',
-                  key: Key('customer-subscription-${subscription.id}'),
+                _SubscriptionCard(
+                  subscription: subscription,
+                  canAct: canAct,
+                  onCancel: () =>
+                      unawaited(_cancel(context, ref, subscription)),
+                  onUndo: () => unawaited(_undo(context, ref, subscription)),
                 ),
               const SizedBox(height: 16),
               Text(l10n.customerBills, style: text.titleMedium),
@@ -255,6 +262,59 @@ class CustomerScreen extends ConsumerWidget {
     messenger.showSnackBar(SnackBar(content: Text(l10n.customerExported)));
   }
 
+  /// UC-29: the member chooses when, the API is asked, and the answer is said.
+  Future<void> _cancel(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerPageSubscription subscription,
+  ) async {
+    final immediately = await showDialog<bool>(
+      context: context,
+      builder: (_) =>
+          SellerCancelSubscriptionDialog(subscription: subscription),
+    );
+    if (immediately == null || !context.mounted) {
+      return;
+    }
+    final outcome = await ref
+        .read(customersRepositoryProvider)
+        .cancelSubscription(
+          sellerId,
+          subscription.id,
+          immediately: immediately,
+        );
+    if (context.mounted) {
+      _said(context, ref, outcome);
+    }
+  }
+
+  /// UC-29 step 5.
+  Future<void> _undo(
+    BuildContext context,
+    WidgetRef ref,
+    CustomerPageSubscription subscription,
+  ) async {
+    final outcome = await ref
+        .read(customersRepositoryProvider)
+        .undoCancellation(sellerId, subscription.id);
+    if (context.mounted) {
+      _said(context, ref, outcome);
+    }
+  }
+
+  /// What became of a cancellation, then the page read again.
+  void _said(BuildContext context, WidgetRef ref, CancellationOutcome outcome) {
+    final message = cancellationMessage(
+      AppLocalizations.of(context),
+      Localizations.localeOf(context).toString(),
+      outcome,
+      CancellationAudience.seller,
+    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
+    ref.invalidate(customerPageProvider(_ids));
+  }
+
   /// UC-34: refunds the payment, in full or in part, after the member confirms the amount.
   Future<void> _refund(
     BuildContext context,
@@ -289,6 +349,98 @@ class CustomerScreen extends ConsumerWidget {
       ),
     );
     ref.invalidate(customerPageProvider(_ids));
+  }
+}
+
+/// A subscription on the customer's page: its state, when its period ends or when it is canceled, and its identifier
+/// to copy. An Owner or Admin cancels it, or undoes its cancellation, from here (UC-29).
+class _SubscriptionCard extends StatelessWidget {
+  const _SubscriptionCard({
+    required this.subscription,
+    required this.canAct,
+    required this.onCancel,
+    required this.onUndo,
+  });
+
+  final CustomerPageSubscription subscription;
+  final bool canAct;
+  final VoidCallback onCancel;
+  final VoidCallback onUndo;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final text = Theme.of(context).textTheme;
+    final locale = Localizations.localeOf(context).toString();
+    final s = subscription;
+
+    return Card(
+      key: Key('customer-subscription-${s.id}'),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${s.productName} · ${subscriptionStateLabel(l10n, s.state)}',
+              style: text.titleSmall,
+            ),
+            if ((s.cancelable, s.currentPeriodEnd) case (true, final end?))
+              Text(
+                s.cancellationPending
+                    ? l10n.sellerSubscriptionCancelsOn(formatDate(end, locale))
+                    : l10n.sellerSubscriptionPeriodEnds(
+                        formatDate(end, locale),
+                      ),
+              ),
+            Row(
+              children: [
+                Flexible(
+                  child: SelectableText(l10n.sellerSubscriptionId(s.id)),
+                ),
+                IconButton(
+                  key: Key('subscription-copy-id-${s.id}'),
+                  tooltip: l10n.copy,
+                  icon: const Icon(Icons.copy, size: 18),
+                  onPressed: () {
+                    final messenger = ScaffoldMessenger.of(context);
+                    unawaited(
+                      Clipboard.setData(ClipboardData(text: s.id)).then(
+                        (_) => messenger.showSnackBar(
+                          SnackBar(
+                            content: Text(l10n.sellerSubscriptionIdCopied),
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
+            if (canAct && s.cancelable)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    if (s.cancellationPending)
+                      TextButton(
+                        key: Key('subscription-uncancel-${s.id}'),
+                        onPressed: onUndo,
+                        child: Text(l10n.customerUndoCancellation),
+                      ),
+                    TextButton(
+                      key: Key('subscription-cancel-${s.id}'),
+                      onPressed: onCancel,
+                      child: Text(l10n.customerCancelSubscription),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

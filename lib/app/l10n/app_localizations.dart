@@ -3225,6 +3225,78 @@ abstract class AppLocalizations {
   /// **'Personal data deleted on {date}.'**
   String customerErasedOn(String date);
 
+  /// UC-40 step 3: when a subscription's current period ends; it renews then.
+  ///
+  /// In en, this message translates to:
+  /// **'Current period ends on {date}'**
+  String sellerSubscriptionPeriodEnds(String date);
+
+  /// UC-29 step 2: a subscription canceled at the end of its period; the date it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancels on {date}'**
+  String sellerSubscriptionCancelsOn(String date);
+
+  /// UC-40 step 3: a subscription's identifier, for support and the App API.
+  ///
+  /// In en, this message translates to:
+  /// **'ID {id}'**
+  String sellerSubscriptionId(String id);
+
+  /// UC-40 step 3: the identifier is on the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Subscription ID copied.'**
+  String get sellerSubscriptionIdCopied;
+
+  /// UC-29 step 2 in the seller area, the default; the date the period ends.
+  ///
+  /// In en, this message translates to:
+  /// **'At the end of the period ({date})'**
+  String sellerCancelAtPeriodEnd(String date);
+
+  /// UC-29 step 2: what canceling at the end of the period does.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer keeps access until then, and nothing more is charged.'**
+  String get sellerCancelAtPeriodEndNote;
+
+  /// UC-29 step 3 in the seller area: cancel at once.
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get sellerCancelNow;
+
+  /// UC-29 step 3: what canceling now does.
+  ///
+  /// In en, this message translates to:
+  /// **'The customer loses access at once, and the subscription\'s open bills are voided.'**
+  String get sellerCancelNowNote;
+
+  /// UC-29: a cancellation at the end of the period is pending, so only now is offered; the date it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'This subscription already ends on {date}. Canceling now ends it today.'**
+  String sellerCancelPendingNote(String date);
+
+  /// UC-29 step 2 done in the seller area; the date it ends.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription stays active until {date}, then ends.'**
+  String sellerCanceledAtPeriodEnd(String date);
+
+  /// UC-29 step 3 done in the seller area.
+  ///
+  /// In en, this message translates to:
+  /// **'The subscription is canceled.'**
+  String get sellerCanceledNow;
+
+  /// UC-29 step 5 done in the seller area.
+  ///
+  /// In en, this message translates to:
+  /// **'The cancellation is undone: the subscription renews as before.'**
+  String get sellerCancellationUndone;
+
   /// UC-43: the seller area's reports page.
   ///
   /// In en, this message translates to:

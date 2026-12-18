@@ -1898,6 +1898,57 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String sellerSubscriptionPeriodEnds(String date) {
+    return 'O período atual termina em $date';
+  }
+
+  @override
+  String sellerSubscriptionCancelsOn(String date) {
+    return 'Cancela em $date';
+  }
+
+  @override
+  String sellerSubscriptionId(String id) {
+    return 'ID $id';
+  }
+
+  @override
+  String get sellerSubscriptionIdCopied => 'ID da assinatura copiado.';
+
+  @override
+  String sellerCancelAtPeriodEnd(String date) {
+    return 'No fim do período ($date)';
+  }
+
+  @override
+  String get sellerCancelAtPeriodEndNote =>
+      'O cliente mantém o acesso até lá, e nada mais é cobrado.';
+
+  @override
+  String get sellerCancelNow => 'Agora';
+
+  @override
+  String get sellerCancelNowNote =>
+      'O cliente perde o acesso na hora, e as cobranças em aberto da assinatura são anuladas.';
+
+  @override
+  String sellerCancelPendingNote(String date) {
+    return 'Esta assinatura já termina em $date. Cancelar agora a encerra hoje.';
+  }
+
+  @override
+  String sellerCanceledAtPeriodEnd(String date) {
+    return 'A assinatura continua ativa até $date e então termina.';
+  }
+
+  @override
+  String get sellerCanceledNow => 'A assinatura foi cancelada.';
+
+  @override
+  String get sellerCancellationUndone =>
+      'O cancelamento foi desfeito: a assinatura renova como antes.';
+
+  @override
   String get reportsTitle => 'Relatórios';
 
   @override

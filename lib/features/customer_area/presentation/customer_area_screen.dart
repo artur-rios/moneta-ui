@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../shared/cancellation.dart';
+import '../../../shared/cancellation_messages.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/language.dart';
 import '../../../shared/leave.dart';
@@ -14,7 +16,6 @@ import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/bill_payment.dart';
-import '../domain/cancellation.dart';
 import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
 import '../domain/customer_refund.dart';
@@ -298,20 +299,12 @@ class _SubscriptionCard extends ConsumerWidget {
     ref
       ..invalidate(customerSubscriptionsProvider)
       ..invalidate(customerBillsProvider);
-    final message = switch (outcome) {
-      CancelScheduled(:final endsAt) => l10n.customerCanceledAtPeriodEnd(
-        formatDate(endsAt, locale),
-      ),
-      CanceledNow() => l10n.customerCanceledNow,
-      CancellationUndone() => l10n.customerCancellationUndone,
-      CancellationRefused(problem: CancellationProblem.alreadyCanceled) =>
-        l10n.customerCancelAlreadyCanceled,
-      CancellationRefused(problem: CancellationProblem.nothingToUndo) =>
-        l10n.customerCancelNothingToUndo,
-      CancellationRefused(problem: CancellationProblem.settling) =>
-        l10n.customerCancelSettling,
-      CancellationUnavailable() => l10n.customerCancelUnavailable,
-    };
+    final message = cancellationMessage(
+      l10n,
+      locale,
+      outcome,
+      CancellationAudience.customer,
+    );
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
