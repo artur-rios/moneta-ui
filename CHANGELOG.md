@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Security
+
+- The checkout page shows an email the app gave as read-only ("Given by the app you came from") instead of letting
+  the payer type another (FR-CK-36, FR-CK-38). When the payer types an email that already has an account with the
+  seller, the page asks for the 6-digit code Moneta emails to it, with a way to send a new one. The card fields
+  appear only after the code is confirmed (FR-CK-37, UC-20 AF-18). Needs moneta-api's `POST
+  /api/checkouts/{id}/email-code`, from the same release.
+
 ## [0.3.1] - 2026-12-17
 
 ### Fixed

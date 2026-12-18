@@ -35,6 +35,9 @@ class CheckoutPageView {
     this.discount,
     this.total,
     this.email,
+    this.emailFixed,
+    this.emailCodeSent,
+    this.emailCodeTriesLeft,
     this.customerName,
     this.billingCountry,
     this.taxNumberRequired,
@@ -138,6 +141,19 @@ class CheckoutPageView {
   @JsonKey(includeIfNull: false)
   final String? email;
 
+  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  final bool? emailFixed;
+
+  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  final bool? emailCodeSent;
+
+  @JsonKey(
+    includeIfNull: false,
+    fromJson: CheckoutPageView._read_emailCodeTriesLeft,
+    toJson: CheckoutPageView._write_emailCodeTriesLeft,
+  )
+  final int? emailCodeTriesLeft;
+
   @JsonKey(includeIfNull: false)
   final String? customerName;
 
@@ -209,6 +225,10 @@ class CheckoutPageView {
   static int? _read_total(Object? value) => value as int?;
 
   static Object? _write_total(int? value) => value;
+
+  static int? _read_emailCodeTriesLeft(Object? value) => value as int?;
+
+  static Object? _write_emailCodeTriesLeft(int? value) => value;
 
   static List<PaymentMethodKind>? _read_methods(Object? value) => value == null
       ? null
