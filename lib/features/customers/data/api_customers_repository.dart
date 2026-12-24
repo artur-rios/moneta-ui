@@ -5,6 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
+import '../../../shared/cancellation.dart';
+import '../../../shared/cancellation_api.dart';
+import '../../../shared/plan_change.dart';
+import '../../../shared/plan_change_api.dart';
 import '../domain/customers.dart';
 
 final customersRepositoryProvider = Provider<CustomersRepository>(
@@ -66,6 +70,16 @@ class ApiCustomersRepository implements CustomersRepository {
             id: subscription.id ?? '',
             productName: subscription.productName ?? '',
             state: subscription.state?.toJson() ?? '',
+            priceId: subscription.priceId ?? '',
+            currency: subscription.currency ?? 'BRL',
+            unitAmount: subscription.unitAmount,
+            interval: subscription.interval?.toJson(),
+            perSeat: subscription.perSeat ?? false,
+            quantity: subscription.quantity ?? 1,
+            couponCode: subscription.couponCode,
+            scheduledChange: scheduledChangeFrom(subscription.scheduledChange),
+            currentPeriodEnd: subscription.currentPeriodEnd,
+            cancelAtPeriodEnd: subscription.cancelAtPeriodEnd ?? false,
           ),
       ],
       bills: [
@@ -156,4 +170,82 @@ class ApiCustomersRepository implements CustomersRepository {
           : RefundRefused(failure.errors.join('\n'));
     }
   }
+
+  @override
+  Future<List<PriceOption>> changePrices(
+    String sellerId, {
+    required String currency,
+    required String currentPriceId,
+  }) async {
+    final data = (await _api.products.productsList(sellerId: sellerId)).data;
+    return [
+      for (final product in data?.products ?? const <api.ProductView>[])
+        if (product.kind?.toJson() == 'Plan' && product.archivedAt == null)
+          for (final price in product.prices ?? const <api.PriceView>[])
+            if ((
+                  price.archivedAt,
+                  price.interval?.toJson(),
+                  currency == 'USD' ? price.amountUsd : price.amountBrl,
+                )
+                case (null, final interval?, final amount?))
+              PriceOption(
+                id: price.id ?? '',
+                productName: product.name ?? '',
+                interval: interval,
+                amount: amount,
+                currency: currency,
+                perSeat: price.perSeat ?? false,
+                current: price.id == currentPriceId,
+              ),
+    ];
+  }
+
+  @override
+  Future<PlanChangeOutcome> changeSubscription(
+    String sellerId,
+    String subscriptionId, {
+    String? priceId,
+    int? quantity,
+    String? couponCode,
+    bool removeCoupon = false,
+  }) => askPlanChange(
+    () => _api.sellerSubscriptions.sellerSubscriptionsChange(
+      sellerId: sellerId,
+      id: subscriptionId,
+      body: api.ChangeSellerSubscriptionCommand(
+        priceId: priceId,
+        quantity: quantity,
+        couponCode: couponCode,
+        removeCoupon: removeCoupon ? true : null,
+      ),
+    ),
+  );
+
+  @override
+  Future<CancellationOutcome> cancelSubscription(
+    String sellerId,
+    String subscriptionId, {
+    required bool immediately,
+  }) => askCancellation(
+    () => _api.sellerSubscriptions.sellerSubscriptionsCancel(
+      sellerId: sellerId,
+      id: subscriptionId,
+      body: api.CancelSellerSubscriptionCommand(
+        timing: immediately
+            ? api.CancelTiming.immediately
+            : api.CancelTiming.atPeriodEnd,
+      ),
+    ),
+  );
+
+  @override
+  Future<CancellationOutcome> undoCancellation(
+    String sellerId,
+    String subscriptionId,
+  ) => askUndoCancellation(
+    () => _api.sellerSubscriptions.sellerSubscriptionsUncancel(
+      sellerId: sellerId,
+      id: subscriptionId,
+    ),
+  );
 }

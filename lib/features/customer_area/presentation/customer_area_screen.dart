@@ -6,19 +6,21 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../shared/cancellation.dart';
+import '../../../shared/cancellation_messages.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/language.dart';
 import '../../../shared/leave.dart';
 import '../../../shared/money.dart';
+import '../../../shared/plan_change.dart';
+import '../../../shared/plan_change_messages.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/bill_payment.dart';
-import '../domain/cancellation.dart';
 import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
 import '../domain/customer_refund.dart';
-import '../domain/plan_change.dart';
 import 'cancel_subscription_dialog.dart';
 import 'card_text.dart';
 import 'change_plan_dialog.dart';
@@ -177,30 +179,6 @@ class CustomerAreaScreen extends ConsumerWidget {
 String _locale(BuildContext context) =>
     Localizations.localeOf(context).toString();
 
-/// A price as the checkout writes it, `R$ 10,00 a month`, then its seats when per seat.
-String _terms(
-  AppLocalizations l10n,
-  String locale, {
-  required int? unitAmount,
-  required String currency,
-  required String? interval,
-  required bool perSeat,
-  required int quantity,
-}) {
-  final amount = unitAmount == null
-      ? ''
-      : formatMoney(unitAmount, currency, locale);
-  final price = switch (interval) {
-    'Monthly' => l10n.checkoutMonthly(amount),
-    'Yearly' => l10n.checkoutYearly(amount),
-    _ => amount,
-  };
-  return [
-    price,
-    if (perSeat || quantity > 1) l10n.customerAreaSeats(quantity),
-  ].join(' · ');
-}
-
 class _SubscriptionCard extends ConsumerWidget {
   const _SubscriptionCard({required this.subscription});
 
@@ -220,16 +198,12 @@ class _SubscriptionCard extends ConsumerWidget {
     ref
       ..invalidate(customerSubscriptionsProvider)
       ..invalidate(customerBillsProvider);
-    final message = switch (outcome) {
-      ChangeApplied(:final charged?) when charged > 0 =>
-        l10n.customerChangeCharged(
-          formatMoney(charged, subscription.currency, locale),
-        ),
-      ChangeScheduled() => l10n.customerChangeScheduled,
-      ChangeKept() => l10n.customerChangeKept,
-      ChangeWaiting() => l10n.customerChangeWaiting,
-      _ => l10n.customerChangeApplied,
-    };
+    final message = planChangeMessage(
+      l10n,
+      locale,
+      outcome,
+      subscription.currency,
+    );
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
@@ -298,20 +272,12 @@ class _SubscriptionCard extends ConsumerWidget {
     ref
       ..invalidate(customerSubscriptionsProvider)
       ..invalidate(customerBillsProvider);
-    final message = switch (outcome) {
-      CancelScheduled(:final endsAt) => l10n.customerCanceledAtPeriodEnd(
-        formatDate(endsAt, locale),
-      ),
-      CanceledNow() => l10n.customerCanceledNow,
-      CancellationUndone() => l10n.customerCancellationUndone,
-      CancellationRefused(problem: CancellationProblem.alreadyCanceled) =>
-        l10n.customerCancelAlreadyCanceled,
-      CancellationRefused(problem: CancellationProblem.nothingToUndo) =>
-        l10n.customerCancelNothingToUndo,
-      CancellationRefused(problem: CancellationProblem.settling) =>
-        l10n.customerCancelSettling,
-      CancellationUnavailable() => l10n.customerCancelUnavailable,
-    };
+    final message = cancellationMessage(
+      l10n,
+      locale,
+      outcome,
+      CancellationAudience.customer,
+    );
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(message)));
   }
@@ -339,7 +305,7 @@ class _SubscriptionCard extends ConsumerWidget {
             ),
             Text(
               [
-                _terms(
+                planTerms(
                   l10n,
                   locale,
                   unitAmount: s.unitAmount,
@@ -366,7 +332,7 @@ class _SubscriptionCard extends ConsumerWidget {
               Text(
                 l10n.customerAreaScheduled(
                   formatDate(change.at, locale),
-                  '${change.productName}, ${_terms(l10n, locale, unitAmount: change.unitAmount, currency: s.currency, interval: change.interval, perSeat: s.perSeat, quantity: change.quantity)}',
+                  '${change.productName}, ${planTerms(l10n, locale, unitAmount: change.unitAmount, currency: s.currency, interval: change.interval, perSeat: s.perSeat, quantity: change.quantity)}',
                 ),
               ),
             if (s.defaultMethod case final method?)

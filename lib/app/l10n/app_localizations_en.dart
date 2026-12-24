@@ -1156,6 +1156,51 @@ class AppLocalizationsEn extends AppLocalizations {
   String get checkoutEmailInvalid => 'Type a valid email.';
 
   @override
+  String get checkoutEmailFixed =>
+      'Given by the app you came from; it can\'t be changed here.';
+
+  @override
+  String get checkoutEmailFixedRefused =>
+      'This email was given by the app you came from and can\'t be changed.';
+
+  @override
+  String checkoutCodeSent(String email) {
+    return 'This email already has an account with this seller. We sent a 6-digit code to $email: type it to go on.';
+  }
+
+  @override
+  String get checkoutCode => 'Code';
+
+  @override
+  String get checkoutConfirmCode => 'Confirm';
+
+  @override
+  String get checkoutNewCode => 'Send a new code';
+
+  @override
+  String checkoutCodeWrong(int tries) {
+    String _temp0 = intl.Intl.pluralLogic(
+      tries,
+      locale: localeName,
+      other: 'This code is not right. $tries tries left.',
+      one: 'This code is not right. 1 try left.',
+      zero: 'This code is not right. Send a new code.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutCodeSpent => 'This code no longer works. Send a new code.';
+
+  @override
+  String get checkoutCodeRequired =>
+      'Confirm your email with the code we sent to it first.';
+
+  @override
+  String get checkoutTooManyCodes =>
+      'Too many codes were sent to this email. Try again later.';
+
+  @override
   String get checkoutNameInvalid => 'Type your name, up to 200 characters.';
 
   @override
@@ -1842,6 +1887,140 @@ class AppLocalizationsEn extends AppLocalizations {
   String customerErasedOn(String date) {
     return 'Personal data deleted on $date.';
   }
+
+  @override
+  String sellerSubscriptionPeriodEnds(String date) {
+    return 'Current period ends on $date';
+  }
+
+  @override
+  String sellerSubscriptionCancelsOn(String date) {
+    return 'Cancels on $date';
+  }
+
+  @override
+  String sellerSubscriptionId(String id) {
+    return 'ID $id';
+  }
+
+  @override
+  String get sellerSubscriptionIdCopied => 'Subscription ID copied.';
+
+  @override
+  String sellerCancelAtPeriodEnd(String date) {
+    return 'At the end of the period ($date)';
+  }
+
+  @override
+  String get sellerCancelAtPeriodEndNote =>
+      'The customer keeps access until then, and nothing more is charged.';
+
+  @override
+  String get sellerCancelNow => 'Now';
+
+  @override
+  String get sellerCancelNowNote =>
+      'The customer loses access at once, and the subscription\'s open bills are voided.';
+
+  @override
+  String sellerCancelPendingNote(String date) {
+    return 'This subscription already ends on $date. Canceling now ends it today.';
+  }
+
+  @override
+  String sellerCanceledAtPeriodEnd(String date) {
+    return 'The subscription stays active until $date, then ends.';
+  }
+
+  @override
+  String get sellerCanceledNow => 'The subscription is canceled.';
+
+  @override
+  String get sellerCancellationUndone =>
+      'The cancellation is undone: the subscription renews as before.';
+
+  @override
+  String get sellerChangeNote =>
+      'A higher price or more seats applies now: the customer\'s default card is charged for the rest of the period, prorated. A lower price or fewer seats applies at the next renewal. A coupon applies from the next bill.';
+
+  @override
+  String sellerChangeDropsScheduled(String date) {
+    return 'Confirming the current plan and seats cancels the change scheduled for $date.';
+  }
+
+  @override
+  String sellerChangeRemoveCoupon(String code) {
+    return 'Remove the coupon $code';
+  }
+
+  @override
+  String get sellerChangeApplied => 'The change applies now.';
+
+  @override
+  String sellerChangeCharged(String amount) {
+    return 'The change applies now, and the customer\'s card was charged $amount.';
+  }
+
+  @override
+  String sellerChangeScheduled(String date) {
+    return 'The change applies at the renewal on $date.';
+  }
+
+  @override
+  String get sellerChangeScheduledUndated =>
+      'The change applies at the next renewal.';
+
+  @override
+  String get sellerChangeKept =>
+      'The subscription keeps its terms, and no change is scheduled.';
+
+  @override
+  String get sellerChangeWaiting =>
+      'The card\'s payment is being confirmed; the change applies once it is.';
+
+  @override
+  String get sellerCouponSet => 'The coupon applies from the next bill.';
+
+  @override
+  String get sellerCouponRemoved => 'The coupon was removed.';
+
+  @override
+  String get sellerChangeDeclined =>
+      'The customer\'s card was declined, so nothing changed.';
+
+  @override
+  String get sellerChangeNoCard =>
+      'The subscription has no card to charge for this change, so nothing changed. The customer adds one in the customer area.';
+
+  @override
+  String get sellerChangeClosed =>
+      'A suspended or canceled subscription cannot be changed.';
+
+  @override
+  String get changeCouponUnknown => 'This coupon code does not exist.';
+
+  @override
+  String get changeCouponArchived => 'This coupon is archived.';
+
+  @override
+  String get changeCouponExpired => 'This coupon has expired.';
+
+  @override
+  String get changeCouponUsedUp => 'This coupon has been used up.';
+
+  @override
+  String get changeCouponNotForProduct =>
+      'This coupon does not apply to this subscription\'s product.';
+
+  @override
+  String get changeCouponCurrency =>
+      'This coupon\'s amount is in another currency than the subscription\'s.';
+
+  @override
+  String get changeCouponRequired => 'Enter the coupon\'s code.';
+
+  @override
+  String get changeNothing => 'Choose another plan, other seats or a coupon.';
 
   @override
   String get reportsTitle => 'Reports';

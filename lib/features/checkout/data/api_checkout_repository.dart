@@ -32,6 +32,15 @@ abstract final class CheckoutMessages {
   static const taxNumberInvalid = 'This CPF or CNPJ is not valid.';
   static const emailInvalid =
       'The email must be a valid address of at most 254 characters.';
+  static const emailFixed =
+      "This checkout's email was given by the app and cannot be changed.";
+  static const emailCodeRequired =
+      'Confirm your email with the code we sent to it first.';
+  static const emailCodeMissing = 'Type the code we sent to your email.';
+  static const emailCodeWrong = 'This code is not right.';
+  static const emailCodeSpent = 'This code no longer works: ask for a new one.';
+  static const tooManyCodes =
+      'Too many codes were sent to this email; try again later.';
 }
 
 /// [CheckoutRepository] over the generated client. Every answer, a refusal included, carries the page as it stands.
@@ -66,6 +75,15 @@ class ApiCheckoutRepository implements CheckoutRepository {
       ),
     ),
   );
+
+  @override
+  Future<CheckoutAnswer> confirmEmail(String checkoutId, String code) =>
+      _command(
+        () => _page.checkoutPageConfirmEmail(
+          id: checkoutId,
+          body: api.ConfirmCheckoutEmailCommand(code: code),
+        ),
+      );
 
   @override
   Future<CheckoutAnswer> applyCoupon(String checkoutId, String code) =>
@@ -174,6 +192,18 @@ class ApiCheckoutRepository implements CheckoutRepository {
         CheckoutProblem.noAmountInCurrency,
       _ when failure.has(CheckoutMessages.cardNotOffered) =>
         CheckoutProblem.cardNotOffered,
+      _ when failure.has(CheckoutMessages.emailFixed) =>
+        CheckoutProblem.emailFixed,
+      _ when failure.has(CheckoutMessages.emailCodeRequired) =>
+        CheckoutProblem.emailCodeRequired,
+      _
+          when failure.has(CheckoutMessages.emailCodeWrong) ||
+              failure.has(CheckoutMessages.emailCodeMissing) =>
+        CheckoutProblem.emailCodeWrong,
+      _ when failure.has(CheckoutMessages.emailCodeSpent) =>
+        CheckoutProblem.emailCodeSpent,
+      _ when failure.has(CheckoutMessages.tooManyCodes) =>
+        CheckoutProblem.tooManyCodes,
       // A coupon refused, or coupon codes not taken (AF-11).
       ApiFailure(status: 400 || 403) => CheckoutProblem.couponRejected,
       ApiFailure(status: 409) => CheckoutProblem.notPayable,
@@ -208,6 +238,9 @@ class ApiCheckoutRepository implements CheckoutRepository {
       discount: view.discount,
       total: view.total,
       email: view.email,
+      emailFixed: view.emailFixed ?? false,
+      emailCodeSent: view.emailCodeSent ?? false,
+      emailCodeTriesLeft: view.emailCodeTriesLeft,
       customerName: view.customerName,
       billingCountry: view.billingCountry,
       taxNumberRequired: view.taxNumberRequired ?? false,

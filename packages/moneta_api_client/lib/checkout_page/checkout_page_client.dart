@@ -11,8 +11,8 @@ import 'package:retrofit/retrofit.dart'
         CancelRequest,
         GET,
         PUT,
-        DELETE,
         POST,
+        DELETE,
         ParseErrorLogger,
         Body,
         Headers,
@@ -24,6 +24,8 @@ import 'models/checkout_page_command_output_data_output_response.dart'
     show CheckoutPageCommandOutputDataOutput$Response;
 import 'models/checkout_page_query_output_data_output_response.dart'
     show CheckoutPageQueryOutputDataOutput$Response;
+import 'models/confirm_checkout_email_command.dart'
+    show ConfirmCheckoutEmailCommand;
 import 'models/pay_checkout_command.dart' show PayCheckoutCommand;
 import 'models/set_checkout_customer_command.dart'
     show SetCheckoutCustomerCommand;
@@ -101,7 +103,10 @@ abstract class CheckoutPageClient {
   }
 
   /// The customer's email, name, billing country and, in Brazil, CPF or CNPJ: the country sets the currency, BRL in
-  /// Brazil and USD elsewhere. 400 names each invalid field; 409 when the price has no amount in that currency.
+  /// Brazil and USD elsewhere. An email the app gave cannot change (400, FR-CK-36). On a checkout opened without
+  /// one, an email that is already a customer's is sent a code, and the page shows `emailCodeSent`; giving the
+  /// details again sends a new code (FR-CK-37). 400 names each invalid field; 409 when the price has no amount in
+  /// that currency; 429, with `Retry-After`, when too many codes went to the email.
   @PUT('/api/checkouts/{id}/customer')
   @Headers({'Content-Type': 'application/json'})
   Future<CheckoutPageCommandOutputDataOutput$Response> checkoutPageSetCustomer({
@@ -110,6 +115,50 @@ abstract class CheckoutPageClient {
     Options? options,
     @Path('id') required String id,
     @Body() required SetCheckoutCustomerCommand body,
+  });
+  Future<CheckoutPageCommandOutputDataOutput$Response>
+  _checkoutPageConfirmEmailWithOptions({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required ConfirmCheckoutEmailCommand body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/checkouts/" + _pathSegment(id) + "/email-code",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return CheckoutPageCommandOutputDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// The code sent to a customer's email (FR-CK-37): 200 once confirmed, after which a payment may join that
+  /// customer; 400 for a wrong code, with the tries left in `emailCodeTriesLeft`, or one that no longer
+  /// works (expired, its tries used up, or none sent), for which the details are given again.
+  @POST('/api/checkouts/{id}/email-code')
+  @Headers({'Content-Type': 'application/json'})
+  Future<CheckoutPageCommandOutputDataOutput$Response>
+  checkoutPageConfirmEmail({
+    @Extras() Map<String, Object?> extra = const {},
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required ConfirmCheckoutEmailCommand body,
   });
   Future<CheckoutPageCommandOutputDataOutput$Response>
   _checkoutPageApplyCouponWithOptions({
@@ -338,6 +387,32 @@ class _CheckoutPageClientWithOptions extends _CheckoutPageClient {
             body: body,
           )
         : _checkoutPageSetCustomerWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            body: body,
+          );
+  }
+
+  @override
+  Future<CheckoutPageCommandOutputDataOutput$Response>
+  checkoutPageConfirmEmail({
+    Map<String, Object?> extra = const {},
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required ConfirmCheckoutEmailCommand body,
+  }) {
+    return options == null
+        ? super.checkoutPageConfirmEmail(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+            body: body,
+          )
+        : _checkoutPageConfirmEmailWithOptions(
             extra: extra,
             cancelToken: cancelToken,
             options: options,

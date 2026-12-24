@@ -9,6 +9,7 @@ import 'package:retrofit/retrofit.dart'
         RestApi,
         Extras,
         CancelRequest,
+        GET,
         POST,
         ParseErrorLogger,
         Body,
@@ -29,6 +30,62 @@ abstract class AppCheckoutsClient {
 
   final Dio _transport;
 
+  Future<AppCheckoutViewDataOutput$Response> _appCheckoutsGetWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/api/v1/checkouts/" + _pathSegment(id),
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return AppCheckoutViewDataOutput$Response.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  /// A checkout of the key's seller (FR-CK-21), in the view opening it answers with; an Open or Failed checkout past
+  /// its expiry reads as Expired. 404 for any other.
+  @GET('/api/v1/checkouts/{id}')
+  Future<AppCheckoutViewDataOutput$Response> appCheckoutsGet({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
   Future<AppCheckoutViewDataOutput$Response> _appCheckoutsOpenWithOptions({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -157,6 +214,40 @@ abstract class AppCheckoutsClient {
 
 class _AppCheckoutsClientWithOptions extends _AppCheckoutsClient {
   _AppCheckoutsClientWithOptions(Dio dio) : super._(dio, dio);
+
+  @override
+  Future<AppCheckoutViewDataOutput$Response> appCheckoutsGet({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"ApiKey": []},
+      ],
+      "openapi.securitySchemes": {
+        "ApiKey": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "An integration's API key, on the App API (/api/v1/) only.",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.appCheckoutsGet(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          )
+        : _appCheckoutsGetWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            id: id,
+          );
+  }
 
   @override
   Future<AppCheckoutViewDataOutput$Response> appCheckoutsOpen({

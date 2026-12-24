@@ -6,6 +6,34 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- The seller area's customer page shows each subscription's state, when its current period ends, "Cancels on <date>"
+  when it is set to end with its period, and its ID, which a button copies for support and the App API. An Owner or
+  Admin can **Cancel subscription** there, at the end of the period (the default) or now, which ends the customer's
+  access at once and voids the open bills, and **Undo cancellation** while one waits for the period's end (UC-29,
+  artur-rios/moneta-docs#104). A suspended subscription, or one already ending with its period, can only be canceled
+  now. A Viewer, or the members of a suspended seller, see the subscriptions without these buttons.
+- The seller area's customer page shows each subscription's price, seats and coupon, and the price and seats it
+  takes at its next renewal ("From <date>: ..."). An Owner or Admin can **Change plan** on a trialing, active or past
+  due subscription (UC-28, artur-rios/moneta-docs#106): another price of the seller's plans in the subscription's
+  currency, monthly or yearly, the seats of a per-seat price, and a coupon code to set or the current coupon to
+  remove, in one step. The dialog explains that an increase is charged now on the customer's default card, prorated,
+  and a decrease applies at the next renewal. The page then says whether the change applied (with what was charged),
+  waits for its payment, or is scheduled for the renewal's date, and the API's refusals (a declined card or none, a
+  price that can't be chosen, a coupon that can't apply, a closed subscription) are shown in English or Portuguese. A
+  Viewer, or the members of a suspended seller, see no **Change plan**.
+
+### Security
+
+- The checkout page shows an email the app gave as read-only ("Given by the app you came from") instead of letting
+  the payer type another (FR-CK-36, FR-CK-38). When the payer types an email that already has an account with the
+  seller, the page asks for the 6-digit code Moneta emails to it, with a way to send a new one. The card fields
+  appear only after the code is confirmed (FR-CK-37, UC-20 AF-18). Needs moneta-api's `POST
+  /api/checkouts/{id}/email-code`, from the same release.
+
 ## [0.3.1] - 2026-12-17
 
 ### Fixed

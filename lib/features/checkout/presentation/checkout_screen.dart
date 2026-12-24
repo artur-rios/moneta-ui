@@ -32,6 +32,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   final _name = TextEditingController();
   final _taxNumber = TextEditingController();
   final _coupon = TextEditingController();
+  final _code = TextEditingController();
   String? _country;
 
   CheckoutPage? _page;
@@ -56,7 +57,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   void dispose() {
     _poll?.cancel();
     _fields?.dispose();
-    for (final controller in [_email, _name, _taxNumber, _coupon]) {
+    for (final controller in [_email, _name, _taxNumber, _coupon, _code]) {
       controller.dispose();
     }
     super.dispose();
@@ -128,7 +129,20 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     _dropCard();
     _take(answer);
     if (answer.problem == null) {
+      _code.clear();
       setState(() => _editingDetails = false);
+    }
+  });
+
+  // AF-18 (FR-CK-37): the code sent to a customer's email; a new one comes from giving the details again.
+  Future<void> _confirmCode() => _run(() async {
+    final answer = await _repository.confirmEmail(
+      widget.checkoutId,
+      _code.text.trim(),
+    );
+    _take(answer);
+    if (answer.problem == null) {
+      _code.clear();
     }
   });
 
@@ -358,7 +372,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         const SizedBox(height: 16),
       ],
       ..._details(l10n, page),
-      if (!_editingDetails && page.currency != null) ...[
+      if (!_editingDetails && page.currency != null && page.emailCodeSent) ...[
+        const SizedBox(height: 24),
+        ..._emailCode(l10n, page),
+      ] else if (!_editingDetails && page.currency != null) ...[
         if (page.couponCodesAllowed) ...[
           const SizedBox(height: 24),
           ..._couponField(l10n, page),
@@ -386,6 +403,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       CheckoutProblem.cardCurrencyMismatch => l10n.checkoutCardCurrencyMismatch,
       CheckoutProblem.couponRejected => l10n.checkoutCouponRejected,
       CheckoutProblem.sellerCannotTakePayments => l10n.checkoutSellerSuspended,
+      CheckoutProblem.emailFixed => l10n.checkoutEmailFixedRefused,
+      CheckoutProblem.emailCodeWrong => l10n.checkoutCodeWrong(
+        _page?.emailCodeTriesLeft ?? 0,
+      ),
+      CheckoutProblem.emailCodeSpent => l10n.checkoutCodeSpent,
+      CheckoutProblem.emailCodeRequired => l10n.checkoutCodeRequired,
+      CheckoutProblem.tooManyCodes => l10n.checkoutTooManyCodes,
       CheckoutProblem.unreachable => l10n.checkoutUnreachable,
     };
   }
@@ -428,13 +452,16 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         style: Theme.of(context).textTheme.titleMedium,
       ),
       const SizedBox(height: 8),
+      // FR-CK-38: an email the app gave is shown, never changed here.
       TextField(
         key: const Key('checkout-email'),
         controller: _email,
+        readOnly: page.emailFixed,
         keyboardType: TextInputType.emailAddress,
-        autofillHints: const [AutofillHints.email],
+        autofillHints: page.emailFixed ? null : const [AutofillHints.email],
         decoration: InputDecoration(
           labelText: l10n.checkoutEmail,
+          helperText: page.emailFixed ? l10n.checkoutEmailFixed : null,
           errorText: error(CheckoutField.email, l10n.checkoutEmailInvalid),
         ),
       ),
@@ -491,6 +518,37 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       ),
     ];
   }
+
+  /// AF-18 (FR-CK-38): the code sent to the email, before the payment can join that customer.
+  List<Widget> _emailCode(AppLocalizations l10n, CheckoutPage page) => [
+    Text(l10n.checkoutCodeSent(page.email ?? '')),
+    const SizedBox(height: 12),
+    TextField(
+      key: const Key('checkout-email-code'),
+      controller: _code,
+      keyboardType: TextInputType.number,
+      autofillHints: const [AutofillHints.oneTimeCode],
+      maxLength: 6,
+      decoration: InputDecoration(labelText: l10n.checkoutCode),
+      onSubmitted: (_) => _busy ? null : _confirmCode(),
+    ),
+    const SizedBox(height: 8),
+    Row(
+      children: [
+        FilledButton(
+          key: const Key('checkout-confirm-code'),
+          onPressed: _busy ? null : _confirmCode,
+          child: Text(l10n.checkoutConfirmCode),
+        ),
+        const SizedBox(width: 12),
+        TextButton(
+          key: const Key('checkout-new-code'),
+          onPressed: _busy ? null : _saveDetails,
+          child: Text(l10n.checkoutNewCode),
+        ),
+      ],
+    ),
+  ];
 
   List<Widget> _couponField(AppLocalizations l10n, CheckoutPage page) {
     if (page.couponCode case final code?) {

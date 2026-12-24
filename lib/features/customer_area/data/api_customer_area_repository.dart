@@ -3,14 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:moneta_api_client/api.dart' as api;
 
 import '../../../shared/api.dart';
+import '../../../shared/cancellation.dart';
+import '../../../shared/cancellation_api.dart';
+import '../../../shared/plan_change.dart';
+import '../../../shared/plan_change_api.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../checkout/domain/checkout.dart';
 import '../domain/bill_payment.dart';
-import '../domain/cancellation.dart';
 import '../domain/card_setup.dart';
 import '../domain/customer_records.dart';
 import '../domain/customer_refund.dart';
-import '../domain/plan_change.dart';
 import '../domain/session_opening.dart';
 
 final customerAreaRepositoryProvider = Provider<CustomerAreaRepository>(
@@ -89,16 +91,7 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
           couponCode: view.couponCode,
           nextChargeAt: view.nextChargeAt,
           nextChargeAmount: view.nextChargeAmount,
-          scheduledChange: switch (view.scheduledChange) {
-            final change? when change.at != null => ScheduledChange(
-              productName: change.productName ?? '',
-              unitAmount: change.unitAmount,
-              interval: change.interval?.toJson(),
-              quantity: change.quantity ?? 1,
-              at: change.at!,
-            ),
-            _ => null,
-          },
+          scheduledChange: scheduledChangeFrom(view.scheduledChange),
           defaultMethod: _method(view.defaultMethod),
           backupMethod: _method(view.backupMethod),
           currentPeriodEnd: view.currentPeriodEnd,
@@ -277,58 +270,20 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
     ];
   }
 
-  /// The API's answers to a change, by the text it gives (UC-28).
-  static const _outcomes = <String, PlanChangeOutcome>{
-    'The change is scheduled for the next renewal.': ChangeScheduled(),
-    'The subscription keeps its terms, and no change is scheduled.':
-        ChangeKept(),
-    'The change applies once its payment is confirmed.': ChangeWaiting(),
-  };
-
-  static const _changeProblems = <String, ChangeProblem>{
-    'The card could not be charged for the change, so nothing changed. Try again, or choose another card.':
-        ChangeProblem.declined,
-    'The subscription has no card to charge for the change. Add one in the customer area, then try again.':
-        ChangeProblem.noCard,
-    'The quantity must be at least 1, and 1 on a price that is not per seat.':
-        ChangeProblem.quantity,
-    'This price is archived, is not a plan\'s, or has no amount in the subscription\'s currency.':
-        ChangeProblem.priceUnavailable,
-    'A suspended or canceled subscription cannot be changed; a suspended one is paid first.':
-        ChangeProblem.closed,
-    'A change is waiting for its payment to be confirmed. Try again shortly.':
-        ChangeProblem.waiting,
-  };
-
   @override
   Future<PlanChangeOutcome> changePlan(
     String subscriptionId, {
     required String priceId,
     required int quantity,
-  }) async {
-    try {
-      final answer = await _api.customerAreaRecords.customerAreaRecordsChange(
-        id: subscriptionId,
-        body: api.ChangeCustomerSubscriptionCommand(
-          priceId: priceId,
-          quantity: quantity,
-        ),
-      );
-      for (final message in answer.messages ?? const <String>[]) {
-        if (_outcomes[message] case final outcome?) {
-          return outcome;
-        }
-      }
-      return ChangeApplied(answer.data?.bill?.total);
-    } on Object catch (error) {
-      for (final message in ApiFailure.from(error).errors) {
-        if (_changeProblems[message] case final problem?) {
-          return ChangeRefused(problem);
-        }
-      }
-      return const ChangeUnavailable();
-    }
-  }
+  }) => askPlanChange(
+    () => _api.customerAreaRecords.customerAreaRecordsChange(
+      id: subscriptionId,
+      body: api.ChangeCustomerSubscriptionCommand(
+        priceId: priceId,
+        quantity: quantity,
+      ),
+    ),
+  );
 
   static const _refundProblems = <String, CustomerRefundProblem>{
     'This payment is not refunded automatically: 7 days have passed, or it was paid outside a payment company. Ask the seller.':
@@ -367,59 +322,28 @@ class ApiCustomerAreaRepository implements CustomerAreaRepository {
     }
   }
 
-  static const _cancellationProblems = <String, CancellationProblem>{
-    'This subscription is canceled and cannot be changed; the customer buys again through a new checkout.':
-        CancellationProblem.alreadyCanceled,
-    'This subscription has no cancellation to undo, or its period has already ended.':
-        CancellationProblem.nothingToUndo,
-    'A payment of this subscription is being confirmed. Try again in a few minutes.':
-        CancellationProblem.settling,
-  };
-
   @override
   Future<CancellationOutcome> cancelSubscription(
     String subscriptionId, {
     required bool immediately,
-  }) => _cancellation(() async {
-    final view = (await _api.customerAreaRecords.customerAreaRecordsCancel(
+  }) => askCancellation(
+    () => _api.customerAreaRecords.customerAreaRecordsCancel(
       id: subscriptionId,
       body: api.CancelCustomerSubscriptionCommand(
         timing: immediately
             ? api.CancelTiming.immediately
             : api.CancelTiming.atPeriodEnd,
       ),
-    )).data?.subscription;
-    return switch ((view?.state?.toJson(), view?.currentPeriodEnd)) {
-      (final state, final end?) when state != 'Canceled' => CancelScheduled(
-        end,
-      ),
-      _ => const CanceledNow(),
-    };
-  });
+    ),
+  );
 
   @override
   Future<CancellationOutcome> undoCancellation(String subscriptionId) =>
-      _cancellation(() async {
-        await _api.customerAreaRecords.customerAreaRecordsUncancel(
+      askUndoCancellation(
+        () => _api.customerAreaRecords.customerAreaRecordsUncancel(
           id: subscriptionId,
-        );
-        return const CancellationUndone();
-      });
-
-  Future<CancellationOutcome> _cancellation(
-    Future<CancellationOutcome> Function() ask,
-  ) async {
-    try {
-      return await ask();
-    } on Object catch (error) {
-      for (final message in ApiFailure.from(error).errors) {
-        if (_cancellationProblems[message] case final problem?) {
-          return CancellationRefused(problem);
-        }
-      }
-      return const CancellationUnavailable();
-    }
-  }
+        ),
+      );
 
   /// moneta-api's `BillPaymentMessages` the customer area tells apart.
   static const _savedCardProblems = <String, SavedCardProblem>{

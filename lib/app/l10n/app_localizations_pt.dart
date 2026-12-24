@@ -1159,6 +1159,52 @@ class AppLocalizationsPt extends AppLocalizations {
   String get checkoutEmailInvalid => 'Digite um e-mail válido.';
 
   @override
+  String get checkoutEmailFixed =>
+      'Informado pelo app de onde você veio; não pode ser alterado aqui.';
+
+  @override
+  String get checkoutEmailFixedRefused =>
+      'Este e-mail foi informado pelo app de onde você veio e não pode ser alterado.';
+
+  @override
+  String checkoutCodeSent(String email) {
+    return 'Este e-mail já tem conta com este vendedor. Enviamos um código de 6 dígitos para $email: digite-o para continuar.';
+  }
+
+  @override
+  String get checkoutCode => 'Código';
+
+  @override
+  String get checkoutConfirmCode => 'Confirmar';
+
+  @override
+  String get checkoutNewCode => 'Enviar um novo código';
+
+  @override
+  String checkoutCodeWrong(int tries) {
+    String _temp0 = intl.Intl.pluralLogic(
+      tries,
+      locale: localeName,
+      other: 'Este código não está certo. Restam $tries tentativas.',
+      one: 'Este código não está certo. Resta 1 tentativa.',
+      zero: 'Este código não está certo. Envie um novo código.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get checkoutCodeSpent =>
+      'Este código não funciona mais. Envie um novo código.';
+
+  @override
+  String get checkoutCodeRequired =>
+      'Confirme seu e-mail com o código que enviamos para ele antes.';
+
+  @override
+  String get checkoutTooManyCodes =>
+      'Foram enviados códigos demais para este e-mail. Tente mais tarde.';
+
+  @override
   String get checkoutNameInvalid => 'Digite seu nome, com até 200 caracteres.';
 
   @override
@@ -1850,6 +1896,141 @@ class AppLocalizationsPt extends AppLocalizations {
   String customerErasedOn(String date) {
     return 'Dados pessoais apagados em $date.';
   }
+
+  @override
+  String sellerSubscriptionPeriodEnds(String date) {
+    return 'O período atual termina em $date';
+  }
+
+  @override
+  String sellerSubscriptionCancelsOn(String date) {
+    return 'Cancela em $date';
+  }
+
+  @override
+  String sellerSubscriptionId(String id) {
+    return 'ID $id';
+  }
+
+  @override
+  String get sellerSubscriptionIdCopied => 'ID da assinatura copiado.';
+
+  @override
+  String sellerCancelAtPeriodEnd(String date) {
+    return 'No fim do período ($date)';
+  }
+
+  @override
+  String get sellerCancelAtPeriodEndNote =>
+      'O cliente mantém o acesso até lá, e nada mais é cobrado.';
+
+  @override
+  String get sellerCancelNow => 'Agora';
+
+  @override
+  String get sellerCancelNowNote =>
+      'O cliente perde o acesso na hora, e as cobranças em aberto da assinatura são anuladas.';
+
+  @override
+  String sellerCancelPendingNote(String date) {
+    return 'Esta assinatura já termina em $date. Cancelar agora a encerra hoje.';
+  }
+
+  @override
+  String sellerCanceledAtPeriodEnd(String date) {
+    return 'A assinatura continua ativa até $date e então termina.';
+  }
+
+  @override
+  String get sellerCanceledNow => 'A assinatura foi cancelada.';
+
+  @override
+  String get sellerCancellationUndone =>
+      'O cancelamento foi desfeito: a assinatura renova como antes.';
+
+  @override
+  String get sellerChangeNote =>
+      'Um preço maior ou mais assentos vale na hora: o cartão padrão do cliente é cobrado pelo resto do período, proporcionalmente. Um preço menor ou menos assentos vale na próxima renovação. Um cupom vale a partir da próxima cobrança.';
+
+  @override
+  String sellerChangeDropsScheduled(String date) {
+    return 'Confirmar o plano e os assentos atuais cancela a mudança agendada para $date.';
+  }
+
+  @override
+  String sellerChangeRemoveCoupon(String code) {
+    return 'Remover o cupom $code';
+  }
+
+  @override
+  String get sellerChangeApplied => 'A mudança vale a partir de agora.';
+
+  @override
+  String sellerChangeCharged(String amount) {
+    return 'A mudança vale a partir de agora, e o cartão do cliente foi cobrado em $amount.';
+  }
+
+  @override
+  String sellerChangeScheduled(String date) {
+    return 'A mudança vale a partir da renovação em $date.';
+  }
+
+  @override
+  String get sellerChangeScheduledUndated =>
+      'A mudança vale a partir da próxima renovação.';
+
+  @override
+  String get sellerChangeKept =>
+      'A assinatura mantém os termos atuais, e nenhuma mudança está agendada.';
+
+  @override
+  String get sellerChangeWaiting =>
+      'O pagamento no cartão está sendo confirmado; a mudança vale assim que ele for.';
+
+  @override
+  String get sellerCouponSet => 'O cupom vale a partir da próxima cobrança.';
+
+  @override
+  String get sellerCouponRemoved => 'O cupom foi removido.';
+
+  @override
+  String get sellerChangeDeclined =>
+      'O cartão do cliente foi recusado, então nada mudou.';
+
+  @override
+  String get sellerChangeNoCard =>
+      'A assinatura não tem cartão para cobrar esta mudança, então nada mudou. O cliente adiciona um na área do cliente.';
+
+  @override
+  String get sellerChangeClosed =>
+      'Uma assinatura suspensa ou cancelada não pode ser mudada.';
+
+  @override
+  String get changeCouponUnknown => 'Este código de cupom não existe.';
+
+  @override
+  String get changeCouponArchived => 'Este cupom está arquivado.';
+
+  @override
+  String get changeCouponExpired => 'Este cupom expirou.';
+
+  @override
+  String get changeCouponUsedUp => 'Este cupom já foi todo usado.';
+
+  @override
+  String get changeCouponNotForProduct =>
+      'Este cupom não vale para o produto desta assinatura.';
+
+  @override
+  String get changeCouponCurrency =>
+      'O valor deste cupom está em outra moeda que não a da assinatura.';
+
+  @override
+  String get changeCouponRequired => 'Informe o código do cupom.';
+
+  @override
+  String get changeNothing =>
+      'Escolha outro plano, outros assentos ou um cupom.';
 
   @override
   String get reportsTitle => 'Relatórios';
