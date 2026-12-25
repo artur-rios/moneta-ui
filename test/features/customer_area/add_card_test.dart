@@ -4,6 +4,7 @@ import 'package:moneta_ui/features/checkout/domain/checkout.dart';
 import 'package:moneta_ui/features/checkout/presentation/card_fields.dart';
 
 import '../../support/fake_api.dart';
+import '../../support/fake_stripe.dart';
 import '../../support/pump_app.dart';
 
 const _setups = 'POST /api/customer-area/payment-methods/setups';
@@ -211,6 +212,35 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('fields')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    "given Stripe's fields shown on a phone, when the phone turns to landscape and back, then the page element holding Stripe's frame is the one first created",
+    (tester) async {
+      final stripe = FakeStripe();
+      addTearDown(stripe.dispose);
+      await pumpApp(
+        tester,
+        _Harness().api,
+        at: '/customer-area/subscriptions/s-1/cards/new',
+        customerStore: MemoryCustomerSessionStore(testCustomerSession()),
+        size: const Size(360, 760),
+        overrides: [
+          cardFieldsProvider.overrideWithValue((company) => stripe.fields()),
+        ],
+      );
+      expect(stripe.hosts, 1);
+
+      for (final size in const [Size(760, 360), Size(360, 760)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+
+        expect(stripe.hosts, 1, reason: '$size');
+        expect(stripe.mounts, hasLength(1), reason: '$size');
+        expect(stripe.destroyed, 0, reason: '$size');
+        expect(find.byKey(const Key('add-card-save')), findsOneWidget);
+      }
     },
   );
 }

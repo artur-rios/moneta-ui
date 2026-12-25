@@ -91,6 +91,56 @@ void main() {
   );
 
   testWidgets(
+    "given Stripe's fields shown on a phone, when the phone turns to landscape and back, then the page element holding Stripe's frame is the one first created",
+    (tester) async {
+      final stripe = FakeStripe();
+      addTearDown(stripe.dispose);
+      await pumpApp(
+        tester,
+        FakeApi()
+          ..on('GET $_api', FakeResponse(200, envelope({'bill': _bill()})))
+          ..on(
+            'POST $_api/card-entry',
+            FakeResponse(
+              200,
+              envelope({
+                'bill': _bill(),
+                'cardEntry': {
+                  'company': 'stripe',
+                  'clientKey': 'pk_test',
+                  'clientData': {'mode': 'payment'},
+                  'mode': 'Pay',
+                  'amount': 5000,
+                  'currency': 'BRL',
+                },
+                'customerAction': null,
+              }),
+            ),
+          ),
+        at: '/bills/$_id',
+        size: const Size(360, 760),
+        overrides: [
+          cardFieldsProvider.overrideWithValue((company) => stripe.fields()),
+        ],
+      );
+      await tester.ensureVisible(find.byKey(const Key('bill-pay-by-card')));
+      await tester.tap(find.byKey(const Key('bill-pay-by-card')));
+      await tester.pumpAndSettle();
+      expect(stripe.hosts, 1);
+
+      for (final size in const [Size(760, 360), Size(360, 760)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+
+        expect(stripe.hosts, 1, reason: '$size');
+        expect(stripe.mounts, hasLength(1), reason: '$size');
+        expect(stripe.destroyed, 0, reason: '$size');
+        expect(find.byKey(const Key('bill-pay')), findsOneWidget);
+      }
+    },
+  );
+
+  testWidgets(
     'given an overdue bill in a desktop window, when opened, then its summary is beside the pay button, on its right, and the button spans its column',
     (tester) async {
       await _pump(tester, 'Open', const Size(1440, 900));

@@ -260,6 +260,50 @@ void main() {
   );
 
   testWidgets(
+    "given Stripe's fields shown on a phone, when the phone turns to landscape and back, then the page element holding Stripe's frame is the one first created, and what the customer typed stays",
+    (tester) async {
+      final stripe = FakeStripe();
+      addTearDown(stripe.dispose);
+      await _pump(
+        tester,
+        _view(currency: 'BRL'),
+        size: const Size(360, 760),
+        fields: stripe.fields,
+      );
+      await tester.ensureVisible(find.byKey(const Key('checkout-pay-by-card')));
+      await tester.tap(find.byKey(const Key('checkout-pay-by-card')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const Key('checkout-coupon')));
+      await tester.enterText(
+        find.byKey(const Key('checkout-coupon')),
+        'WELCOME',
+      );
+      final coupon = tester.state(find.byKey(const Key('checkout-coupon')));
+
+      for (final size in const [Size(760, 360), Size(360, 760)]) {
+        await _resize(tester, size);
+
+        expect(stripe.hosts, 1, reason: '$size');
+        expect(stripe.mounts, hasLength(1), reason: '$size');
+        expect(stripe.destroyed, 0, reason: '$size');
+        expect(
+          tester.state(find.byKey(const Key('checkout-coupon'))),
+          same(coupon),
+          reason: '$size',
+        );
+        expect(
+          tester
+              .widget<TextField>(find.byKey(const Key('checkout-coupon')))
+              .controller!
+              .text,
+          'WELCOME',
+          reason: '$size',
+        );
+      }
+    },
+  );
+
+  testWidgets(
     'given details typed in a desktop window, when the window narrows to a tablet\'s and widens again, then the fields keep what was typed',
     (tester) async {
       await _pump(tester, _view(), size: const Size(1440, 1600));
