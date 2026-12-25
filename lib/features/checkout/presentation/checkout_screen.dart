@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +10,7 @@ import '../../../shared/countries.dart';
 import '../../../shared/language.dart';
 import '../../../shared/leave.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_checkout_repository.dart';
 import '../domain/checkout.dart';
 import 'card_fields.dart';
@@ -291,34 +293,53 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final page = _page;
+    // While there are steps to take, they sit beside the summary; a state that is only its message keeps a column a
+    // form wide, the message first and the summary under it.
+    final steps = page != null && _payable(page);
     return ResponsivePage(
       kind: PageKind.focused,
+      width: steps ? PageWidth.reading : PageWidth.form,
       title: l10n.checkoutTitle,
       actions: const [LanguageSwitch()],
+      aside: steps ? _Summary(key: _summaryKey, page: page) : null,
       children: [
-        const SizedBox(height: 24),
+        const SizedBox(height: BifrostSpace.s24),
         if (_loading)
           const Center(child: CircularProgressIndicator())
         else if (page == null)
           ..._missing(l10n)
-        else ...[
-          _Summary(page: page),
-          const SizedBox(height: 24),
+        else
           ..._body(l10n, page),
-        ],
       ],
     );
   }
 
+  static const _summaryKey = Key('checkout-summary');
+
+  /// Whether the customer still has steps to take: the checkout is open, or its last payment failed, and its seller
+  /// takes payments.
+  static bool _payable(CheckoutPage page) =>
+      (page.state == CheckoutStatus.open ||
+          page.state == CheckoutStatus.failed) &&
+      !page.sellerSuspended;
+
+  /// The summary under a state's message: what the checkout was for.
+  List<Widget> _receipt(CheckoutPage page) => [
+    const SizedBox(height: BifrostSpace.s24),
+    _Summary(key: _summaryKey, page: page),
+  ];
+
   List<Widget> _missing(AppLocalizations l10n) => [
-    Text(
-      _problem == CheckoutProblem.notFound
+    Notice(
+      message: _problem == CheckoutProblem.notFound
           ? l10n.checkoutNotFound
           : l10n.checkoutUnreachable,
     ),
     if (_problem != CheckoutProblem.notFound) ...[
-      const SizedBox(height: 16),
-      FilledButton(onPressed: _load, child: Text(l10n.checkoutTryAgain)),
+      const SizedBox(height: BifrostSpace.s24),
+      _Primary(
+        FilledButton(onPressed: _load, child: Text(l10n.checkoutTryAgain)),
+      ),
     ],
   ];
 
@@ -326,53 +347,60 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     switch (page.state) {
       case CheckoutStatus.paid:
         return [
-          Text(l10n.checkoutPaid, key: const Key('checkout-paid')),
-          const SizedBox(height: 16),
-          FilledButton(
-            onPressed: _returnToApp,
-            child: Text(l10n.checkoutBackToApp),
+          Notice(
+            key: const Key('checkout-paid'),
+            message: l10n.checkoutPaid,
+            tone: BifrostTone.success,
+          ),
+          ..._receipt(page),
+          const SizedBox(height: BifrostSpace.s24),
+          _Primary(
+            FilledButton(
+              onPressed: _returnToApp,
+              child: Text(l10n.checkoutBackToApp),
+            ),
           ),
         ];
       case CheckoutStatus.expired:
-        return [Text(l10n.checkoutExpired)];
+        return [Notice(message: l10n.checkoutExpired), ..._receipt(page)];
       case CheckoutStatus.canceled:
-        return [Text(l10n.checkoutCanceled)];
+        return [Notice(message: l10n.checkoutCanceled), ..._receipt(page)];
       case CheckoutStatus.processing:
         return [
-          Row(
-            children: [
-              const SizedBox.square(
-                dimension: 20,
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              const SizedBox(width: 12),
-              Text(l10n.checkoutProcessing),
-            ],
+          Notice(
+            message: l10n.checkoutProcessing,
+            tone: BifrostTone.neutral,
+            busy: true,
           ),
+          ..._receipt(page),
         ];
       case CheckoutStatus.open || CheckoutStatus.failed:
         break;
     }
 
     if (page.sellerSuspended) {
-      return [Text(l10n.checkoutSellerSuspended), ..._leaveButton(l10n)];
+      return [
+        Notice(message: l10n.checkoutSellerSuspended),
+        ..._receipt(page),
+        ..._leaveButton(l10n),
+      ];
     }
 
     return [
       if (_message(l10n) case final message?) ...[
-        _Notice(message: message),
-        const SizedBox(height: 16),
+        Notice(key: const Key('checkout-notice'), message: message),
+        const SizedBox(height: BifrostSpace.s24),
       ],
       ..._details(l10n, page),
       if (!_editingDetails && page.currency != null && page.emailCodeSent) ...[
-        const SizedBox(height: 24),
+        const SizedBox(height: BifrostSpace.s32),
         ..._emailCode(l10n, page),
       ] else if (!_editingDetails && page.currency != null) ...[
         if (page.couponCodesAllowed) ...[
-          const SizedBox(height: 24),
+          const SizedBox(height: BifrostSpace.s32),
           ..._couponField(l10n, page),
         ],
-        const SizedBox(height: 24),
+        const SizedBox(height: BifrostSpace.s32),
         ..._payment(l10n, page),
       ],
       ..._leaveButton(l10n),
@@ -408,13 +436,27 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   List<Widget> _details(AppLocalizations l10n, CheckoutPage page) {
     final language = Localizations.localeOf(context).languageCode;
+    final heading = Text(
+      l10n.checkoutDetailsTitle,
+      style: Theme.of(context).textTheme.titleMedium,
+    );
     if (!_editingDetails) {
       return [
-        Text(
-          l10n.checkoutDetailsTitle,
-          style: Theme.of(context).textTheme.titleMedium,
+        // The heading and the way to change what it sums up, on one line.
+        Row(
+          children: [
+            Expanded(child: heading),
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => setState(() {
+                      _dropCard();
+                      _editingDetails = true;
+                    }),
+              child: Text(l10n.checkoutChangeDetails),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
         Text(
           [
             page.customerName,
@@ -422,15 +464,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             if (page.billingCountry case final country?)
               countryName(country, language),
           ].whereType<String>().join(' · '),
-        ),
-        TextButton(
-          onPressed: _busy
-              ? null
-              : () => setState(() {
-                  _dropCard();
-                  _editingDetails = true;
-                }),
-          child: Text(l10n.checkoutChangeDetails),
+          style: TextStyle(color: BifrostColors.of(context).muted),
         ),
       ];
     }
@@ -439,11 +473,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         _invalid.contains(field) ? message : null;
 
     return [
-      Text(
-        l10n.checkoutDetailsTitle,
-        style: Theme.of(context).textTheme.titleMedium,
-      ),
-      const SizedBox(height: 8),
+      heading,
+      const SizedBox(height: BifrostSpace.s16),
       // FR-CK-38: an email the app gave is shown, never changed here.
       TextField(
         key: const Key('checkout-email'),
@@ -457,7 +488,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           errorText: error(CheckoutField.email, l10n.checkoutEmailInvalid),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: BifrostSpace.s16),
       TextField(
         key: const Key('checkout-name'),
         controller: _name,
@@ -467,7 +498,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           errorText: error(CheckoutField.name, l10n.checkoutNameInvalid),
         ),
       ),
-      const SizedBox(height: 12),
+      const SizedBox(height: BifrostSpace.s16),
       DropdownButtonFormField<String>(
         key: const Key('checkout-country'),
         initialValue: _country,
@@ -484,7 +515,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         onChanged: (code) => setState(() => _country = code),
       ),
       if (_country == 'BR') ...[
-        const SizedBox(height: 12),
+        const SizedBox(height: BifrostSpace.s16),
         TextField(
           key: const Key('checkout-tax-number'),
           controller: _taxNumber,
@@ -502,11 +533,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           ),
         ),
       ],
-      const SizedBox(height: 16),
-      FilledButton(
-        key: const Key('checkout-continue'),
-        onPressed: _busy ? null : _saveDetails,
-        child: Text(l10n.checkoutContinue),
+      const SizedBox(height: BifrostSpace.s24),
+      _Primary(
+        FilledButton(
+          key: const Key('checkout-continue'),
+          onPressed: _busy ? null : _saveDetails,
+          child: Text(l10n.checkoutContinue),
+        ),
       ),
     ];
   }
@@ -514,7 +547,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
   /// AF-18 (FR-CK-38): the code sent to the email, before the payment can join that customer.
   List<Widget> _emailCode(AppLocalizations l10n, CheckoutPage page) => [
     Text(l10n.checkoutCodeSent(page.email ?? '')),
-    const SizedBox(height: 12),
+    const SizedBox(height: BifrostSpace.s16),
     TextField(
       key: const Key('checkout-email-code'),
       controller: _code,
@@ -524,21 +557,21 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       decoration: InputDecoration(labelText: l10n.checkoutCode),
       onSubmitted: (_) => _busy ? null : _confirmCode(),
     ),
-    const SizedBox(height: 8),
-    Row(
-      children: [
-        FilledButton(
-          key: const Key('checkout-confirm-code'),
-          onPressed: _busy ? null : _confirmCode,
-          child: Text(l10n.checkoutConfirmCode),
-        ),
-        const SizedBox(width: 12),
-        TextButton(
-          key: const Key('checkout-new-code'),
-          onPressed: _busy ? null : _saveDetails,
-          child: Text(l10n.checkoutNewCode),
-        ),
-      ],
+    const SizedBox(height: BifrostSpace.s8),
+    _Primary(
+      FilledButton(
+        key: const Key('checkout-confirm-code'),
+        onPressed: _busy ? null : _confirmCode,
+        child: Text(l10n.checkoutConfirmCode),
+      ),
+    ),
+    const SizedBox(height: BifrostSpace.s8),
+    Center(
+      child: TextButton(
+        key: const Key('checkout-new-code'),
+        onPressed: _busy ? null : _saveDetails,
+        child: Text(l10n.checkoutNewCode),
+      ),
     ),
   ];
 
@@ -562,7 +595,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
               decoration: InputDecoration(labelText: l10n.checkoutCoupon),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: BifrostSpace.s12),
           OutlinedButton(
             onPressed: _busy ? null : _applyCoupon,
             child: Text(l10n.checkoutApplyCoupon),
@@ -578,9 +611,11 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
     if (!page.isPlan && total == 0) {
       return [
-        FilledButton(
-          onPressed: _busy ? null : _pay,
-          child: Text(l10n.checkoutGetFree),
+        _Primary(
+          FilledButton(
+            onPressed: _busy ? null : _pay,
+            child: Text(l10n.checkoutGetFree),
+          ),
         ),
       ];
     }
@@ -594,11 +629,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final (entry, fields) = (_entry, _fields);
     if (entry == null || fields == null) {
       return [
-        FilledButton.icon(
-          key: const Key('checkout-pay-by-card'),
-          onPressed: _busy ? null : _prepareCard,
-          icon: const Icon(Icons.credit_card),
-          label: Text(l10n.checkoutPayByCard),
+        _Primary(
+          FilledButton.icon(
+            key: const Key('checkout-pay-by-card'),
+            onPressed: _busy ? null : _prepareCard,
+            icon: const Icon(Icons.credit_card),
+            label: Text(l10n.checkoutPayByCard),
+          ),
         ),
       ];
     }
@@ -607,39 +644,59 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return [
       KeyedSubtree(key: ObjectKey(fields), child: fields.view(entry, language)),
       if (saving && (page.trialDays ?? 0) > 0) ...[
-        const SizedBox(height: 8),
-        Text(l10n.checkoutTrialNote),
+        const SizedBox(height: BifrostSpace.s8),
+        Text(
+          l10n.checkoutTrialNote,
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: BifrostColors.of(context).muted),
+        ),
       ],
-      const SizedBox(height: 16),
-      FilledButton(
-        key: const Key('checkout-pay'),
-        onPressed: _busy ? null : _pay,
-        child: Text(
-          !saving
-              ? l10n.checkoutPay(
-                  formatMoney(entry.amount, entry.currency, language),
-                )
-              : (page.trialDays ?? 0) > 0
-              ? l10n.checkoutStartTrial
-              : l10n.checkoutSaveCard,
+      const SizedBox(height: BifrostSpace.s24),
+      _Primary(
+        FilledButton(
+          key: const Key('checkout-pay'),
+          onPressed: _busy ? null : _pay,
+          child: Text(
+            !saving
+                ? l10n.checkoutPay(
+                    formatMoney(entry.amount, entry.currency, language),
+                  )
+                : (page.trialDays ?? 0) > 0
+                ? l10n.checkoutStartTrial
+                : l10n.checkoutSaveCard,
+          ),
         ),
       ),
     ];
   }
 
   List<Widget> _leaveButton(AppLocalizations l10n) => [
-    const SizedBox(height: 24),
-    TextButton(
-      key: const Key('checkout-leave'),
-      onPressed: _leave,
-      child: Text(l10n.checkoutLeave),
+    const SizedBox(height: BifrostSpace.s16),
+    Center(
+      child: TextButton(
+        key: const Key('checkout-leave'),
+        onPressed: _leave,
+        child: Text(l10n.checkoutLeave),
+      ),
     ),
   ];
 }
 
-/// The product, the price, the quantity, the discount and the total (FR-CK-06).
+/// A step's primary button, across its column.
+class _Primary extends StatelessWidget {
+  const _Primary(this.button);
+
+  final Widget button;
+
+  @override
+  Widget build(BuildContext context) =>
+      SizedBox(width: double.infinity, child: button);
+}
+
+/// The seller, the product, the price, the trial, the quantity, the discount and the total (FR-CK-06), on a card:
+/// what the customer pays for, the total its last and strongest line.
 class _Summary extends StatelessWidget {
-  const _Summary({required this.page});
+  const _Summary({required this.page, super.key});
 
   final CheckoutPage page;
 
@@ -647,7 +704,8 @@ class _Summary extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final language = Localizations.localeOf(context).languageCode;
-    final theme = Theme.of(context);
+    final text = Theme.of(context).textTheme;
+    final muted = BifrostColors.of(context).muted;
     final currency = page.currency;
 
     String money(int amount, String currency) =>
@@ -663,27 +721,43 @@ class _Summary extends StatelessWidget {
 
     return Card(
       child: Padding(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(BifrostSpace.s24),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(page.productName, style: theme.textTheme.titleLarge),
-            Text(l10n.checkoutSoldBy(page.sellerName)),
+            Text(
+              l10n.checkoutSoldBy(page.sellerName),
+              style: text.labelSmall?.copyWith(color: muted),
+            ),
+            const SizedBox(height: BifrostSpace.s4),
+            Text(page.productName, style: text.headlineMedium),
             if (page.productDescription case final description?) ...[
-              const SizedBox(height: 8),
-              Text(description),
+              const SizedBox(height: BifrostSpace.s4),
+              Text(description, style: TextStyle(color: muted)),
             ],
-            const SizedBox(height: 12),
+            const SizedBox(height: BifrostSpace.s12),
             Text(switch (page.interval) {
               'Monthly' => l10n.checkoutMonthly(price),
               'Yearly' => l10n.checkoutYearly(price),
               _ => price,
             }),
-            if ((page.trialDays ?? 0) > 0)
-              Text(l10n.checkoutTrial(page.trialDays!)),
-            if (page.quantity > 1) Text(l10n.checkoutQuantity(page.quantity)),
+            if ((page.trialDays ?? 0) > 0) ...[
+              const SizedBox(height: BifrostSpace.s12),
+              BifrostStatusPill(
+                label: l10n.checkoutTrial(page.trialDays!),
+                tone: BifrostTone.success,
+                icon: Icons.redeem_outlined,
+              ),
+            ],
+            if (page.quantity > 1) ...[
+              const SizedBox(height: BifrostSpace.s8),
+              Text(
+                l10n.checkoutQuantity(page.quantity),
+                style: TextStyle(color: muted),
+              ),
+            ],
             if (currency != null) ...[
-              const Divider(height: 24),
+              const SizedBox(height: BifrostSpace.s8),
               if ((page.discount ?? 0) > 0) ...[
                 _Line(
                   l10n.checkoutSubtotal,
@@ -694,6 +768,7 @@ class _Summary extends StatelessWidget {
                   '-${money(page.discount!, currency)}',
                 ),
               ],
+              const Divider(height: BifrostSpace.s24),
               _Line(
                 l10n.checkoutTotal,
                 money(page.total ?? 0, currency),
@@ -708,6 +783,7 @@ class _Summary extends StatelessWidget {
   }
 }
 
+/// A line of the summary: muted, or the total, its value in the headline size.
 class _Line extends StatelessWidget {
   const _Line(this.label, this.value, {this.strong = false, super.key});
 
@@ -717,35 +793,21 @@ class _Line extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final style = strong
-        ? Theme.of(context).textTheme.titleMedium
-        : Theme.of(context).textTheme.bodyMedium;
-    return Row(
-      children: [
-        Expanded(child: Text(label, style: style)),
-        Text(value, style: style),
-      ],
-    );
-  }
-}
-
-class _Notice extends StatelessWidget {
-  const _Notice({required this.message});
-
-  final String message;
-
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      key: const Key('checkout-notice'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(8),
+    final text = Theme.of(context).textTheme;
+    final muted = TextStyle(color: BifrostColors.of(context).muted);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: BifrostSpace.s4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Expanded(
+            child: Text(label, style: strong ? text.titleMedium : muted),
+          ),
+          const SizedBox(width: BifrostSpace.s16),
+          Text(value, style: strong ? text.headlineMedium : muted),
+        ],
       ),
-      child: Text(message, style: TextStyle(color: scheme.onErrorContainer)),
     );
   }
 }

@@ -34,6 +34,11 @@ const double _glyphMargin = (BifrostSizes.minTarget - 24) / 2;
 /// button the frame adds: when the title and they do not fit the toolbar, the [LanguageSwitch], or else the widest of
 /// them, moves to a row of its own at the top of the content; on a focused page the language switch has a row of its
 /// own when the top row has no room for it.
+///
+/// [aside], on a focused page only, is what the content is about, such as the checkout's summary: from expanded windows
+/// up a second column at the panel's end, top-aligned with the title, beside a content column at most
+/// [BifrostSizes.formMax] wide (the page is [PageWidth.reading] wide then, whatever [width] says); in narrower windows
+/// it comes first, under the title and above the content, as wide as it.
 class ResponsivePage extends StatelessWidget {
   const ResponsivePage({
     required this.children,
@@ -41,13 +46,18 @@ class ResponsivePage extends StatelessWidget {
     this.actions = const [],
     this.kind = PageKind.workspace,
     this.width = PageWidth.reading,
+    this.aside,
     super.key,
-  });
+  }) : assert(
+         aside == null || kind == PageKind.focused,
+         'Only a focused page has an aside.',
+       );
 
   final List<Widget> children;
   final String? title;
   final List<Widget> actions;
   final PageKind kind;
+  final Widget? aside;
 
   /// The cap of the content column. A focused page is a form wide whatever it says, and grows to it from expanded
   /// windows up.
@@ -305,10 +315,43 @@ class _FocusedPage extends StatelessWidget {
     final inset = bifrostPageInset(windowClass);
     final ends = compact ? BifrostSpace.s16 : BifrostSpace.s24;
     final colors = BifrostColors.of(context);
-    final title = page.title;
-    final column = wide
+    final aside = page.aside;
+    final split = wide && aside != null;
+    final column = split
+        ? PageWidth.reading.maxWidth
+        : wide
         ? page.width.maxWidth
         : math.min(page.width.maxWidth, BifrostSizes.formMax);
+    final title = switch (page.title) {
+      // A heading for assistive technology, as a toolbar's title is.
+      final title? => Semantics(
+        header: true,
+        child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+      ),
+      null => null,
+    };
+    final Widget content;
+    if (split) {
+      content = _Split(
+        main: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [?title, ...page.children],
+        ),
+        aside: aside,
+      );
+    } else {
+      content = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ?title,
+          if (aside != null) ...[
+            if (title != null) const SizedBox(height: BifrostSpace.s24),
+            SizedBox(width: double.infinity, child: aside),
+          ],
+          ...page.children,
+        ],
+      );
+    }
 
     return BifrostWindowClassScope(
       windowClass: windowClass,
@@ -352,19 +395,7 @@ class _FocusedPage extends StatelessWidget {
                         padding: compact
                             ? EdgeInsets.fromLTRB(inset, 0, inset, ends)
                             : EdgeInsets.all(inset),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            if (title != null)
-                              Text(
-                                title,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium,
-                              ),
-                            ...page.children,
-                          ],
-                        ),
+                        child: content,
                       ),
                     ),
                   ],
@@ -376,6 +407,39 @@ class _FocusedPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A focused page's two columns: [main] at the start, at most [BifrostSizes.formMax] wide, and [aside] at the end, at
+/// least [BifrostSizes.sidebar] wide, taking what the main column leaves; both from the top, [_gap] apart.
+class _Split extends StatelessWidget {
+  const _Split({required this.main, required this.aside});
+
+  final Widget main;
+  final Widget aside;
+
+  /// Between the columns: the panel's inset from expanded windows up, so the gutter matches the margins.
+  static const double _gap = BifrostSizes.pageInsetExpanded;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final mainWidth = math.max(
+        0.0,
+        math.min(
+          BifrostSizes.formMax,
+          constraints.maxWidth - _gap - BifrostSizes.sidebar,
+        ),
+      );
+      return Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(width: mainWidth, child: main),
+          const SizedBox(width: _gap),
+          Expanded(child: aside),
+        ],
+      );
+    },
+  );
 }
 
 /// Moneta's mark and name, at the start of a focused page's top row.

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/language.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/notice.dart';
 import '../../checkout/domain/checkout.dart';
 import '../../checkout/presentation/card_fields.dart';
 import '../../checkout/presentation/checkout_screen.dart';
@@ -193,93 +195,124 @@ class _BillScreenState extends ConsumerState<BillScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final page = _page;
+    // While it can be paid, paying sits beside the bill; a state that is only its message keeps a column a form wide,
+    // the message first and the bill under it.
+    final payable =
+        page != null &&
+        page.state != 'Paid' &&
+        page.state != 'Void' &&
+        !_processing &&
+        page.payable;
     return ResponsivePage(
       kind: PageKind.focused,
+      width: payable ? PageWidth.reading : PageWidth.form,
       title: l10n.billPageTitle,
       actions: const [LanguageSwitch()],
+      aside: payable ? _Summary(key: _summaryKey, page: page) : null,
       children: [
-        const SizedBox(height: 24),
+        const SizedBox(height: BifrostSpace.s24),
         if (_loading)
           const Center(child: CircularProgressIndicator())
         else if (page == null) ...[
-          Text(
-            _problem == BillProblem.notFound
+          Notice(
+            key: const Key('bill-missing'),
+            message: _problem == BillProblem.notFound
                 ? l10n.billPageNotFound
                 : l10n.checkoutUnreachable,
-            key: const Key('bill-missing'),
           ),
           if (_problem != BillProblem.notFound) ...[
-            const SizedBox(height: 16),
-            FilledButton(onPressed: _load, child: Text(l10n.checkoutTryAgain)),
+            const SizedBox(height: BifrostSpace.s24),
+            _Primary(
+              FilledButton(
+                onPressed: _load,
+                child: Text(l10n.checkoutTryAgain),
+              ),
+            ),
           ],
         ] else ...[
-          _Summary(page: page),
-          const SizedBox(height: 24),
           ..._body(l10n, page),
+          if (!payable) ...[
+            const SizedBox(height: BifrostSpace.s24),
+            _Summary(key: _summaryKey, page: page),
+          ],
         ],
       ],
     );
   }
 
+  static const _summaryKey = Key('bill-summary');
+
   List<Widget> _body(AppLocalizations l10n, BillPage page) {
     final language = Localizations.localeOf(context).languageCode;
     switch (page.state) {
       case 'Paid':
-        return [Text(l10n.billPagePaid, key: const Key('bill-paid'))];
+        return [
+          Notice(
+            key: const Key('bill-paid'),
+            message: l10n.billPagePaid,
+            tone: BifrostTone.success,
+          ),
+        ];
       case 'Void':
         return [
-          Text(l10n.billPageNoLongerPayable, key: const Key('bill-void')),
+          Notice(
+            key: const Key('bill-void'),
+            message: l10n.billPageNoLongerPayable,
+          ),
         ];
     }
     if (_processing) {
       return [
-        Row(
+        Notice(
           key: const Key('bill-processing'),
-          children: [
-            const SizedBox.square(
-              dimension: 20,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            ),
-            const SizedBox(width: 12),
-            Text(l10n.checkoutProcessing),
-          ],
+          message: l10n.checkoutProcessing,
+          tone: BifrostTone.neutral,
+          busy: true,
         ),
       ];
     }
     if (!page.payable) {
       return [
-        Text(l10n.billPageNotOverdue, key: const Key('bill-not-overdue')),
+        Notice(
+          key: const Key('bill-not-overdue'),
+          message: l10n.billPageNotOverdue,
+          tone: BifrostTone.info,
+        ),
       ];
     }
 
     final (entry, fields) = (_entry, _fields);
     return [
       if (_message(l10n) case final message?) ...[
-        _Notice(message: message),
-        const SizedBox(height: 16),
+        Notice(key: const Key('bill-notice'), message: message),
+        const SizedBox(height: BifrostSpace.s24),
       ],
       if (entry == null || fields == null) ...[
         if (_problem != BillProblem.cardUnavailable &&
             _problem != BillProblem.cardNotOffered &&
             _problem != BillProblem.sellerCannotTakePayments)
-          FilledButton.icon(
-            key: const Key('bill-pay-by-card'),
-            onPressed: _busy ? null : _prepareCard,
-            icon: const Icon(Icons.credit_card),
-            label: Text(l10n.checkoutPayByCard),
+          _Primary(
+            FilledButton.icon(
+              key: const Key('bill-pay-by-card'),
+              onPressed: _busy ? null : _prepareCard,
+              icon: const Icon(Icons.credit_card),
+              label: Text(l10n.checkoutPayByCard),
+            ),
           ),
       ] else ...[
         KeyedSubtree(
           key: ObjectKey(fields),
           child: fields.view(entry, language),
         ),
-        const SizedBox(height: 16),
-        FilledButton(
-          key: const Key('bill-pay'),
-          onPressed: _busy ? null : _pay,
-          child: Text(
-            l10n.checkoutPay(
-              formatMoney(entry.amount, entry.currency, language),
+        const SizedBox(height: BifrostSpace.s24),
+        _Primary(
+          FilledButton(
+            key: const Key('bill-pay'),
+            onPressed: _busy ? null : _pay,
+            child: Text(
+              l10n.checkoutPay(
+                formatMoney(entry.amount, entry.currency, language),
+              ),
             ),
           ),
         ),
@@ -309,9 +342,10 @@ class _BillScreenState extends ConsumerState<BillScreen> {
   }
 }
 
-/// The seller, what the bill is for, its lines, its total and when it was due.
+/// The seller, what the bill is for, when it was due, its lines and its total, on a card: the total its last and
+/// strongest line.
 class _Summary extends StatelessWidget {
-  const _Summary({required this.page});
+  const _Summary({required this.page, super.key});
 
   final BillPage page;
 
@@ -321,67 +355,86 @@ class _Summary extends StatelessWidget {
     final locale = Localizations.localeOf(context).toString();
     final language = Localizations.localeOf(context).languageCode;
     final text = Theme.of(context).textTheme;
+    final muted = TextStyle(color: BifrostColors.of(context).muted);
     final (start, end) = (page.periodStart, page.periodEnd);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(page.productName, style: text.titleLarge),
-        Text(l10n.checkoutSoldBy(page.sellerName)),
-        if (start != null && end != null)
-          Text(
-            l10n.billPagePeriod(
-              formatDate(start, locale),
-              formatDate(end, locale),
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(BifrostSpace.s24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              l10n.checkoutSoldBy(page.sellerName),
+              style: text.labelSmall?.copyWith(color: muted.color),
             ),
-          ),
-        Text(l10n.customerAreaBillDue(formatDate(page.dueAt, locale))),
-        const SizedBox(height: 16),
-        for (final line in page.lines)
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  line.quantity > 1
-                      ? '${line.description} × ${line.quantity}'
-                      : line.description,
+            const SizedBox(height: BifrostSpace.s4),
+            Text(page.productName, style: text.headlineMedium),
+            const SizedBox(height: BifrostSpace.s4),
+            if (start != null && end != null)
+              Text(
+                l10n.billPagePeriod(
+                  formatDate(start, locale),
+                  formatDate(end, locale),
+                ),
+                style: muted,
+              ),
+            Text(
+              l10n.customerAreaBillDue(formatDate(page.dueAt, locale)),
+              style: muted,
+            ),
+            const SizedBox(height: BifrostSpace.s12),
+            for (final line in page.lines)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: BifrostSpace.s4),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        line.quantity > 1
+                            ? '${line.description} × ${line.quantity}'
+                            : line.description,
+                        style: muted,
+                      ),
+                    ),
+                    const SizedBox(width: BifrostSpace.s16),
+                    Text(
+                      formatMoney(line.amount, page.currency, language),
+                      style: muted,
+                    ),
+                  ],
                 ),
               ),
-              Text(formatMoney(line.amount, page.currency, language)),
-            ],
-          ),
-        const Divider(),
-        Row(
-          children: [
-            Expanded(child: Text(l10n.checkoutTotal, style: text.titleMedium)),
-            Text(
-              formatMoney(page.total, page.currency, language),
-              key: const Key('bill-total'),
-              style: text.titleMedium,
+            const Divider(height: BifrostSpace.s24),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Expanded(
+                  child: Text(l10n.checkoutTotal, style: text.titleMedium),
+                ),
+                const SizedBox(width: BifrostSpace.s16),
+                Text(
+                  formatMoney(page.total, page.currency, language),
+                  key: const Key('bill-total'),
+                  style: text.headlineMedium,
+                ),
+              ],
             ),
           ],
         ),
-      ],
+      ),
     );
   }
 }
 
-class _Notice extends StatelessWidget {
-  const _Notice({required this.message});
+/// A step's primary button, across its column.
+class _Primary extends StatelessWidget {
+  const _Primary(this.button);
 
-  final String message;
+  final Widget button;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Container(
-      key: const Key('bill-notice'),
-      width: double.infinity,
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: scheme.errorContainer,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Text(message, style: TextStyle(color: scheme.onErrorContainer)),
-    );
-  }
+  Widget build(BuildContext context) =>
+      SizedBox(width: double.infinity, child: button);
 }

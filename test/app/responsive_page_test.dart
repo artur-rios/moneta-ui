@@ -81,16 +81,26 @@ Widget _workspace({
   children: const [Text('Body', key: _body)],
 );
 
+const _aside = Key('aside');
+const _column = Key('column');
+
 Widget _focused({
   String? title = 'Checkout',
   List<Widget> actions = const [],
   PageWidth width = PageWidth.form,
+  bool aside = false,
 }) => ResponsivePage(
   kind: PageKind.focused,
   title: title,
   actions: actions,
   width: width,
-  children: const [Text('Body', key: _body)],
+  aside: aside ? const SizedBox(key: _aside, height: 200) : null,
+  children: [
+    const Text('Body', key: _body),
+    // As wide as the content's column.
+    if (aside)
+      const SizedBox(key: _column, width: double.infinity, height: 400),
+  ],
 );
 
 Finder _inAppBar(Finder finder) =>
@@ -438,6 +448,67 @@ void main() {
         expect(find.text('Saved'), findsOneWidget);
       },
     );
+
+    testWidgets(
+      'given a title, when drawn, then assistive technology reads it as the heading',
+      (tester) async {
+        final handle = tester.ensureSemantics();
+        await _pump(tester, const Size(1280, 900), _focused());
+
+        expect(
+          tester.getSemantics(find.text('Checkout')).flagsCollection.isHeader,
+          isTrue,
+        );
+        handle.dispose();
+      },
+    );
+
+    for (final width in const [1440.0, 840.0]) {
+      testWidgets(
+        'given a page with an aside in a window ${width.round()} wide, when drawn, then the aside is beside the content, top-aligned with the title, and the content is at most a form wide',
+        (tester) async {
+          await _pump(tester, Size(width, 900), _focused(aside: true));
+
+          final title = tester.getRect(find.text('Checkout'));
+          final body = tester.getRect(find.byKey(_column));
+          final aside = tester.getRect(find.byKey(_aside));
+          final panel = tester.getRect(find.byType(BifrostPanel));
+          expect(aside.left, greaterThan(body.right));
+          expect(aside.top, title.top);
+          expect(body.left, title.left);
+          expect(body.width, lessThanOrEqualTo(BifrostSizes.formMax));
+          expect(aside.right, panel.right - BifrostSizes.pageInsetExpanded);
+          expect(aside.width, greaterThanOrEqualTo(BifrostSizes.sidebar));
+          expect(panel.width, lessThanOrEqualTo(BifrostSizes.readingMax));
+        },
+      );
+    }
+
+    testWidgets(
+      'given a page with an aside in a wide window, when drawn, then the content is a form wide',
+      (tester) async {
+        await _pump(tester, const Size(1440, 900), _focused(aside: true));
+
+        expect(tester.getSize(find.byKey(_column)).width, BifrostSizes.formMax);
+      },
+    );
+
+    for (final size in const [Size(768, 1024), Size(360, 760)]) {
+      testWidgets(
+        'given a page with an aside in a window ${size.width.round()} wide, when drawn, then the aside is under the title and above the content, as wide as it',
+        (tester) async {
+          await _pump(tester, size, _focused(aside: true));
+
+          final title = tester.getRect(find.text('Checkout'));
+          final body = tester.getRect(find.byKey(_column));
+          final aside = tester.getRect(find.byKey(_aside));
+          expect(aside.top, greaterThan(title.bottom));
+          expect(body.top, greaterThan(aside.bottom));
+          expect(aside.left, body.left);
+          expect(aside.width, body.width);
+        },
+      );
+    }
 
     testWidgets(
       'given a state without a title, when drawn, then the panel starts with the content',
