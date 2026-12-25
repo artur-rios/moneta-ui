@@ -98,6 +98,11 @@ class _WorkspacePageState extends State<_WorkspacePage> {
   final Map<Object, GlobalKey> _keys = {};
   final GlobalKey _themeKey = GlobalKey();
 
+  /// The content, its subtitle and the row of a moved control: Bifrost's shell puts the body straight in its scaffold
+  /// in a compact window and inside a panel from medium up, so without a key of its own a window crossing between the
+  /// two (a phone turned on its side) would build it anew, losing what was typed and where the page was scrolled.
+  final GlobalKey _bodyKey = GlobalKey();
+
   @override
   Widget build(BuildContext context) {
     final page = widget.page;
@@ -160,31 +165,34 @@ class _WorkspacePageState extends State<_WorkspacePage> {
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        // A subtitle is the line directly under the title: the content's gap comes after it.
-        padding: subtitle == null ? insets : insets.copyWith(top: 0),
-        child: PageColumn(
-          width: page.width,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (subtitle != null) ...[
-                Text(
-                  subtitle,
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: BifrostColors.of(context).muted),
-                ),
-                SizedBox(height: insets.top),
+      body: KeyedSubtree(
+        key: _bodyKey,
+        child: SingleChildScrollView(
+          // A subtitle is the line directly under the title: the content's gap comes after it.
+          padding: subtitle == null ? insets : insets.copyWith(top: 0),
+          child: PageColumn(
+            width: page.width,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (subtitle != null) ...[
+                  Text(
+                    subtitle,
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: BifrostColors.of(context).muted),
+                  ),
+                  SizedBox(height: insets.top),
+                ],
+                if (moved >= 0) ...[
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: action(moved),
+                  ),
+                  const SizedBox(height: BifrostSpace.s16),
+                ],
+                ...page.children,
               ],
-              if (moved >= 0) ...[
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: action(moved),
-                ),
-                const SizedBox(height: BifrostSpace.s16),
-              ],
-              ...page.children,
-            ],
+            ),
           ),
         ),
       ),

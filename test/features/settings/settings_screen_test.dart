@@ -43,6 +43,40 @@ Future<void> _save(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'given something typed on a phone, when the phone turns to landscape and back, then the field keeps its state and what was typed',
+    (tester) async {
+      await pumpApp(
+        tester,
+        _api(),
+        at: _page,
+        session: _member(),
+        size: const Size(360, 760),
+      );
+      const field = Key('settings-name');
+      await tester.ensureVisible(find.byKey(field));
+      await tester.enterText(find.byKey(field), 'typed@example.com');
+      final state = tester.state(find.byKey(field));
+      String typed() => tester
+          .widget<EditableText>(
+            find.descendant(
+              of: find.byKey(field),
+              matching: find.byType(EditableText),
+            ),
+          )
+          .controller
+          .text;
+
+      for (final size in const [Size(760, 360), Size(360, 760)]) {
+        tester.view.physicalSize = size;
+        await tester.pumpAndSettle();
+
+        expect(tester.state(find.byKey(field)), same(state), reason: '$size');
+        expect(typed(), 'typed@example.com', reason: '$size');
+      }
+    },
+  );
+
   for (final (width, across) in const [(360.0, true), (1440.0, false)]) {
     testWidgets(
       'given an Owner at $width, when the settings show, then Save ${across ? 'runs across the form' : 'keeps its own width at the form\'s start'}',

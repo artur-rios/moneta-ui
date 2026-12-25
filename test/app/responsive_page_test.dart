@@ -244,6 +244,92 @@ void main() {
     );
 
     testWidgets(
+      'given a field typed in and the page scrolled in a phone window, when the phone turns to landscape and back, then the field keeps its state and its text and the page its place',
+      (tester) async {
+        const field = Key('field');
+        await _pump(
+          tester,
+          const Size(360, 760),
+          const ResponsivePage(
+            title: 'Settings',
+            subtitle: 'Alpha Studio',
+            children: [
+              TextField(key: field),
+              SizedBox(height: 3000),
+            ],
+          ),
+        );
+        await tester.enterText(find.byKey(field), 'typed');
+        final state = tester.state(find.byKey(field));
+        // Typing brings the field into view: the page is scrolled once that is done.
+        await tester.pumpAndSettle();
+        ScrollableState scrollable() => tester.state<ScrollableState>(
+          find
+              .ancestor(
+                of: find.byKey(field),
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        );
+        scrollable().position.jumpTo(200);
+        await tester.pump();
+
+        for (final size in const [Size(760, 360), Size(360, 760)]) {
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+
+          expect(tester.state(find.byKey(field)), same(state), reason: '$size');
+          expect(find.text('typed'), findsOneWidget, reason: '$size');
+          expect(scrollable().position.pixels, 200, reason: '$size');
+          expect(find.text('Alpha Studio'), findsOneWidget, reason: '$size');
+        }
+      },
+    );
+
+    testWidgets(
+      'given a control on its own row in a phone window, when the phone turns to landscape and back, then it keeps its state',
+      (tester) async {
+        await _pump(
+          tester,
+          const Size(360, 760),
+          theme: _realMetricsTheme(),
+          _workspace(
+            title: 'Substituir as credenciais da Pagar.me',
+            actions: [const _Counter()],
+          ),
+        );
+        expect(_inAppBar(find.byType(_Counter)), findsNothing);
+        await tester.tap(find.byType(_Counter));
+        await tester.pump();
+        final state = tester.state(find.byType(_Counter));
+
+        for (final size in const [Size(760, 360), Size(360, 760)]) {
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+
+          expect(tester.state(find.byType(_Counter)), same(state));
+          expect(find.text('Count 1'), findsOneWidget, reason: '$size');
+        }
+      },
+    );
+
+    testWidgets(
+      'given a snack bar shown in a phone window, when the phone turns to landscape, then nothing fails and it shows once',
+      (tester) async {
+        await _pump(tester, const Size(360, 760), _workspace());
+        ScaffoldMessenger.of(tester.element(find.byKey(_body)))
+            .showSnackBar(const SnackBar(content: Text('Saved')));
+        await tester.pumpAndSettle();
+
+        tester.view.physicalSize = const Size(760, 360);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.text('Saved'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
       'given the toolbar has room, when drawn, then the language switch and the other controls stay in it',
       (tester) async {
         await _pump(
