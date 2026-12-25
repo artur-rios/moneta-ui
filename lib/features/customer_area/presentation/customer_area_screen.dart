@@ -229,8 +229,11 @@ class _SubscriptionCard extends ConsumerWidget {
     if (!context.mounted) {
       return;
     }
+    // Two menus and no keyboard, and the title's product name is what says which subscription is edited: a sheet on
+    // a phone, whose title wraps.
     final outcome = await showBifrostDialogRoute<MethodChoice>(
       context: context,
+      size: BifrostDialogSize.confirmation,
       builder: (_) =>
           ChooseMethodsDialog(subscription: subscription, methods: methods),
     );

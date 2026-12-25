@@ -159,9 +159,9 @@ class IntegrationsScreen extends ConsumerWidget {
     ref.invalidate(integrationsProvider(sellerId));
     if (result case IntegrationSaved(:final secret?)) {
       if (context.mounted) {
-        await showBifrostDialogRoute<void>(
+        await showDialog<void>(
           context: context,
-          size: BifrostDialogSize.confirmation,
+          barrierDismissible: false,
           builder: (context) => _SecretDialog(
             title: l10n.apiKeyCreatedTitle,
             notice: l10n.apiKeyShownOnce,
@@ -285,9 +285,9 @@ class IntegrationsScreen extends ConsumerWidget {
     BuildContext context,
     AppLocalizations l10n,
     String secret,
-  ) => showBifrostDialogRoute<void>(
+  ) => showDialog<void>(
     context: context,
-    size: BifrostDialogSize.confirmation,
+    barrierDismissible: false,
     builder: (context) => _SecretDialog(
       title: l10n.endpointSecretTitle,
       notice: l10n.secretShownOnce,
@@ -707,45 +707,45 @@ class _SecretDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Shown once: it closes only through its own button, never by a tap outside, a drag or Escape, as before.
-    return PopScope(
-      canPop: false,
-      child: BifrostDialogLayout(
-        title: title,
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(notice),
-            const SizedBox(height: 12),
-            SelectableText(
-              secret,
-              key: const Key('secret-value'),
-              style: BifrostTextStyles.mono,
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(
-            key: const Key('secret-copy'),
-            onPressed: () {
-              final messenger = ScaffoldMessenger.of(context);
-              unawaited(
-                Clipboard.setData(ClipboardData(text: secret)).then(
-                  (_) =>
-                      messenger.showSnackBar(SnackBar(content: Text(copied))),
-                ),
-              );
-            },
-            child: Text(l10n.copy),
-          ),
-          FilledButton(
-            key: const Key('key-done'),
-            onPressed: () => Navigator.of(context).pop(),
-            child: Text(l10n.apiKeyDone),
+    // A centred dialog in every window, opened with `barrierDismissible: false`: only its own button closes it, never
+    // a tap outside or Escape. Not a bottom sheet on a phone, which a swipe or its drag handle would close, losing the
+    // secret, and behind which the "copied" snack bar would be hidden.
+    return BifrostDialogLayout(
+      windowClass: BifrostWindowClass.medium,
+      size: BifrostDialogSize.confirmation,
+      title: title,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(notice),
+          const SizedBox(height: 12),
+          SelectableText(
+            secret,
+            key: const Key('secret-value'),
+            style: BifrostTextStyles.mono,
           ),
         ],
       ),
+      actions: [
+        TextButton(
+          key: const Key('secret-copy'),
+          onPressed: () {
+            final messenger = ScaffoldMessenger.of(context);
+            unawaited(
+              Clipboard.setData(ClipboardData(text: secret)).then(
+                (_) => messenger.showSnackBar(SnackBar(content: Text(copied))),
+              ),
+            );
+          },
+          child: Text(l10n.copy),
+        ),
+        FilledButton(
+          key: const Key('key-done'),
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l10n.apiKeyDone),
+        ),
+      ],
     );
   }
 }

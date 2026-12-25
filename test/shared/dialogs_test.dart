@@ -1,3 +1,5 @@
+import 'package:bifrost_ui/testing.dart';
+import 'package:flutter/rendering.dart' show RenderParagraph;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -235,7 +237,8 @@ Future<void> _openPayOptions(WidgetTester tester, Size size) async {
   await tester.pumpAndSettle();
 }
 
-const _secret = 'mk_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG';
+const _apiKey = 'mk_abcdefghijklmnopqrstuvwxyz0123456789ABCDEFG';
+const _signingSecret = 'whsec_c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0c2VjcmV0MTI=';
 
 FakeApi _integrationsFake() => _sellerFake()
   ..on(
@@ -267,26 +270,120 @@ FakeApi _integrationsFake() => _sellerFake()
           'lastUsedAt': null,
           'revokedAt': null,
         },
-        'secret': _secret,
+        'secret': _apiKey,
+      }),
+    ),
+  )
+  ..on(
+    'PUT $_sellerApi/integrations/i-1/webhook-endpoint',
+    FakeResponse(
+      201,
+      envelope({
+        'endpoint': {
+          'url': 'https://app.example.com/moneta',
+          'secretSetAt': '2026-12-13T10:00:00Z',
+        },
+        'secret': _signingSecret,
       }),
     ),
   );
 
-Future<void> _createKey(WidgetTester tester, Size size) async {
-  await pumpApp(
-    tester,
-    _integrationsFake(),
-    at: '/sellers/$_seller/integrations',
-    session: _member(),
-    size: size,
-  );
-  final create = find.byKey(const Key('new-key-i-1'));
-  await tester.ensureVisible(create);
-  await tester.tap(create);
+Future<void> _openIntegrations(WidgetTester tester, Size size) => pumpApp(
+  tester,
+  _integrationsFake(),
+  at: '/sellers/$_seller/integrations',
+  session: _member(),
+  size: size,
+);
+
+Future<void> _tapKey(WidgetTester tester, String key) async {
+  final target = find.byKey(Key(key));
+  await tester.ensureVisible(target);
+  await tester.tap(target);
   await tester.pumpAndSettle();
 }
 
+/// The two secrets shown once: how each is reached, its title, the secret and what the copy button says.
+final _shownOnce =
+    <
+      (
+        String,
+        Future<void> Function(WidgetTester tester),
+        String,
+        String,
+        String,
+      )
+    >[
+      (
+        'a new API key',
+        (tester) => _tapKey(tester, 'new-key-i-1'),
+        'Your new API key',
+        _apiKey,
+        'API key copied.',
+      ),
+      (
+        "a new endpoint's signing secret",
+        (tester) async {
+          await _tapKey(tester, 'set-endpoint-i-1');
+          await tester.enterText(
+            find.byKey(const Key('endpoint-url')),
+            'https://app.example.com/moneta',
+          );
+          await _tapKey(tester, 'endpoint-save');
+        },
+        'Your signing secret',
+        _signingSecret,
+        'Signing secret copied.',
+      ),
+    ];
+
+/// The dialog's own surface, not the full-window box its route lays it out in.
+Rect _dialogRect(WidgetTester tester) => tester.getRect(
+  find
+      .descendant(of: find.byType(AlertDialog), matching: find.byType(Material))
+      .first,
+);
+
+/// A member known by a long address only, as Heimdall can leave one: the role dialog's title carries it.
+const _longEmail = 'ada.lovelace.analytical.engines@example-mail.com';
+
+/// The team with that member; [roles] records the roles asked for.
+({FakeApi api, List<Object?> roles}) _longEmailTeamFake() {
+  final roles = <Object?>[];
+  Map<String, Object?> ada(String role) => {
+    'id': 'm-Ada',
+    'identityId': 'i-Ada',
+    'name': null,
+    'email': _longEmail,
+    'role': role,
+    'joinedAt': testNow.toIso8601String(),
+  };
+  final api = _sellerFake()
+    ..route(
+      'GET $_sellerApi/members',
+      (_) => FakeResponse(
+        200,
+        envelope({
+          'members': [
+            _person('Olga', 'Owner'),
+            ada(roles.isEmpty ? 'Viewer' : roles.last! as String),
+          ],
+          'invitations': <Object?>[],
+        }),
+      ),
+    )
+    ..route('PUT $_sellerApi/members/m-Ada/role', (request) {
+      final role = (request.body! as Map)['role'];
+      roles.add(role);
+      return FakeResponse(200, envelope(ada(role! as String)));
+    });
+  return (api: api, roles: roles);
+}
+
 void main() {
+  // The app's own typefaces, so that a title is measured as the app draws it.
+  setUpAll(loadBifrostFonts);
+
   group('a confirmation: removing a member', () {
     testWidgets(
       'given a phone, when an Owner asks to remove a member, then a bottom sheet asks with the same texts and buttons, and confirming removes them',
@@ -466,6 +563,8 @@ void main() {
 
           expect(tester.takeException(), isNull);
           expect(find.byKey(const Key('product-save')), findsOneWidget);
+          // The form keeps the kind it opened with: still full screen, even 1280 wide.
+          expect(find.byType(AlertDialog), findsNothing);
           expect(
             tester
                 .widget<EditableText>(
@@ -558,40 +657,117 @@ void main() {
     );
   });
 
-  group('a dialog that must be answered: a new API key, shown once', () {
+  group('a pick-one list: changing a role', () {
     testWidgets(
-      'given a phone, when the key is shown, then it is a bottom sheet that neither a tap outside nor a drag closes',
+      "given a phone and a member known by a long address, when an Owner changes their role, then a bottom sheet shows the whole title, and saving sends the role",
       (tester) async {
-        await _createKey(tester, _phone);
+        final team = _longEmailTeamFake();
+        await pumpApp(
+          tester,
+          team.api,
+          at: '/sellers/$_seller/members',
+          session: _member(),
+          size: _phone,
+        );
+        final actions = find.byKey(const Key('member-actions-m-Ada'));
+        await tester.ensureVisible(actions);
+        await tester.tap(actions);
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Change role'));
+        await tester.pumpAndSettle();
 
         expect(find.byType(AlertDialog), findsNothing);
-        expect(find.byType(BottomSheet), findsOneWidget);
-        await tester.tapAt(const Offset(180, 40));
+        final sheet = find.byType(BottomSheet);
+        expect(sheet, findsOneWidget);
+        final title = find.descendant(
+          of: sheet,
+          matching: find.text("Change $_longEmail's role"),
+        );
+        expect(title, findsOneWidget);
+        expect(
+          tester.renderObject<RenderParagraph>(title).didExceedMaxLines,
+          isFalse,
+        );
+        for (final role in ['Owner', 'Admin', 'Viewer']) {
+          expect(find.byKey(Key('member-role-$role')), findsOneWidget);
+        }
+        await tester.tap(find.byKey(const Key('member-role-Admin')));
         await tester.pumpAndSettle();
-        expect(find.text(_secret), findsOneWidget);
-        await tester.drag(find.byType(BottomSheet), const Offset(0, 600));
+        await tester.tap(find.widgetWithText(FilledButton, 'Save'));
         await tester.pumpAndSettle();
-        expect(find.text(_secret), findsOneWidget);
 
-        await tester.tap(find.byKey(const Key('key-done')));
-        await tester.pumpAndSettle();
-        expect(find.text(_secret), findsNothing);
-      },
-    );
-
-    testWidgets(
-      'given a desktop, when the key is shown, then it is a dialog a tap outside does not close',
-      (tester) async {
-        await _createKey(tester, _desktop);
-
-        expect(find.byType(AlertDialog), findsOneWidget);
-        await tester.tapAt(const Offset(10, 10));
-        await tester.pumpAndSettle();
-        expect(find.text(_secret), findsOneWidget);
-        await tester.sendKeyEvent(LogicalKeyboardKey.escape);
-        await tester.pumpAndSettle();
-        expect(find.text(_secret), findsOneWidget);
+        expect(team.roles, ['Admin']);
+        expect(sheet, findsNothing);
       },
     );
   });
+
+  // Shown once, so not adapted to a phone: a centred dialog that only its own button closes, in every window.
+  for (final (what, show, title, secret, copied) in _shownOnce) {
+    for (final (window, size) in [
+      ('a phone', _phone),
+      ('a desktop', _desktop),
+    ]) {
+      testWidgets(
+        'given $window, when $what is shown, then it is a dialog that neither a tap outside, a drag, a fling nor Escape closes, and its own button does',
+        (tester) async {
+          await _openIntegrations(tester, size);
+          await show(tester);
+
+          expect(find.byType(AlertDialog), findsOneWidget);
+          expect(find.byType(BottomSheet), findsNothing);
+          await tester.tapAt(const Offset(4, 4));
+          await tester.pumpAndSettle();
+          expect(find.text(secret), findsOneWidget);
+          await tester.drag(find.text(title), const Offset(0, 600));
+          await tester.pumpAndSettle();
+          expect(find.text(secret), findsOneWidget);
+          await tester.fling(find.text(title), const Offset(0, 400), 3000);
+          await tester.pumpAndSettle();
+          expect(find.text(secret), findsOneWidget);
+          await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+          await tester.pumpAndSettle();
+          expect(find.text(secret), findsOneWidget);
+
+          await tester.tap(find.byKey(const Key('key-done')));
+          await tester.pumpAndSettle();
+          expect(find.text(secret), findsNothing);
+        },
+      );
+
+      testWidgets(
+        'given $window, when $what is copied, then the snack bar that says so is not hidden by the dialog',
+        (tester) async {
+          final copiedTexts = <Object?>[];
+          tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+            SystemChannels.platform,
+            (call) async {
+              if (call.method == 'Clipboard.setData') {
+                copiedTexts.add((call.arguments as Map)['text']);
+              }
+              return null;
+            },
+          );
+          addTearDown(
+            () => tester.binding.defaultBinaryMessenger
+                .setMockMethodCallHandler(SystemChannels.platform, null),
+          );
+          await _openIntegrations(tester, size);
+          await show(tester);
+
+          await tester.tap(find.byKey(const Key('secret-copy')));
+          await tester.pumpAndSettle();
+
+          final snackBar = find.widgetWithText(SnackBar, copied);
+          expect(snackBar, findsOneWidget);
+          expect(
+            tester.getRect(snackBar).overlaps(_dialogRect(tester)),
+            isFalse,
+          );
+          expect(copiedTexts, [secret]);
+          expect(find.text(secret), findsOneWidget);
+        },
+      );
+    }
+  }
 }

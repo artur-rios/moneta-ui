@@ -99,12 +99,14 @@ Future<void> _open(
   WidgetTester tester,
   FakeApi api, {
   Locale locale = const Locale('en', 'US'),
+  Size size = const Size(1280, 1600),
 }) => pumpApp(
   tester,
   api,
   at: _page,
   session: testSession(role: SessionRole.member),
   locale: locale,
+  size: size,
 );
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -140,6 +142,40 @@ void _expectState(String product, String state) {
 /// UC-29 from the seller area: an Owner or Admin cancels a customer's subscription on UC-40's customer page, or undoes
 /// the cancellation.
 void main() {
+  testWidgets(
+    'given a phone, when an Owner cancels a subscription now, then the choice is a full-screen form with the same choices and Immediately is sent',
+    (tester) async {
+      final api = _fake(role: 'Owner')
+        ..on(
+          'POST $_subscriptions/sub-1/cancel',
+          FakeResponse(200, envelope(_answer(state: 'Canceled'))),
+        );
+      await _open(tester, api, size: const Size(360, 760));
+
+      await _tap(tester, 'subscription-cancel-sub-1');
+      expect(find.byType(AlertDialog), findsNothing);
+      final form = find.byType(Dialog);
+      expect(tester.getSize(form), const Size(360, 760));
+      for (final key in [
+        'seller-cancel-at-period-end',
+        'seller-cancel-now',
+        'seller-cancel-keep',
+        'seller-cancel-confirm',
+      ]) {
+        expect(
+          find.descendant(of: form, matching: find.byKey(Key(key))),
+          findsOneWidget,
+          reason: key,
+        );
+      }
+      await _tap(tester, 'seller-cancel-now');
+      await _tap(tester, 'seller-cancel-confirm');
+
+      expect(form, findsNothing);
+      expect(_posts(api).single.body, {'timing': 'Immediately'});
+    },
+  );
+
   testWidgets(
     'given an active subscription, when a member opens the customer, then its state, period end and id show',
     (tester) async {

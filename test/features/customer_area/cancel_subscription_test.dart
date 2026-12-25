@@ -89,12 +89,14 @@ Future<void> _open(
   WidgetTester tester,
   FakeApi api, {
   Locale locale = const Locale('en', 'US'),
+  Size size = const Size(1280, 1600),
 }) => pumpApp(
   tester,
   api,
   at: '/customer-area',
   locale: locale,
   customerStore: MemoryCustomerSessionStore(testCustomerSession()),
+  size: size,
 );
 
 Future<void> _tap(WidgetTester tester, String key) async {
@@ -106,6 +108,51 @@ Future<void> _tap(WidgetTester tester, String key) async {
 
 /// UC-29: the customer cancels a subscription from the customer area, or undoes the cancellation.
 void main() {
+  group('on a phone', () {
+    for (final (key, timing) in [
+      ('customer-cancel-keep', null),
+      ('customer-cancel-at-period-end', 'AtPeriodEnd'),
+      ('customer-cancel-now', 'Immediately'),
+    ]) {
+      testWidgets(
+        'given an active subscription, when the customer answers $key, then the three answers are a bottom sheet and that one is taken',
+        (tester) async {
+          final api = _api()
+            ..on(
+              'POST /api/customer-area/subscriptions/s-1/cancel',
+              FakeResponse(200, envelope(_answer(cancelAtPeriodEnd: true))),
+            );
+          await _open(tester, api, size: const Size(360, 760));
+
+          await _tap(tester, 'customer-subscription-cancel-s-1');
+          expect(find.byType(AlertDialog), findsNothing);
+          final sheet = find.byType(BottomSheet);
+          expect(sheet, findsOneWidget);
+          for (final answer in [
+            'customer-cancel-keep',
+            'customer-cancel-at-period-end',
+            'customer-cancel-now',
+          ]) {
+            expect(
+              find.descendant(of: sheet, matching: find.byKey(Key(answer))),
+              findsOneWidget,
+              reason: answer,
+            );
+          }
+          await _tap(tester, key);
+
+          expect(sheet, findsNothing);
+          final posts = api.requests.where((r) => r.method == 'POST');
+          if (timing == null) {
+            expect(posts, isEmpty);
+          } else {
+            expect(posts.single.body, {'timing': timing});
+          }
+        },
+      );
+    }
+  });
+
   testWidgets(
     'given an active subscription, when the customer cancels at the end of the period, then the API is asked and the date is said',
     (tester) async {

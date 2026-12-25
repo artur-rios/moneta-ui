@@ -61,6 +61,7 @@ class _ChooseMethodsDialogState extends ConsumerState<ChooseMethodsDialog> {
     final l10n = AppLocalizations.of(context);
     final choices = _choices;
     return BifrostDialogLayout(
+      size: BifrostDialogSize.confirmation,
       title: l10n.chooseMethodsTitle(widget.subscription.productName),
       content: Column(
         mainAxisSize: MainAxisSize.min,

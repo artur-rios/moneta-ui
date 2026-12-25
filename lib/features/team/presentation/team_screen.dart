@@ -265,10 +265,14 @@ class _TeamList extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     var chosen = member.role;
+    // A short pick-one list with no keyboard, whose title carries a name or an address: a sheet on a phone, whose
+    // title wraps.
     final role = await showBifrostDialogRoute<SellerRole>(
       context: context,
+      size: BifrostDialogSize.confirmation,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) => BifrostDialogLayout(
+          size: BifrostDialogSize.confirmation,
           title: l10n.changeRoleTitle(member.name ?? member.email),
           content: Column(
             mainAxisSize: MainAxisSize.min,
