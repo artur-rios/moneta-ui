@@ -16,10 +16,10 @@ All notable changes to this project are documented here. The format follows
 ### Changed
 
 - The app has a new look, built on the Bifrost design system: light and dark, from a phone to a desktop. Pages sit
-  in a frame with the title on top and, on most of the seller area's pages, the seller's name under it.
+  in a frame with the title on top and, on many of the seller area's pages, the seller's name under it.
 - On the seller's home, the seller switcher and **Sign out** moved to the bar at the top of the page; on the customer
-  area, **Sign out** and the language switch did too. On a narrow phone the language switch may take a row of its own
-  under the bar.
+  area, **Sign out** and the language switch did too. On a narrow phone the seller switcher or the language switch may
+  take a row of its own under the bar.
 - The checkout shows its steps on the left and the summary on the right on a wide window. On a narrower one it is a
   single column with the summary first. Stripe's card fields follow the theme.
 - States are shown as labelled pills with an icon: a subscription's, a bill's, a dispute's, a delivery's, an
