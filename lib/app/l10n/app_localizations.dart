@@ -1917,6 +1917,30 @@ abstract class AppLocalizations {
   /// **'English'**
   String get languageEnglish;
 
+  /// The theme button's tooltip and accessible name; it opens a menu of the three modes.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get themeModeTooltip;
+
+  /// The theme menu's entry that follows the browser's light or dark setting.
+  ///
+  /// In en, this message translates to:
+  /// **'System'**
+  String get themeModeSystem;
+
+  /// The theme menu's entry for the light theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get themeModeLight;
+
+  /// The theme menu's entry for the dark theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get themeModeDark;
+
   /// UC-20: the checkout page's title.
   ///
   /// In en, this message translates to:
