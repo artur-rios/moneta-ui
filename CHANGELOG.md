@@ -6,6 +6,26 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- A theme switch, a button on every page, with **System**, **Light** and **Dark**. The app follows the system's
+  setting until one is chosen, and the browser remembers the choice.
+- Moneta's own logo and web icons (the favicon and the icons for installing the app) replace Flutter's placeholders.
+
+### Changed
+
+- The app has a new look, shared with the owner's other apps through the Bifrost design system: light and dark, from
+  a phone to a desktop, in one typeface. Pages sit in a frame with the title on top and, in the seller area, the
+  seller's name under it.
+- The checkout shows its steps on the left and the summary on the right on a wide window. On a narrower one it is a
+  single column with the summary first. Stripe's card fields follow the theme.
+- States are shown as labelled pills with an icon: a subscription's, a bill's, a dispute's, a delivery's, an
+  invitation's and a seller's. Errors and notices carry an icon too, so none relies on colour alone.
+- On a phone, confirmations open as a sheet from the bottom and forms as a full-screen page. The two dialogs that
+  show a secret once stay centred dialogs that cannot be dismissed by accident.
+- The public home page has the same look and follows the system's light or dark setting.
+- No text, flow or address changed: the card fields are still Stripe's, and the payment steps are the same.
+
 ## [0.4.0] - 2026-12-23
 
 ### Added
