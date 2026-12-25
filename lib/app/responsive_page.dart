@@ -547,8 +547,12 @@ class _FocusedPage extends StatelessWidget {
                         trailing: const ThemeModeButton(),
                       ),
                     ),
+                    // The panel floats in every window, so that its surface is the same at every width and nothing
+                    // under it is built anew when a phone is turned: a surface of another kind would move a payment
+                    // company's frame (a page element of its own) elsewhere in the page. In a compact window it lies
+                    // on the background, its own colour: it reads as edge to edge, its corners unseen and the content
+                    // clear of them by the inset.
                     BifrostPanel(
-                      floating: !compact,
                       child: Padding(
                         padding: compact
                             ? EdgeInsets.fromLTRB(inset, 0, inset, ends)

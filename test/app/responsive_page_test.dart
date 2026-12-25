@@ -877,6 +877,57 @@ void main() {
     );
 
     testWidgets(
+      'given a page in a phone window, when the phone turns to landscape and back, then nothing between the page and its content is built anew',
+      (tester) async {
+        const field = Key('field');
+        await _pump(
+          tester,
+          const Size(360, 760),
+          const ResponsivePage(
+            kind: PageKind.focused,
+            title: 'Checkout',
+            aside: SizedBox(key: _aside, height: 200),
+            children: [TextField(key: field)],
+          ),
+        );
+        await tester.enterText(find.byKey(field), 'typed');
+        final state = tester.state(find.byKey(field));
+        // Every box from the content up to the page's scaffold: one built anew, such as a panel that changes its kind
+        // of surface, would put a payment company's frame (a page element of its own) somewhere else in the page.
+        List<RenderObject> boxes() {
+          final scaffold = tester.renderObject(find.byType(Scaffold));
+          final chain = <RenderObject>[];
+          RenderObject? box = tester.renderObject(find.byKey(field));
+          while (box != null && box != scaffold) {
+            chain.add(box);
+            box = box.parent;
+          }
+          return chain;
+        }
+
+        final before = boxes();
+
+        for (final size in const [
+          Size(760, 360),
+          Size(1440, 900),
+          Size(360, 760),
+        ]) {
+          tester.view.physicalSize = size;
+          await tester.pumpAndSettle();
+
+          expect(tester.state(find.byKey(field)), same(state), reason: '$size');
+          expect(find.text('typed'), findsOneWidget, reason: '$size');
+          final after = boxes();
+          // In two columns the window's class is wider: only what it sets changes, not what holds the content.
+          expect(after.length, before.length, reason: '$size');
+          for (var i = 0; i < before.length; i++) {
+            expect(after[i], same(before[i]), reason: '$size, box $i');
+          }
+        }
+      },
+    );
+
+    testWidgets(
       'given a page with an aside in two columns, when a screen reader goes through it, then it reads the title, then the aside, then the content, as on a phone',
       (tester) async {
         final handle = tester.ensureSemantics();
