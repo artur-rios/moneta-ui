@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_catalogue_repository.dart';
 import '../domain/catalogue.dart';
 
@@ -96,7 +98,7 @@ class ProductPrices extends ConsumerWidget {
   /// UC-17 steps 1 to 3: a new price, or [price]'s terms; a used price can be replaced by a new one (AF-05).
   Future<void> _edit(BuildContext context, WidgetRef ref, Price? price) async {
     final repository = ref.read(catalogueRepositoryProvider);
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _PriceDialog(
         plan: product.plan,
@@ -131,23 +133,22 @@ class ProductPrices extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.archivePriceTitle),
-        content: Text(l10n.archiveProductBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('archive-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.archive),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.archivePriceTitle,
+      content: (context) => Text(l10n.archiveProductBody),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('archive-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.archive),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;
@@ -267,84 +268,79 @@ class _PriceDialogState extends State<_PriceDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.price == null ? l10n.newPrice : l10n.editPrice),
+    return BifrostDialogLayout(
+      title: widget.price == null ? l10n.newPrice : l10n.editPrice,
       content: Form(
         key: _form,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                key: const Key('price-brl'),
-                controller: _brl,
-                decoration: InputDecoration(labelText: l10n.priceAmountBrl),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (value) => _amount(value, l10n, 'BRL'),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              key: const Key('price-brl'),
+              controller: _brl,
+              decoration: InputDecoration(labelText: l10n.priceAmountBrl),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              validator: (value) => _amount(value, l10n, 'BRL'),
+            ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const Key('price-usd'),
+              controller: _usd,
+              decoration: InputDecoration(labelText: l10n.priceAmountUsd),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              validator: (value) => (value ?? '').trim().isEmpty
+                  ? null
+                  : _amount(value, l10n, 'USD'),
+            ),
+            if (widget.plan) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final interval in const ['Monthly', 'Yearly'])
+                    ChoiceChip(
+                      key: Key('price-interval-$interval'),
+                      label: Text(priceIntervalName(l10n, interval)),
+                      selected: _interval == interval,
+                      onSelected: (_) => setState(() => _interval = interval),
+                    ),
+                ],
               ),
               const SizedBox(height: 12),
               TextFormField(
-                key: const Key('price-usd'),
-                controller: _usd,
-                decoration: InputDecoration(labelText: l10n.priceAmountUsd),
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
-                validator: (value) => (value ?? '').trim().isEmpty
-                    ? null
-                    : _amount(value, l10n, 'USD'),
+                key: const Key('price-trial'),
+                controller: _trial,
+                decoration: InputDecoration(labelText: l10n.priceTrialDays),
+                keyboardType: TextInputType.number,
+                validator: (value) {
+                  final text = (value ?? '').trim();
+                  if (text.isEmpty) {
+                    return null;
+                  }
+                  final days = int.tryParse(text);
+                  return days == null || days < 1 || days > 365
+                      ? l10n.priceTrialInvalid
+                      : null;
+                },
               ),
-              if (widget.plan) ...[
-                const SizedBox(height: 12),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final interval in const ['Monthly', 'Yearly'])
-                      ChoiceChip(
-                        key: Key('price-interval-$interval'),
-                        label: Text(priceIntervalName(l10n, interval)),
-                        selected: _interval == interval,
-                        onSelected: (_) => setState(() => _interval = interval),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const Key('price-trial'),
-                  controller: _trial,
-                  decoration: InputDecoration(labelText: l10n.priceTrialDays),
-                  keyboardType: TextInputType.number,
-                  validator: (value) {
-                    final text = (value ?? '').trim();
-                    if (text.isEmpty) {
-                      return null;
-                    }
-                    final days = int.tryParse(text);
-                    return days == null || days < 1 || days > 365
-                        ? l10n.priceTrialInvalid
-                        : null;
-                  },
-                ),
-                SwitchListTile(
-                  key: const Key('price-per-seat'),
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(l10n.pricePerSeat),
-                  value: _perSeat,
-                  onChanged: (value) => setState(() => _perSeat = value),
-                ),
-              ],
-              if (_problem case final problem?) ...[
-                const SizedBox(height: 12),
-                Text(
-                  problem,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
+              SwitchListTile(
+                key: const Key('price-per-seat'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.pricePerSeat),
+                value: _perSeat,
+                onChanged: (value) => setState(() => _perSeat = value),
+              ),
             ],
-          ),
+            if (_problem case final problem?) ...[
+              const SizedBox(height: 12),
+              Notice(message: problem),
+            ],
+          ],
         ),
       ),
       actions: [

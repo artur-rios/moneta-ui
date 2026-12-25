@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_integrations_repository.dart';
 import '../domain/integrations.dart';
 
@@ -129,7 +130,7 @@ class IntegrationsScreen extends ConsumerWidget {
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final repository = ref.read(integrationsRepositoryProvider);
     final unavailable = AppLocalizations.of(context).requestUnavailable;
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _NameDialog(
         save: (name) async => switch (await repository.create(sellerId, name)) {
@@ -158,9 +159,9 @@ class IntegrationsScreen extends ConsumerWidget {
     ref.invalidate(integrationsProvider(sellerId));
     if (result case IntegrationSaved(:final secret?)) {
       if (context.mounted) {
-        await showDialog<void>(
+        await showBifrostDialogRoute<void>(
           context: context,
-          barrierDismissible: false,
+          size: BifrostDialogSize.confirmation,
           builder: (context) => _SecretDialog(
             title: l10n.apiKeyCreatedTitle,
             notice: l10n.apiKeyShownOnce,
@@ -190,7 +191,7 @@ class IntegrationsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(integrationsRepositoryProvider);
     String? secret;
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _EndpointDialog(
         initial: integration.webhookUrl ?? '',
@@ -284,9 +285,9 @@ class IntegrationsScreen extends ConsumerWidget {
     BuildContext context,
     AppLocalizations l10n,
     String secret,
-  ) => showDialog<void>(
+  ) => showBifrostDialogRoute<void>(
     context: context,
-    barrierDismissible: false,
+    size: BifrostDialogSize.confirmation,
     builder: (context) => _SecretDialog(
       title: l10n.endpointSecretTitle,
       notice: l10n.secretShownOnce,
@@ -367,23 +368,22 @@ class IntegrationsScreen extends ConsumerWidget {
     required String action,
     required String confirmKey,
   }) async =>
-      await showDialog<bool>(
+      await showBifrostDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(body),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(AppLocalizations.of(context).cancel),
-            ),
-            FilledButton(
-              key: Key(confirmKey),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(action),
-            ),
-          ],
-        ),
+        size: BifrostDialogSize.confirmation,
+        title: title,
+        content: (context) => Text(body),
+        actions: (context) => [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            key: Key(confirmKey),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ],
       ) ??
       false;
 }
@@ -558,8 +558,8 @@ class _EndpointDialogState extends State<_EndpointDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.setEndpoint),
+    return BifrostDialogLayout(
+      title: l10n.setEndpoint,
       content: Form(
         key: _form,
         child: Column(
@@ -580,10 +580,7 @@ class _EndpointDialogState extends State<_EndpointDialog> {
             ),
             if (_problem case final problem?) ...[
               const SizedBox(height: 12),
-              Text(
-                problem,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              Notice(message: problem),
             ],
           ],
         ),
@@ -650,8 +647,8 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.newIntegration),
+    return BifrostDialogLayout(
+      title: l10n.newIntegration,
       content: Form(
         key: _form,
         child: Column(
@@ -673,10 +670,7 @@ class _NameDialogState extends State<_NameDialog> {
             ),
             if (_problem case final problem?) ...[
               const SizedBox(height: 12),
-              Text(
-                problem,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              Notice(message: problem),
             ],
           ],
         ),
@@ -713,40 +707,45 @@ class _SecretDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(notice),
-          const SizedBox(height: 12),
-          SelectableText(
-            secret,
-            key: const Key('secret-value'),
-            style: BifrostTextStyles.mono,
+    // Shown once: it closes only through its own button, never by a tap outside, a drag or Escape, as before.
+    return PopScope(
+      canPop: false,
+      child: BifrostDialogLayout(
+        title: title,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(notice),
+            const SizedBox(height: 12),
+            SelectableText(
+              secret,
+              key: const Key('secret-value'),
+              style: BifrostTextStyles.mono,
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            key: const Key('secret-copy'),
+            onPressed: () {
+              final messenger = ScaffoldMessenger.of(context);
+              unawaited(
+                Clipboard.setData(ClipboardData(text: secret)).then(
+                  (_) =>
+                      messenger.showSnackBar(SnackBar(content: Text(copied))),
+                ),
+              );
+            },
+            child: Text(l10n.copy),
+          ),
+          FilledButton(
+            key: const Key('key-done'),
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text(l10n.apiKeyDone),
           ),
         ],
       ),
-      actions: [
-        TextButton(
-          key: const Key('secret-copy'),
-          onPressed: () {
-            final messenger = ScaffoldMessenger.of(context);
-            unawaited(
-              Clipboard.setData(ClipboardData(text: secret)).then(
-                (_) => messenger.showSnackBar(SnackBar(content: Text(copied))),
-              ),
-            );
-          },
-          child: Text(l10n.copy),
-        ),
-        FilledButton(
-          key: const Key('key-done'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.apiKeyDone),
-        ),
-      ],
     );
   }
 }

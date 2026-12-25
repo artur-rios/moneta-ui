@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -59,8 +60,8 @@ class _ChooseMethodsDialogState extends ConsumerState<ChooseMethodsDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final choices = _choices;
-    return AlertDialog(
-      title: Text(l10n.chooseMethodsTitle(widget.subscription.productName)),
+    return BifrostDialogLayout(
+      title: l10n.chooseMethodsTitle(widget.subscription.productName),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,

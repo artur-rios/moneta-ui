@@ -260,9 +260,17 @@ FakeApi _sellerFake({String role = 'Owner'}) => FakeApi()
     ),
   );
 
-Map<String, Object?> _customer(String id, String name, {String? reference}) => {
+/// A long address, as some customers have: 48 characters, which a phone's row must show whole.
+const _longEmail = 'ada.lovelace.analytical.engines@example-mail.com';
+
+Map<String, Object?> _customer(
+  String id,
+  String name, {
+  String? reference,
+  String? email,
+}) => {
   'id': id,
-  'email': '${name.toLowerCase().split(' ').first}@example.com',
+  'email': email ?? '${name.toLowerCase().split(' ').first}@example.com',
   'name': name,
   'billingCountry': 'BR',
   'reference': reference,
@@ -303,7 +311,12 @@ FakeApi _customersFake() => _sellerFake()
     FakeResponse(
       200,
       envelope([
-        _customer('c-1', 'Ada Lovelace', reference: 'user-42'),
+        _customer(
+          'c-1',
+          'Ada Lovelace',
+          reference: 'user-42',
+          email: _longEmail,
+        ),
         _customer('c-2', 'Grace Hopper'),
         _customer('c-3', 'Alan Turing', reference: 'user-77'),
         _customer('c-4', 'Margaret Hamilton'),
@@ -316,7 +329,12 @@ FakeApi _customersFake() => _sellerFake()
     FakeResponse(
       200,
       envelope({
-        ..._customer('c-1', 'Ada Lovelace', reference: 'user-42'),
+        ..._customer(
+          'c-1',
+          'Ada Lovelace',
+          reference: 'user-42',
+          email: _longEmail,
+        ),
         'taxNumber': '12345678909',
         'subscriptions': [
           {
@@ -433,7 +451,8 @@ FakeApi _integrationsFake() => _sellerFake()
               },
             ],
             'webhookEndpoint': {
-              'url': 'https://heimdall.example.com/webhooks/moneta',
+              // A long address, as a real endpoint's path can be.
+              'url': 'https://heimdall.example.com/webhooks/moneta/production/events/v2',
               'secretSetAt': '2026-12-01T10:00:00Z',
             },
           },
@@ -467,7 +486,11 @@ FakeApi _teamFake() => _sellerFake()
         'members': [
           _person('Olga', 'olga@example.com', 'Owner'),
           _person('Vera', 'vera@example.com', 'Viewer'),
-          _person('Mario', 'mario@example.com', 'Admin'),
+          _person(
+            'Mario',
+            'mario.rossi.accounts-payable@alphastudio.example',
+            'Admin',
+          ),
         ],
         'invitations': [
           {
@@ -1069,7 +1092,7 @@ FakeApi _platformSellersFake() => FakeApi()
     ),
   );
 
-/// Six more of the seller's pages and the two platform pages, in the harness's extra set.
+/// Six more of the seller's pages, the two platform pages and the product form, in the harness's extra set.
 final List<Screen> extraScreens = <Screen>[
   Screen(
     'settings',
@@ -1118,5 +1141,13 @@ final List<Screen> extraScreens = <Screen>[
     _platformSellersFake,
     at: '/platform/sellers',
     session: testSession(),
+  ),
+  // A form dialog: full screen on a phone, a dialog from a medium window up.
+  Screen(
+    'product-dialog',
+    _catalogueFake,
+    at: '/sellers/$_seller/catalogue',
+    session: _member(),
+    act: (tester) => _tap(tester, find.byKey(const Key('new-product'))),
   ),
 ];

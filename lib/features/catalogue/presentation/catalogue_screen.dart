@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_catalogue_repository.dart';
 import '../domain/catalogue.dart';
 import 'product_prices.dart';
@@ -152,7 +153,7 @@ class CatalogueScreen extends ConsumerWidget {
   ) async {
     final repository = ref.read(catalogueRepositoryProvider);
     final unavailable = AppLocalizations.of(context).requestUnavailable;
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _ProductDialog(
         product: product,
@@ -191,23 +192,22 @@ class CatalogueScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.archiveProductTitle(product.name)),
-        content: Text(l10n.archiveProductBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('archive-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.archive),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.archiveProductTitle(product.name),
+      content: (context) => Text(l10n.archiveProductBody),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('archive-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.archive),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;
@@ -288,8 +288,8 @@ class _ProductDialogState extends State<_ProductDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.product == null ? l10n.newProduct : l10n.editProduct),
+    return BifrostDialogLayout(
+      title: widget.product == null ? l10n.newProduct : l10n.editProduct,
       content: Form(
         key: _form,
         child: Column(
@@ -329,10 +329,7 @@ class _ProductDialogState extends State<_ProductDialog> {
             ],
             if (_problem case final problem?) ...[
               const SizedBox(height: 12),
-              Text(
-                problem,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              Notice(message: problem),
             ],
           ],
         ),

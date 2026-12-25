@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -93,22 +94,21 @@ class TeamScreen extends ConsumerWidget {
   /// UC-06 step 4: any member leaves, even a suspended seller; the home page opens without it.
   Future<void> _leave(BuildContext context, WidgetRef ref, String name) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.leaveTitle(name)),
-        content: Text(l10n.leaveBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.leave),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.leaveTitle(name),
+      content: (context) => Text(l10n.leaveBody),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.leave),
+        ),
+      ],
     );
     if (!(confirmed ?? false) || !context.mounted) {
       return;
@@ -265,11 +265,11 @@ class _TeamList extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     var chosen = member.role;
-    final role = await showDialog<SellerRole>(
+    final role = await showBifrostDialogRoute<SellerRole>(
       context: context,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: Text(l10n.changeRoleTitle(member.name ?? member.email)),
+        builder: (context, setState) => BifrostDialogLayout(
+          title: l10n.changeRoleTitle(member.name ?? member.email),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -322,22 +322,22 @@ class _TeamList extends ConsumerWidget {
     TeamMember member,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.removeMemberTitle),
-        content: Text(l10n.removeMemberBody(member.name ?? member.email)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.removeMember),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.removeMemberTitle,
+      content: (context) =>
+          Text(l10n.removeMemberBody(member.name ?? member.email)),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.removeMember),
+        ),
+      ],
     );
     if (!(confirmed ?? false) || !context.mounted) {
       return;
@@ -363,22 +363,21 @@ class _TeamList extends ConsumerWidget {
     PendingInvitation invitation,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.revokeTitle),
-        content: Text(l10n.revokeBody(invitation.email)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.revoke),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.revokeTitle,
+      content: (context) => Text(l10n.revokeBody(invitation.email)),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.revoke),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;

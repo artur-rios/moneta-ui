@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +7,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/plan_change.dart';
 import '../../../shared/plan_change_messages.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_customers_repository.dart';
 import '../domain/customers.dart';
 
@@ -166,90 +168,80 @@ class _SellerChangePlanDialogState
         options.where((price) => price.current).firstOrNull ??
         options.firstOrNull;
 
-    return AlertDialog(
-      title: Text(l10n.customerChangePlan),
+    return BifrostDialogLayout(
+      title: l10n.customerChangePlan,
       content: SizedBox(
         width: 440,
         child: switch (prices) {
           AsyncError() => Text(l10n.requestUnavailable),
-          AsyncData() => SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                DropdownButtonFormField<String>(
-                  key: const Key('seller-change-price'),
-                  initialValue: selected?.id,
-                  isExpanded: true,
-                  decoration: InputDecoration(
-                    labelText: l10n.customerChangePrice,
-                  ),
-                  items: [
-                    for (final price in options)
-                      DropdownMenuItem(
-                        value: price.id,
-                        child: Text(priceOptionText(l10n, locale, price)),
-                      ),
-                  ],
-                  onChanged: _busy
-                      ? null
-                      : (id) => setState(() => _priceId = id),
+          AsyncData() => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              DropdownButtonFormField<String>(
+                key: const Key('seller-change-price'),
+                initialValue: selected?.id,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l10n.customerChangePrice,
                 ),
-                if (selected?.perSeat ?? false) ...[
-                  const SizedBox(height: 12),
-                  TextField(
-                    key: const Key('seller-change-seats'),
-                    controller: _seats,
-                    enabled: !_busy,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: l10n.customerChangeSeats,
+                items: [
+                  for (final price in options)
+                    DropdownMenuItem(
+                      value: price.id,
+                      child: Text(priceOptionText(l10n, locale, price)),
                     ),
-                  ),
                 ],
+                onChanged: _busy ? null : (id) => setState(() => _priceId = id),
+              ),
+              if (selected?.perSeat ?? false) ...[
                 const SizedBox(height: 12),
                 TextField(
-                  key: const Key('seller-change-coupon'),
-                  controller: _coupon,
-                  enabled: !_busy && !_removeCoupon,
-                  decoration: InputDecoration(labelText: l10n.checkoutCoupon),
+                  key: const Key('seller-change-seats'),
+                  controller: _seats,
+                  enabled: !_busy,
+                  keyboardType: TextInputType.number,
+                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                  decoration: InputDecoration(
+                    labelText: l10n.customerChangeSeats,
+                  ),
                 ),
-                if (s.couponCode case final code?)
-                  CheckboxListTile(
-                    key: const Key('seller-change-remove-coupon'),
-                    contentPadding: EdgeInsets.zero,
-                    controlAffinity: ListTileControlAffinity.leading,
-                    value: _removeCoupon,
-                    title: Text(l10n.sellerChangeRemoveCoupon(code)),
-                    onChanged: _busy
-                        ? null
-                        : (value) =>
-                              setState(() => _removeCoupon = value ?? false),
-                  ),
-                const SizedBox(height: 12),
-                Text(l10n.sellerChangeNote),
-                if (s.scheduledChange case final change?) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    l10n.sellerChangeDropsScheduled(
-                      formatDate(change.at, locale),
-                    ),
-                    key: const Key('seller-change-drops-scheduled'),
-                  ),
-                ],
-                if (_error case final error?) ...[
-                  const SizedBox(height: 12),
-                  Text(
-                    error,
-                    key: const Key('seller-change-error'),
-                    style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
-                ],
               ],
-            ),
+              const SizedBox(height: 12),
+              TextField(
+                key: const Key('seller-change-coupon'),
+                controller: _coupon,
+                enabled: !_busy && !_removeCoupon,
+                decoration: InputDecoration(labelText: l10n.checkoutCoupon),
+              ),
+              if (s.couponCode case final code?)
+                CheckboxListTile(
+                  key: const Key('seller-change-remove-coupon'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _removeCoupon,
+                  title: Text(l10n.sellerChangeRemoveCoupon(code)),
+                  onChanged: _busy
+                      ? null
+                      : (value) =>
+                            setState(() => _removeCoupon = value ?? false),
+                ),
+              const SizedBox(height: 12),
+              Text(l10n.sellerChangeNote),
+              if (s.scheduledChange case final change?) ...[
+                const SizedBox(height: 8),
+                Text(
+                  l10n.sellerChangeDropsScheduled(
+                    formatDate(change.at, locale),
+                  ),
+                  key: const Key('seller-change-drops-scheduled'),
+                ),
+              ],
+              if (_error case final error?) ...[
+                const SizedBox(height: 12),
+                Notice(key: const Key('seller-change-error'), message: error),
+              ],
+            ],
           ),
           _ => const Center(child: CircularProgressIndicator()),
         },

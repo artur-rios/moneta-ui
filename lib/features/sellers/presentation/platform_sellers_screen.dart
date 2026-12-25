@@ -61,30 +61,27 @@ class _SellerTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final suspending = seller.active;
     final action = suspending ? l10n.suspend : l10n.reactivate;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          suspending
-              ? l10n.suspendTitle(seller.name)
-              : l10n.reactivateTitle(seller.name),
-        ),
-        content: Text(
-          suspending
-              ? l10n.suspendBody(seller.name)
-              : l10n.reactivateBody(seller.name),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(action),
-          ),
-        ],
+      size: BifrostDialogSize.confirmation,
+      title: suspending
+          ? l10n.suspendTitle(seller.name)
+          : l10n.reactivateTitle(seller.name),
+      content: (context) => Text(
+        suspending
+            ? l10n.suspendBody(seller.name)
+            : l10n.reactivateBody(seller.name),
       ),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(action),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;

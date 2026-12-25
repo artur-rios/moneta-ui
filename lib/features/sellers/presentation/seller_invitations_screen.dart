@@ -69,44 +69,42 @@ class _SellerInvitationsScreenState
 
   Future<bool> _confirmReplace(String email) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.invitationAlreadyOpenTitle),
-        content: Text(l10n.invitationAlreadyOpenBody(email)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.revokeAndResend),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.invitationAlreadyOpenTitle,
+      content: (context) => Text(l10n.invitationAlreadyOpenBody(email)),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.revokeAndResend),
+        ),
+      ],
     );
     return confirmed ?? false;
   }
 
   Future<void> _revoke(SellerInvitation invitation) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.revokeTitle),
-        content: Text(l10n.revokeBody(invitation.email)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.revoke),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.revokeTitle,
+      content: (context) => Text(l10n.revokeBody(invitation.email)),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.revoke),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;

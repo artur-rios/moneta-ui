@@ -192,7 +192,7 @@ class _SubscriptionCard extends ConsumerWidget {
   Future<void> _change(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final locale = _locale(context);
-    final outcome = await showDialog<PlanChangeOutcome>(
+    final outcome = await showBifrostDialogRoute<PlanChangeOutcome>(
       context: context,
       builder: (_) => ChangePlanDialog(subscription: subscription),
     );
@@ -229,7 +229,7 @@ class _SubscriptionCard extends ConsumerWidget {
     if (!context.mounted) {
       return;
     }
-    final outcome = await showDialog<MethodChoice>(
+    final outcome = await showBifrostDialogRoute<MethodChoice>(
       context: context,
       builder: (_) =>
           ChooseMethodsDialog(subscription: subscription, methods: methods),
@@ -245,8 +245,9 @@ class _SubscriptionCard extends ConsumerWidget {
 
   /// UC-29: the customer chooses when, the API is asked, and the answer is said.
   Future<void> _cancel(BuildContext context, WidgetRef ref) async {
-    final immediately = await showDialog<bool>(
+    final immediately = await showBifrostDialogRoute<bool>(
       context: context,
+      size: BifrostDialogSize.confirmation,
       builder: (_) => CancelSubscriptionDialog(subscription: subscription),
     );
     if (immediately == null || !context.mounted) {
@@ -422,8 +423,9 @@ class _BillTile extends ConsumerWidget {
 
   /// UC-30: a saved card is charged here; a new card is typed on the bill's page.
   Future<void> _pay(BuildContext context, WidgetRef ref) async {
-    final choice = await showDialog<BillPaymentChoice>(
+    final choice = await showBifrostDialogRoute<BillPaymentChoice>(
       context: context,
+      size: BifrostDialogSize.confirmation,
       builder: (_) => PayBillDialog(bill: bill, cards: _cards(ref)),
     );
     if (choice == null || !context.mounted) {
@@ -473,24 +475,23 @@ class _BillTile extends ConsumerWidget {
     CustomerPayment payment,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.customerRefundTitle),
-        content: Text(l10n.customerRefundBody),
-        actions: [
-          TextButton(
-            key: const Key('customer-refund-keep'),
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(l10n.customerRefundKeep),
-          ),
-          FilledButton(
-            key: const Key('customer-refund-confirm'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(l10n.customerRefundConfirm),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.customerRefundTitle,
+      content: (dialog) => Text(l10n.customerRefundBody),
+      actions: (dialog) => [
+        TextButton(
+          key: const Key('customer-refund-keep'),
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: Text(l10n.customerRefundKeep),
+        ),
+        FilledButton(
+          key: const Key('customer-refund-confirm'),
+          onPressed: () => Navigator.of(dialog).pop(true),
+          child: Text(l10n.customerRefundConfirm),
+        ),
+      ],
     );
     if (confirmed != true || !context.mounted) {
       return;
@@ -539,7 +540,7 @@ class _BillTile extends ConsumerWidget {
       );
       return;
     }
-    await showDialog<void>(
+    await showBifrostDialogRoute<void>(
       context: context,
       builder: (_) => ReceiptDialog(receipt: receipt),
     );

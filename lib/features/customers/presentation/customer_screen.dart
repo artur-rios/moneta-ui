@@ -225,23 +225,22 @@ class CustomerScreen extends ConsumerWidget {
   Future<void> _erase(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.customerEraseTitle),
-        content: Text(l10n.customerEraseBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
-          ),
-          FilledButton(
-            key: const Key('customer-erase-confirm'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(l10n.customerErase),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.customerEraseTitle,
+      content: (dialog) => Text(l10n.customerEraseBody),
+      actions: (dialog) => [
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+        ),
+        FilledButton(
+          key: const Key('customer-erase-confirm'),
+          onPressed: () => Navigator.of(dialog).pop(true),
+          child: Text(l10n.customerErase),
+        ),
+      ],
     );
     if (confirmed != true) {
       return;
@@ -284,7 +283,7 @@ class CustomerScreen extends ConsumerWidget {
     WidgetRef ref,
     CustomerPageSubscription subscription,
   ) async {
-    final outcome = await showDialog<ChangeTaken>(
+    final outcome = await showBifrostDialogRoute<ChangeTaken>(
       context: context,
       builder: (_) => SellerChangePlanDialog(
         sellerId: sellerId,
@@ -311,7 +310,7 @@ class CustomerScreen extends ConsumerWidget {
     WidgetRef ref,
     CustomerPageSubscription subscription,
   ) async {
-    final immediately = await showDialog<bool>(
+    final immediately = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (_) =>
           SellerCancelSubscriptionDialog(subscription: subscription),
@@ -367,7 +366,7 @@ class CustomerScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final amount = await showDialog<int>(
+    final amount = await showBifrostDialogRoute<int>(
       context: context,
       builder: (_) => RefundDialog(currency: bill.currency, payment: payment),
     );
@@ -580,8 +579,8 @@ class _RefundDialogState extends State<RefundDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    return AlertDialog(
-      title: Text(l10n.refundPayment),
+    return BifrostDialogLayout(
+      title: l10n.refundPayment,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

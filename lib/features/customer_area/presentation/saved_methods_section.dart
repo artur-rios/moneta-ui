@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,23 +41,22 @@ class _MethodTile extends ConsumerWidget {
   /// Steps 1 to 4: asked once, removed, and the records read again.
   Future<void> _remove(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.customerMethodRemoveTitle(cardText(l10n, method))),
-        content: Text(l10n.customerMethodRemoveBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('customer-method-remove-confirm'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(l10n.customerMethodRemove),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.customerMethodRemoveTitle(cardText(l10n, method)),
+      content: (dialog) => Text(l10n.customerMethodRemoveBody),
+      actions: (dialog) => [
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('customer-method-remove-confirm'),
+          onPressed: () => Navigator.of(dialog).pop(true),
+          child: Text(l10n.customerMethodRemove),
+        ),
+      ],
     );
     if (confirmed != true || !context.mounted) {
       return;

@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
@@ -42,41 +43,39 @@ class _SellerCancelSubscriptionDialogState
       _ => null,
     };
 
-    return AlertDialog(
-      title: Text(l10n.customerCancelTitle),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (note != null) ...[Text(note), const SizedBox(height: 8)],
-            RadioGroup<bool>(
-              groupValue: _immediately,
-              onChanged: (value) =>
-                  setState(() => _immediately = value ?? _immediately),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (_periodEnd case final end?)
-                    RadioListTile<bool>(
-                      key: const Key('seller-cancel-at-period-end'),
-                      value: false,
-                      title: Text(
-                        l10n.sellerCancelAtPeriodEnd(formatDate(end, locale)),
-                      ),
-                      subtitle: Text(l10n.sellerCancelAtPeriodEndNote),
-                    ),
+    return BifrostDialogLayout(
+      title: l10n.customerCancelTitle,
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (note != null) ...[Text(note), const SizedBox(height: 8)],
+          RadioGroup<bool>(
+            groupValue: _immediately,
+            onChanged: (value) =>
+                setState(() => _immediately = value ?? _immediately),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (_periodEnd case final end?)
                   RadioListTile<bool>(
-                    key: const Key('seller-cancel-now'),
-                    value: true,
-                    title: Text(l10n.sellerCancelNow),
-                    subtitle: Text(l10n.sellerCancelNowNote),
+                    key: const Key('seller-cancel-at-period-end'),
+                    value: false,
+                    title: Text(
+                      l10n.sellerCancelAtPeriodEnd(formatDate(end, locale)),
+                    ),
+                    subtitle: Text(l10n.sellerCancelAtPeriodEndNote),
                   ),
-                ],
-              ),
+                RadioListTile<bool>(
+                  key: const Key('seller-cancel-now'),
+                  value: true,
+                  title: Text(l10n.sellerCancelNow),
+                  subtitle: Text(l10n.sellerCancelNowNote),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
       actions: [
         TextButton(

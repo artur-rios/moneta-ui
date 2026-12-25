@@ -185,38 +185,37 @@ class _AccountCard extends ConsumerWidget {
             order.accounts.single.id == account.id)
           order,
     ];
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.removeAccountTitle(companyName(account.company))),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.removeAccountBody),
-            for (final order in alone) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.removeAccountOnlyOne(
-                  methodName(l10n, order.method),
-                  order.currency,
-                ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.removeAccountTitle(companyName(account.company)),
+      content: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.removeAccountBody),
+          for (final order in alone) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.removeAccountOnlyOne(
+                methodName(l10n, order.method),
+                order.currency,
               ),
-            ],
+            ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('remove-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.remove),
-          ),
         ],
       ),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('remove-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.remove),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;
