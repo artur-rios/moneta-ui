@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../shared/plan_change.dart';
 import '../../../shared/plan_change_messages.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/customer_records.dart';
 
@@ -99,8 +101,8 @@ class _ChangePlanDialogState extends ConsumerState<ChangePlanDialog> {
         ? (_failed ? l10n.requestUnavailable : null)
         : planChangeProblemText(l10n, _problem!);
 
-    return AlertDialog(
-      title: Text(l10n.customerChangePlan),
+    return BifrostDialogLayout(
+      title: l10n.customerChangePlan,
       content: SizedBox(
         width: 420,
         child: switch (prices) {
@@ -142,10 +144,9 @@ class _ChangePlanDialogState extends ConsumerState<ChangePlanDialog> {
               Text(l10n.customerChangeNote),
               if (message != null) ...[
                 const SizedBox(height: 12),
-                Text(
-                  message,
+                Notice(
                   key: const Key('customer-change-error'),
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                  message: message,
                 ),
               ],
             ],

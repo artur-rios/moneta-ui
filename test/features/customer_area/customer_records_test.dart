@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -140,12 +141,14 @@ Future<void> _open(
   FakeApi api, {
   MemoryCustomerSessionStore? store,
   Locale locale = const Locale('en', 'US'),
+  Size size = const Size(1280, 1600),
 }) => pumpApp(
   tester,
   api,
   at: _area,
   locale: locale,
   customerStore: store ?? MemoryCustomerSessionStore(testCustomerSession()),
+  size: size,
 );
 
 /// UC-39: the customer area shows the customer's subscriptions and bills, keeps their details, and signs out.
@@ -249,7 +252,14 @@ void main() {
       final bill = find.byKey(const Key('customer-bill-b-1'));
       await tester.ensureVisible(bill);
       expect(
-        find.descendant(of: bill, matching: find.text('R\$18.00 · Paid')),
+        find.descendant(of: bill, matching: find.text('R\$18.00')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: bill,
+          matching: find.widgetWithText(BifrostStatusPill, 'Paid'),
+        ),
         findsOneWidget,
       );
       expect(
@@ -525,6 +535,43 @@ void main() {
           reason: text,
         );
       }
+    },
+  );
+
+  testWidgets(
+    'given a phone, when the customer opens a receipt, then it is a full-screen page with its content, and it closes',
+    (tester) async {
+      await _open(
+        tester,
+        _api(bill: _bill(receiptId: 'rc-1')),
+        size: const Size(360, 760),
+      );
+
+      final open = find.byKey(const Key('customer-bill-receipt-b-1'));
+      await tester.ensureVisible(open);
+      await tester.tap(open);
+      await tester.pumpAndSettle();
+
+      expect(find.byType(AlertDialog), findsNothing);
+      final page = find.byType(Dialog);
+      expect(tester.getSize(page), const Size(360, 760));
+      final receipt = find.byKey(const Key('customer-receipt'));
+      for (final text in [
+        'Receipt no. 7',
+        'Paid on 3/10/2027',
+        'Total: R\$18.00',
+        'Paid with Visa •••• 4242',
+      ]) {
+        expect(
+          find.descendant(of: receipt, matching: find.text(text)),
+          findsOneWidget,
+          reason: text,
+        );
+      }
+      await tester.tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+
+      expect(receipt, findsNothing);
     },
   );
 

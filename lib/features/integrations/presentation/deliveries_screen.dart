@@ -1,12 +1,15 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../data/api_integrations_repository.dart';
 import '../domain/integrations.dart';
 import 'integrations_screen.dart';
@@ -19,16 +22,28 @@ final deliveriesProvider = FutureProvider.autoDispose
           .deliveries(ids.sellerId, ids.integrationId),
     );
 
-/// One line for [delivery]: where it stands, its attempts, the last answer and when, and its next attempt.
-String deliveryLine(AppLocalizations l10n, String locale, Delivery delivery) {
-  final time = DateFormat.yMMMd(locale).add_Hm();
-  return [
+/// Where [delivery] stands.
+String deliveryStateLabel(AppLocalizations l10n, Delivery delivery) =>
     switch (delivery.state) {
       'Delivered' => l10n.deliveryDelivered,
       'GivenUp' => l10n.deliveryGivenUp,
       _ when delivery.attempts == 0 => l10n.deliveryWaiting,
       _ => l10n.deliveryRetrying,
-    },
+    };
+
+/// The tone [delivery]'s state is shown in: delivered, given up, retrying after a failed attempt, waiting for its
+/// first.
+BifrostTone deliveryStateTone(Delivery delivery) => switch (delivery.state) {
+  'Delivered' => BifrostTone.success,
+  'GivenUp' => BifrostTone.error,
+  _ when delivery.attempts == 0 => BifrostTone.info,
+  _ => BifrostTone.warning,
+};
+
+/// One line for [delivery], after its state: its attempts, the last answer and when, and its next attempt.
+String deliveryLine(AppLocalizations l10n, String locale, Delivery delivery) {
+  final time = DateFormat.yMMMd(locale).add_Hm();
+  return [
     l10n.deliveryAttempts(delivery.attempts),
     if (delivery.attempts > 0)
       switch (delivery.lastStatusCode) {
@@ -55,7 +70,6 @@ class DeliveriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
@@ -71,31 +85,49 @@ class DeliveriesScreen extends ConsumerWidget {
     final ids = (sellerId: sellerId, integrationId: integrationId);
     final deliveries = ref.watch(deliveriesProvider(ids));
 
+    final compact = windowClassOf(context) == BifrostWindowClass.compact;
+    Widget resend(Delivery delivery) => TextButton(
+      key: Key('resend-${delivery.id}'),
+      onPressed: () => unawaited(_resend(context, ref, delivery)),
+      child: Text(l10n.resendEvent),
+    );
+
     return ResponsivePage(
+      title: l10n.deliveriesTitle,
+      subtitle: name,
+      width: PageWidth.list,
       children: [
-        if (name != null) Text(name, style: text.labelLarge),
-        Text(l10n.deliveriesTitle, style: text.headlineMedium),
-        const SizedBox(height: 16),
         switch (deliveries) {
           AsyncData(:final value) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.deliveriesNone),
-              for (final delivery in value)
+              for (final (index, delivery) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   child: ListTile(
-                    title: Text(delivery.eventType),
-                    subtitle: Text(deliveryLine(l10n, locale, delivery)),
-                    trailing: canManage
-                        ? TextButton(
-                            key: Key('resend-${delivery.id}'),
-                            onPressed: () =>
-                                unawaited(_resend(context, ref, delivery)),
-                            child: Text(l10n.resendEvent),
-                          )
-                        : null,
+                    title: StateHeading(
+                      text: delivery.eventType,
+                      state: deliveryStateLabel(l10n, delivery),
+                      tone: deliveryStateTone(delivery),
+                    ),
+                    subtitle: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const SizedBox(height: BifrostSpace.s4),
+                        Text(deliveryLine(l10n, locale, delivery)),
+                        // Under the text in a phone's width, where beside it the action would crush it.
+                        if (canManage && compact)
+                          Align(
+                            alignment: AlignmentDirectional.centerEnd,
+                            child: resend(delivery),
+                          ),
+                      ],
+                    ),
+                    trailing: canManage && !compact ? resend(delivery) : null,
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),

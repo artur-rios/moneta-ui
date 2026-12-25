@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,7 @@ import '../../../shared/plan_change.dart';
 import '../../../shared/plan_change_messages.dart';
 import '../../../shared/save_file.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../data/api_customers_repository.dart';
 import '../domain/customers.dart';
 import 'seller_cancel_subscription_dialog.dart';
@@ -63,38 +65,37 @@ class CustomerScreen extends ConsumerWidget {
       _ => null,
     };
     final canAct = canActOnCustomers(membership);
+    final loaded = ref.watch(customerPageProvider(_ids));
 
     return ResponsivePage(
+      title: switch (loaded) {
+        AsyncData(value: final page) =>
+          page.customer.name ?? page.customer.email ?? l10n.customerErased,
+        _ => null,
+      },
+      subtitle: switch (loaded) {
+        AsyncData(value: final page) => [
+          ?page.customer.email,
+          page.customer.billingCountry,
+          ?page.taxNumber,
+          if (page.customer.reference case final reference?)
+            l10n.customerReference(reference),
+        ].join(' · '),
+        _ => null,
+      },
       children: [
-        switch (ref.watch(customerPageProvider(_ids))) {
+        switch (loaded) {
           AsyncData(value: final page) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                page.customer.name ??
-                    page.customer.email ??
-                    l10n.customerErased,
-                style: text.headlineMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                [
-                  ?page.customer.email,
-                  page.customer.billingCountry,
-                  ?page.taxNumber,
-                  if (page.customer.reference case final reference?)
-                    l10n.customerReference(reference),
-                ].join(' · '),
-              ),
               if (page.customer.deletedAt case final deletedAt?) ...[
-                const SizedBox(height: 8),
                 Text(
                   l10n.customerErasedOn(formatDate(deletedAt, locale)),
                   key: const Key('customer-erased'),
                 ),
+                const SizedBox(height: BifrostSpace.s8),
               ],
               if (canAct) ...[
-                const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Wrap(
@@ -118,11 +119,14 @@ class CustomerScreen extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: BifrostSpace.s24),
               Text(l10n.customerSubscriptions, style: text.titleMedium),
+              const SizedBox(height: BifrostSpace.s8),
               if (page.subscriptions.isEmpty)
                 Text(l10n.customerNoSubscriptions),
-              for (final subscription in page.subscriptions)
+              for (final (index, subscription)
+                  in page.subscriptions.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 _SubscriptionCard(
                   subscription: subscription,
                   canAct: canAct,
@@ -132,10 +136,13 @@ class CustomerScreen extends ConsumerWidget {
                       unawaited(_cancel(context, ref, subscription)),
                   onUndo: () => unawaited(_undo(context, ref, subscription)),
                 ),
-              const SizedBox(height: 16),
+              ],
+              const SizedBox(height: BifrostSpace.s24),
               Text(l10n.customerBills, style: text.titleMedium),
+              const SizedBox(height: BifrostSpace.s8),
               if (page.bills.isEmpty) Text(l10n.customerNoBills),
-              for (final bill in page.bills)
+              for (final (index, bill) in page.bills.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   key: Key('customer-page-bill-${bill.id}'),
                   child: Padding(
@@ -143,11 +150,13 @@ class CustomerScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${formatMoney(bill.total, bill.currency, locale)} · '
-                          '${billStateLabel(l10n, bill.state)}',
+                        StateHeading(
+                          text: formatMoney(bill.total, bill.currency, locale),
+                          state: billStateLabel(l10n, bill.state),
+                          tone: billStateTone(bill.state),
                           style: text.titleSmall,
                         ),
+                        const SizedBox(height: BifrostSpace.s4),
                         Text(
                           l10n.customerAreaBillDue(
                             formatDate(bill.dueAt, locale),
@@ -202,6 +211,7 @@ class CustomerScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -215,23 +225,22 @@ class CustomerScreen extends ConsumerWidget {
   Future<void> _erase(BuildContext context, WidgetRef ref) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (dialog) => AlertDialog(
-        title: Text(l10n.customerEraseTitle),
-        content: Text(l10n.customerEraseBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialog).pop(false),
-            child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
-          ),
-          FilledButton(
-            key: const Key('customer-erase-confirm'),
-            onPressed: () => Navigator.of(dialog).pop(true),
-            child: Text(l10n.customerErase),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.customerEraseTitle,
+      content: (dialog) => Text(l10n.customerEraseBody),
+      actions: (dialog) => [
+        TextButton(
+          onPressed: () => Navigator.of(dialog).pop(false),
+          child: Text(MaterialLocalizations.of(dialog).cancelButtonLabel),
+        ),
+        FilledButton(
+          key: const Key('customer-erase-confirm'),
+          onPressed: () => Navigator.of(dialog).pop(true),
+          child: Text(l10n.customerErase),
+        ),
+      ],
     );
     if (confirmed != true) {
       return;
@@ -274,7 +283,7 @@ class CustomerScreen extends ConsumerWidget {
     WidgetRef ref,
     CustomerPageSubscription subscription,
   ) async {
-    final outcome = await showDialog<ChangeTaken>(
+    final outcome = await showBifrostDialogRoute<ChangeTaken>(
       context: context,
       builder: (_) => SellerChangePlanDialog(
         sellerId: sellerId,
@@ -301,7 +310,7 @@ class CustomerScreen extends ConsumerWidget {
     WidgetRef ref,
     CustomerPageSubscription subscription,
   ) async {
-    final immediately = await showDialog<bool>(
+    final immediately = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (_) =>
           SellerCancelSubscriptionDialog(subscription: subscription),
@@ -357,7 +366,7 @@ class CustomerScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final amount = await showDialog<int>(
+    final amount = await showBifrostDialogRoute<int>(
       context: context,
       builder: (_) => RefundDialog(currency: bill.currency, payment: payment),
     );
@@ -417,10 +426,13 @@ class _SubscriptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${s.productName} · ${subscriptionStateLabel(l10n, s.state)}',
+            StateHeading(
+              text: s.productName,
+              state: subscriptionStateLabel(l10n, s.state),
+              tone: subscriptionStateTone(s.state),
               style: text.titleSmall,
             ),
+            const SizedBox(height: BifrostSpace.s4),
             if (s.unitAmount != null || s.couponCode != null)
               Text(
                 [
@@ -483,6 +495,8 @@ class _SubscriptionCard extends StatelessWidget {
                 alignment: AlignmentDirectional.centerEnd,
                 child: Wrap(
                   spacing: 8,
+                  // Each line of actions at the card's end when they wrap, as they sit on one.
+                  alignment: WrapAlignment.end,
                   children: [
                     if (s.changeable)
                       TextButton(
@@ -565,8 +579,8 @@ class _RefundDialogState extends State<RefundDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    return AlertDialog(
-      title: Text(l10n.refundPayment),
+    return BifrostDialogLayout(
+      title: l10n.refundPayment,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +6,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/dates.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../domain/platform_seller.dart';
 import 'platform_header.dart';
 import 'platform_sellers_controller.dart';
@@ -21,9 +23,10 @@ class PlatformSellersScreen extends ConsumerWidget {
     final sellers = ref.watch(platformSellersControllerProvider);
 
     return ResponsivePage(
+      title: l10n.platformSellersTitle,
+      width: PageWidth.list,
       children: [
         const PlatformHeader(),
-        Text(l10n.platformSellersTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         Text(l10n.platformSellersIntro, style: text.bodyLarge),
         const SizedBox(height: 24),
@@ -58,30 +61,27 @@ class _SellerTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final suspending = seller.active;
     final action = suspending ? l10n.suspend : l10n.reactivate;
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(
-          suspending
-              ? l10n.suspendTitle(seller.name)
-              : l10n.reactivateTitle(seller.name),
-        ),
-        content: Text(
-          suspending
-              ? l10n.suspendBody(seller.name)
-              : l10n.reactivateBody(seller.name),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(action),
-          ),
-        ],
+      size: BifrostDialogSize.confirmation,
+      title: suspending
+          ? l10n.suspendTitle(seller.name)
+          : l10n.reactivateTitle(seller.name),
+      content: (context) => Text(
+        suspending
+            ? l10n.suspendBody(seller.name)
+            : l10n.reactivateBody(seller.name),
       ),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(action),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;
@@ -109,7 +109,6 @@ class _SellerTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final details = [
-      seller.active ? l10n.stateActive : l10n.sellerSuspended,
       countryName(seller.country, locale.languageCode),
       l10n.memberCount(seller.members),
       l10n.createdOn(formatDate(seller.createdAt, locale.toLanguageTag())),
@@ -117,7 +116,11 @@ class _SellerTile extends ConsumerWidget {
     return ListTile(
       key: Key('seller-${seller.id}'),
       contentPadding: EdgeInsets.zero,
-      title: Text(seller.name),
+      title: StateHeading(
+        text: seller.name,
+        state: seller.active ? l10n.stateActive : l10n.sellerSuspended,
+        tone: seller.active ? BifrostTone.success : BifrostTone.error,
+      ),
       subtitle: Text(details.join(' · ')),
       trailing: TextButton(
         onPressed: () => _change(context, ref),

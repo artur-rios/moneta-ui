@@ -11,8 +11,15 @@ class _NoStripe implements StripeBridge {
   static const _none = CardFieldsException('there is no page for Stripe', true);
 
   @override
-  Future<void> mount(Object host, CardEntry entry, String locale) =>
-      Future.error(_none);
+  Future<void> mount(
+    Object host,
+    CardEntry entry,
+    String locale,
+    Map<String, Object?> appearance,
+  ) => Future.error(_none);
+
+  @override
+  void updateAppearance(Map<String, Object?> appearance) {}
 
   @override
   Future<String> createConfirmationToken() => Future.error(_none);

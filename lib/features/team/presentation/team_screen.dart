@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../../app/router.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_team_repository.dart';
 import '../domain/team.dart';
 import 'team_controller.dart';
@@ -41,18 +43,12 @@ class TeamScreen extends ConsumerWidget {
     });
 
     return ResponsivePage(
+      title: l10n.teamTitle,
+      subtitle: membership?.name,
+      width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.teamTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
-          Card(
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.sellerSuspendedReadOnly),
-            ),
-          ),
+          Notice(message: l10n.sellerSuspendedReadOnly),
         if (canManage) ...[
           const SizedBox(height: 16),
           _InviteForm(sellerId: sellerId),
@@ -98,22 +94,21 @@ class TeamScreen extends ConsumerWidget {
   /// UC-06 step 4: any member leaves, even a suspended seller; the home page opens without it.
   Future<void> _leave(BuildContext context, WidgetRef ref, String name) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.leaveTitle(name)),
-        content: Text(l10n.leaveBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.leave),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.leaveTitle(name),
+      content: (context) => Text(l10n.leaveBody),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.leave),
+        ),
+      ],
     );
     if (!(confirmed ?? false) || !context.mounted) {
       return;
@@ -270,11 +265,15 @@ class _TeamList extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     var chosen = member.role;
-    final role = await showDialog<SellerRole>(
+    // A short pick-one list with no keyboard, whose title carries a name or an address: a sheet on a phone, whose
+    // title wraps.
+    final role = await showBifrostDialogRoute<SellerRole>(
       context: context,
+      size: BifrostDialogSize.confirmation,
       builder: (context) => StatefulBuilder(
-        builder: (context, setState) => AlertDialog(
-          title: Text(l10n.changeRoleTitle(member.name ?? member.email)),
+        builder: (context, setState) => BifrostDialogLayout(
+          size: BifrostDialogSize.confirmation,
+          title: l10n.changeRoleTitle(member.name ?? member.email),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -327,22 +326,22 @@ class _TeamList extends ConsumerWidget {
     TeamMember member,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.removeMemberTitle),
-        content: Text(l10n.removeMemberBody(member.name ?? member.email)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.removeMember),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.removeMemberTitle,
+      content: (context) =>
+          Text(l10n.removeMemberBody(member.name ?? member.email)),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.removeMember),
+        ),
+      ],
     );
     if (!(confirmed ?? false) || !context.mounted) {
       return;
@@ -368,22 +367,21 @@ class _TeamList extends ConsumerWidget {
     PendingInvitation invitation,
   ) async {
     final l10n = AppLocalizations.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.revokeTitle),
-        content: Text(l10n.revokeBody(invitation.email)),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.revoke),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.revokeTitle,
+      content: (context) => Text(l10n.revokeBody(invitation.email)),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.revoke),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;

@@ -1,4 +1,7 @@
 import 'dart:convert';
+import 'dart:io';
+
+import 'package:bifrost_ui/static.dart';
 
 /// The folder of the web build the public home page is written to; nginx serves one of its two pages at `/`
 /// (IR-28).
@@ -9,6 +12,43 @@ const String homeScriptSource = 'static_pages/home.js';
 
 /// The page's style sheet, under `tool/`; the build copies it to `/static-pages/home.css`.
 const String homeStyleSource = 'static_pages/home.css';
+
+/// The design system's style sheet, which the build writes beside `home.css` as `/static-pages/bifrost.css`
+/// ([buildBifrostStyle]); the page links it before `home.css`, whose rules read its variables.
+const String bifrostStyleFile = 'bifrost.css';
+
+/// Where the Flutter build serves the Geist faces `bifrost_ui` bundles (its `fonts/`), under the web root: the app's
+/// own copies, so the page loads its typeface from this origin (`font-src 'self'`) and nothing is copied twice.
+const String geistFontFolder = 'assets/packages/bifrost_ui/fonts';
+
+/// The Geist faces the page uses, by weight, as the files of [geistFontFolder] are named: body text, its strong
+/// weight, buttons and titles, and the headings.
+const Map<int, String> geistFaces = {
+  400: 'Geist-Regular.ttf',
+  600: 'Geist-SemiBold.ttf',
+  700: 'Geist-Bold.ttf',
+  800: 'Geist-ExtraBold.ttf',
+};
+
+/// The design system's style sheet for the page: Bifrost's variables (`bifrostCss`, which follow the system's light
+/// or dark scheme), Moneta's accent, and an `@font-face` for each of [geistFaces] from [geistFontFolder]. A face that
+/// hasn't arrived yet leaves the text in the system's fonts behind Geist in `--bf-font-sans` (`font-display: swap`),
+/// so the page reads at once.
+String buildBifrostStyle() => [
+  bifrostCss,
+  bifrostAccentCss['moneta']!,
+  for (final MapEntry(key: weight, value: file) in geistFaces.entries)
+    '@font-face{font-family:"Geist";font-style:normal;font-weight:$weight;'
+        'font-display:swap;src:url("/$geistFontFolder/$file") format("truetype")}',
+].join('\n');
+
+/// The files of [geistFaces] missing from the web build in [directory], as paths under it; the build stops on any,
+/// as a Flutter release that moved them would leave the page in the system's fonts.
+List<String> missingFontFiles(String directory) => [
+  for (final file in geistFaces.values)
+    if (!File('$directory/$geistFontFolder/$file').existsSync())
+      '$geistFontFolder/$file',
+];
 
 /// The browser-storage entry that holds the app's session on the web: flutter_secure_storage's default public key
 /// and `SecureSessionStore`'s key. `home.js` reads whether it exists; a test keeps the two in step.
@@ -168,6 +208,7 @@ String _page(_Language language, Map<String, Object?> words, String docsRoot) {
   <title>${t('appTitle')} — ${t('tagline')}</title>
   <meta name="description" content="${t('homeIntro')}">
   <link rel="icon" type="image/png" href="/favicon.png">
+  <link rel="stylesheet" href="/static-pages/$bifrostStyleFile">
   <link rel="stylesheet" href="/static-pages/home.css">
   <script src="/static-pages/home.js"></script>
 </head>
@@ -176,7 +217,7 @@ String _page(_Language language, Map<String, Object?> words, String docsRoot) {
   <header class="top">
     <div class="wrap">
       <a class="brand" href="/?lang=${language.query}">
-        <img src="/icons/Icon-192.png" alt="" width="32" height="32">
+        <img src="/favicon.svg" alt="" width="32" height="32">
         <span>${t('appTitle')}</span>
       </a>
       <nav>
@@ -196,6 +237,7 @@ String _page(_Language language, Map<String, Object?> words, String docsRoot) {
           <a class="button primary" href="/sign-in">${t('signIn')}</a>
           <a class="button secondary" href="$docs/">${t('publicHomeReadDocs')}</a>
         </div>
+        <div class="hero-art"><img src="/favicon.svg" alt="" width="144" height="144"></div>
       </div>
     </section>
     <section class="audiences" aria-labelledby="audiences">

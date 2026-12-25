@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_accounts_screen.dart';
@@ -115,7 +116,6 @@ class _ConnectPaymentAccountScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
         value.where((seller) => seller.id == widget.sellerId).firstOrNull,
@@ -128,14 +128,11 @@ class _ConnectPaymentAccountScreenState
     };
 
     return ResponsivePage(
+      title: widget.accountId == null
+          ? l10n.connectTitle(companyName(widget.company))
+          : l10n.replaceTitle(companyName(widget.company)),
+      width: PageWidth.form,
       children: [
-        Text(
-          widget.accountId == null
-              ? l10n.connectTitle(companyName(widget.company))
-              : l10n.replaceTitle(companyName(widget.company)),
-          style: text.headlineMedium,
-        ),
-        const SizedBox(height: 8),
         Text(l10n.connectSecretsNote),
         const SizedBox(height: 16),
         if (membership != null && !canManagePaymentAccounts(membership))
@@ -163,12 +160,7 @@ class _ConnectPaymentAccountScreenState
                   const SizedBox(height: 12),
                 ],
                 if (_problem case final problem?) ...[
-                  Text(
-                    problem,
-                    style: text.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
+                  Notice(message: problem),
                   const SizedBox(height: 12),
                 ],
                 Row(
@@ -225,10 +217,12 @@ class ReplaceCredentialsScreen extends ConsumerWidget {
             accountId: account.id,
           ),
           null => ResponsivePage(
+            width: PageWidth.form,
             children: [Text(AppLocalizations.of(context).paymentAccountGone)],
           ),
         },
         AsyncError() => ResponsivePage(
+          width: PageWidth.form,
           children: [Text(AppLocalizations.of(context).requestUnavailable)],
         ),
         _ => const Center(child: CircularProgressIndicator()),

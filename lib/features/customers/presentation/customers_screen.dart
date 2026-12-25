@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,16 +43,15 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final customers = ref.watch(
       customersProvider((sellerId: widget.sellerId, search: _search)),
     );
 
     return ResponsivePage(
+      title: l10n.customersTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.customersTitle, style: text.headlineMedium),
-        const SizedBox(height: 16),
         TextField(
           key: const Key('customers-search'),
           controller: _field,
@@ -68,7 +68,8 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.customersNone),
-              for (final customer in value)
+              for (final (index, customer) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   child: ListTile(
                     key: Key('customer-${customer.id}'),
@@ -90,6 +91,7 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),

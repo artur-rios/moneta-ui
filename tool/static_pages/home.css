@@ -1,20 +1,13 @@
 /* The public home page's styles (IR-28). tool/build_static_pages.dart copies this file into the web build as
-   /static-pages/home.css. Moneta's colours come from the app's theme seed, #1B6B4F; the fonts are the system's, so
-   nothing is fetched from another site and the Content Security Policy stays as it is. */
+   /static-pages/home.css, beside /static-pages/bifrost.css, the design system's variables with Moneta's accent and the
+   Geist faces of the Flutter build, which the page loads first. Every colour, size, radius and type style below is one
+   of those `--bf-*` variables, none is typed here: the page follows the system's light or dark scheme as the variables
+   do, in the app's typeface, and nothing is fetched from another site, so the Content Security Policy stays as it is.
+   The window classes are the app's (lib/app/layout.dart): compact below 600 pixels, medium below 840, expanded from
+   there. */
 
 :root {
-  --brand: #1b6b4f;
-  --brand-dark: #12503a;
-  --brand-soft: #e6f2ec;
-  --ink: #17201c;
-  --muted: #4a5a53;
-  --line: #d5e2db;
-  --paper: #ffffff;
-  --wash: #f5f9f7;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  color: var(--ink);
-  background: var(--paper);
-  line-height: 1.55;
+  color-scheme: light dark;
 }
 
 * {
@@ -23,259 +16,462 @@
 
 body {
   margin: 0;
+  font: var(--bf-type-body-weight) var(--bf-type-body-size) / var(--bf-type-body-height) var(--bf-font-sans);
+  letter-spacing: var(--bf-type-body-tracking);
+  color: var(--bf-text);
+  background: var(--bf-background);
 }
 
 a {
-  color: var(--brand);
+  color: var(--bf-accent);
 }
 
-a:focus-visible,
-.button:focus-visible {
-  outline: 3px solid var(--brand);
-  outline-offset: 2px;
+:focus-visible {
+  outline: var(--bf-focus-ring);
+  outline-offset: var(--bf-size-focus-offset);
 }
 
 .skip {
   position: absolute;
   left: -9999px;
-}
-
-.skip:focus {
-  left: 1rem;
-  top: 1rem;
-  padding: 0.5rem 1rem;
-  background: var(--paper);
   z-index: 1;
 }
 
+.skip:focus {
+  left: var(--bf-space-16);
+  top: var(--bf-space-16);
+  padding: var(--bf-space-8) var(--bf-space-16);
+  background: var(--bf-background);
+}
+
 .wrap {
-  max-width: 68rem;
+  max-width: var(--bf-size-list-max);
   margin: 0 auto;
-  padding: 0 1.25rem;
+  padding: 0 var(--bf-size-page-inset-expanded);
+}
+
+/* Buttons and text buttons, as the app draws them: pills in the button type. */
+
+.button,
+.top nav > a,
+.card a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--bf-size-control-touch);
+  border-radius: var(--bf-radius-pill);
+  font: var(--bf-type-button-weight) var(--bf-type-button-size) / var(--bf-type-button-height) var(--bf-font-sans);
+  letter-spacing: var(--bf-type-button-tracking);
+  text-align: center;
+  text-decoration: none;
+}
+
+.button {
+  padding: 0 var(--bf-space-24);
+}
+
+.top nav > a,
+.card a {
+  padding: 0 var(--bf-space-12);
+  color: var(--bf-accent);
+}
+
+.button:hover,
+.top nav > a:hover,
+.card a:hover {
+  box-shadow: inset 0 0 0 100vmax color-mix(in srgb, currentColor 10%, transparent);
+}
+
+@media (pointer: fine) {
+  .button,
+  .top nav > a,
+  .card a {
+    min-height: var(--bf-size-control);
+  }
 }
 
 /* Header */
 
 .top {
-  border-bottom: 1px solid var(--line);
+  background: var(--bf-background);
+  border-bottom: 1px solid var(--bf-border);
 }
 
 .top .wrap {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.5rem;
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  gap: 0 var(--bf-space-16);
+  min-height: calc(var(--bf-size-control-touch) + var(--bf-space-16));
+  padding-top: var(--bf-space-4);
+  padding-bottom: var(--bf-space-4);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: var(--bf-space-12);
   margin-right: auto;
-  color: var(--ink);
-  font-weight: 700;
-  font-size: 1.25rem;
+  min-height: var(--bf-size-control-touch);
+  color: var(--bf-text);
+  font-size: var(--bf-type-headline-size);
+  line-height: var(--bf-type-headline-height);
+  font-weight: var(--bf-type-headline-weight);
+  letter-spacing: var(--bf-type-headline-tracking);
   text-decoration: none;
 }
 
 .brand img {
-  width: 2rem;
-  height: 2rem;
-  border-radius: 0.5rem;
+  display: block;
+  flex: none;
 }
 
 .top nav {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem 1.25rem;
-}
-
-.top nav a {
-  text-decoration: none;
-  font-weight: 600;
+  gap: 0 var(--bf-space-4);
 }
 
 .languages {
   display: inline-flex;
-  gap: 0.4rem;
-  color: var(--muted);
+  align-items: center;
+  gap: var(--bf-space-4);
+  color: var(--bf-muted);
+  font-size: var(--bf-type-small-size);
+  line-height: var(--bf-type-small-height);
+}
+
+.top .languages {
+  margin-left: var(--bf-space-8);
+}
+
+.languages a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--bf-size-min-target);
+  padding: 0 var(--bf-space-4);
+  font-weight: var(--bf-type-body-strong-weight);
+  text-decoration: none;
+}
+
+.languages a:hover {
+  text-decoration: underline;
 }
 
 .languages a[aria-current="page"] {
-  color: var(--ink);
-  text-decoration: none;
-  font-weight: 700;
+  color: var(--bf-text);
 }
 
-/* Hero */
+.languages a[aria-current="page"]:hover {
+  text-decoration: none;
+}
+
+/* Hero: the accent, with the text the design system sets on it. */
 
 .hero {
-  background: linear-gradient(180deg, var(--brand-soft), var(--paper));
-  padding: 4rem 0 3rem;
+  padding: calc(var(--bf-space-56) * 2) 0;
+  background: var(--bf-accent);
+  color: var(--bf-on-accent);
+}
+
+.hero :focus-visible {
+  outline-color: var(--bf-on-accent);
+}
+
+.hero .wrap {
+  position: relative;
+}
+
+/* The mark, large, in two rings of the text's colour over the accent, beside the words: as wide as the room the
+   words leave, up to 360 pixels. From the medium class down the words take the whole width and it is not shown.
+   Decoration: its image has no text. */
+.hero-art {
+  position: absolute;
+  top: 50%;
+  right: var(--bf-size-page-inset-expanded);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: min(360px, 100% - 2 * var(--bf-size-page-inset-expanded) - var(--bf-size-form-max) - var(--bf-space-56));
+  aspect-ratio: 1;
+  border-radius: var(--bf-radius-pill);
+  background: color-mix(in srgb, var(--bf-on-accent) 8%, transparent);
+  transform: translateY(-50%);
+}
+
+.hero-art::before {
+  content: "";
+  position: absolute;
+  inset: 12%;
+  border-radius: var(--bf-radius-pill);
+  background: color-mix(in srgb, var(--bf-on-accent) 10%, transparent);
+}
+
+.hero-art img {
+  position: relative;
+  display: block;
+  width: 40%;
+  height: auto;
 }
 
 .hero h1 {
   margin: 0;
-  font-size: clamp(2.5rem, 7vw, 4rem);
-  line-height: 1.1;
-  color: var(--brand-dark);
+  font-size: var(--bf-type-display-size);
+  line-height: var(--bf-type-display-height);
+  font-weight: var(--bf-type-display-weight);
+  letter-spacing: var(--bf-type-display-tracking);
 }
 
 .tagline {
-  margin: 0.5rem 0 0;
-  font-size: clamp(1.25rem, 3vw, 1.6rem);
-  font-weight: 600;
+  margin: var(--bf-space-12) 0 0;
+  font-size: var(--bf-type-headline-size);
+  line-height: var(--bf-type-headline-height);
+  font-weight: var(--bf-type-headline-weight);
+  letter-spacing: var(--bf-type-headline-tracking);
 }
 
 .intro {
-  max-width: 38rem;
-  margin: 1rem 0 0;
-  font-size: 1.125rem;
-  color: var(--muted);
+  max-width: var(--bf-size-form-max);
+  margin: var(--bf-space-16) 0 0;
+  font-size: var(--bf-type-headline-size);
+  line-height: var(--bf-type-headline-height);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
-  margin-top: 2rem;
-}
-
-.button {
-  display: inline-block;
-  padding: 0.75rem 1.5rem;
-  border-radius: 999px;
-  font-weight: 600;
-  text-decoration: none;
-  border: 2px solid var(--brand);
+  gap: var(--bf-space-12) var(--bf-space-16);
+  margin-top: var(--bf-space-40);
 }
 
 .button.primary {
-  background: var(--brand);
-  color: #fff;
-}
-
-.button.primary:hover {
-  background: var(--brand-dark);
-  border-color: var(--brand-dark);
+  background: var(--bf-on-accent);
+  color: var(--bf-accent);
 }
 
 .button.secondary {
-  background: transparent;
-  color: var(--brand);
+  border: 1px solid var(--bf-on-accent);
+  color: var(--bf-on-accent);
 }
 
-/* Sections */
+/* Bands */
 
 section {
-  padding: 3rem 0;
+  padding: calc(var(--bf-space-56) + var(--bf-space-32)) 0;
 }
 
 section h2 {
-  margin: 0 0 1.5rem;
-  font-size: 1.75rem;
+  margin: 0 0 var(--bf-space-40);
+  font-size: var(--bf-type-display-size-medium);
+  line-height: var(--bf-type-display-height-medium);
+  font-weight: var(--bf-type-display-weight);
+  letter-spacing: var(--bf-type-display-tracking);
 }
 
 .cards,
 .steps {
   display: grid;
-  gap: 1.25rem;
-  grid-template-columns: 1fr;
+  grid-template-columns: repeat(3, 1fr);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-@media (min-width: 48rem) {
-  .cards,
-  .steps {
-    grid-template-columns: repeat(3, 1fr);
-  }
+.cards {
+  gap: var(--bf-space-20);
 }
 
-.card,
-.step {
-  padding: 1.5rem;
-  border: 1px solid var(--line);
-  border-radius: 1rem;
-  background: var(--paper);
+.steps {
+  gap: var(--bf-space-32);
+  counter-reset: step;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--bf-space-24) var(--bf-space-24) var(--bf-space-12);
+  border: 1px solid var(--bf-border);
+  border-radius: var(--bf-radius-card);
+  background: var(--bf-surface);
 }
 
 .card h3,
 .step h3 {
-  margin: 0 0 0.5rem;
-  font-size: 1.2rem;
+  margin: 0;
+  font-size: var(--bf-type-headline-size);
+  line-height: var(--bf-type-headline-height);
+  font-weight: var(--bf-type-headline-weight);
+  letter-spacing: var(--bf-type-headline-tracking);
 }
 
 .card p,
 .step p {
-  margin: 0;
-  color: var(--muted);
+  margin: var(--bf-space-8) 0 0;
+  color: var(--bf-muted);
 }
 
+/* The link's own inset lines its words up with the text above; the card's lower padding takes its height into
+   account. */
 .card a {
-  display: inline-block;
-  margin-top: 1rem;
-  font-weight: 600;
+  margin: auto 0 0 calc(var(--bf-space-12) * -1);
+}
+
+.card p {
+  margin-bottom: var(--bf-space-8);
 }
 
 .how {
-  background: var(--wash);
-}
-
-.steps {
-  counter-reset: step;
+  background: var(--bf-raised);
 }
 
 .step::before {
   counter-increment: step;
   content: counter(step);
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 2rem;
-  height: 2rem;
-  margin-bottom: 0.75rem;
-  border-radius: 50%;
-  background: var(--brand);
-  color: #fff;
-  font-weight: 700;
+  width: var(--bf-space-56);
+  height: var(--bf-space-56);
+  margin-bottom: var(--bf-space-20);
+  border-radius: var(--bf-radius-pill);
+  background: var(--bf-accent);
+  color: var(--bf-on-accent);
+  font-size: var(--bf-type-headline-size);
+  line-height: var(--bf-type-headline-height);
+  font-weight: var(--bf-type-headline-weight);
 }
 
 .access .note {
-  padding: 1.5rem;
-  border-left: 4px solid var(--brand);
-  border-radius: 0.5rem;
-  background: var(--brand-soft);
+  padding: var(--bf-space-32);
+  border: 1px solid var(--bf-border);
+  border-radius: var(--bf-radius-card);
+  background: var(--bf-surface);
 }
 
 .access h2 {
-  margin-bottom: 0.5rem;
-  font-size: 1.4rem;
+  margin: 0;
+  font-size: var(--bf-type-headline-size);
+  line-height: var(--bf-type-headline-height);
+  font-weight: var(--bf-type-headline-weight);
+  letter-spacing: var(--bf-type-headline-tracking);
 }
 
 .access p {
-  margin: 0;
+  max-width: var(--bf-size-reading-max);
+  margin: var(--bf-space-12) 0 0;
+  color: var(--bf-muted);
 }
 
 /* Footer */
 
 footer {
-  border-top: 1px solid var(--line);
-  padding: 1.5rem 0;
-  color: var(--muted);
+  padding: var(--bf-space-24) 0;
+  border-top: 1px solid var(--bf-border);
+  background: var(--bf-raised);
+  color: var(--bf-muted);
+  font-size: var(--bf-type-small-size);
+  line-height: var(--bf-type-small-height);
 }
 
 footer .wrap {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem 1.5rem;
   align-items: center;
+  gap: 0 var(--bf-space-24);
 }
 
 footer .copyright {
   margin-right: auto;
+}
+
+footer .languages {
+  margin-left: calc(var(--bf-space-4) * -1);
+}
+
+footer .wrap > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--bf-size-min-target);
+  color: var(--bf-text);
+  font-weight: var(--bf-type-body-strong-weight);
+  text-decoration: none;
+}
+
+footer .wrap > a:hover {
+  text-decoration: underline;
+}
+
+/* Medium */
+
+@media (max-width: 839.98px) {
+  .wrap {
+    padding-left: var(--bf-size-page-inset-medium);
+    padding-right: var(--bf-size-page-inset-medium);
+  }
+
+  .cards,
+  .steps {
+    grid-template-columns: 1fr;
+  }
+
+  .hero-art {
+    display: none;
+  }
+
+  .hero h1 {
+    font-size: var(--bf-type-display-size-medium);
+    line-height: var(--bf-type-display-height-medium);
+  }
+}
+
+/* Compact */
+
+@media (max-width: 599.98px) {
+  .wrap {
+    padding-left: var(--bf-size-page-inset-compact);
+    padding-right: var(--bf-size-page-inset-compact);
+  }
+
+  /* The links take a row of their own, their words on the brand's edge; the language switch stays on the brand's
+     row, at its end. */
+  .top .wrap {
+    position: relative;
+  }
+
+  .top nav {
+    flex-basis: 100%;
+    margin-left: calc(var(--bf-space-12) * -1);
+  }
+
+  .top .languages {
+    position: absolute;
+    top: var(--bf-space-4);
+    right: calc(var(--bf-size-page-inset-compact) - var(--bf-space-4));
+    min-height: var(--bf-size-control-touch);
+    margin-left: 0;
+  }
+
+  .hero {
+    padding: calc(var(--bf-space-56) + var(--bf-space-8)) 0;
+  }
+
+  .actions .button {
+    flex: 1 1 auto;
+  }
+
+  .hero h1,
+  section h2 {
+    font-size: var(--bf-type-display-size-compact);
+    line-height: var(--bf-type-display-height-compact);
+  }
+
+  section {
+    padding: var(--bf-space-56) 0;
+  }
+
+  .access .note {
+    padding: var(--bf-space-24);
+  }
 }

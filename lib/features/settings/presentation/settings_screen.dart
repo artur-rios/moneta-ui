@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
+import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../../customer_area/presentation/customer_sign_in_screen.dart';
 import '../data/api_settings_repository.dart';
 import '../domain/settings.dart';
@@ -38,12 +41,11 @@ class SettingsScreen extends ConsumerWidget {
         membership.active;
 
     return ResponsivePage(
+      title: l10n.settingsTitle,
+      subtitle: membership?.name,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.settingsTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canChange)
           Text(l10n.settingsReadOnly),
         const SizedBox(height: 16),
@@ -252,7 +254,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               decoration: InputDecoration(
                 labelText: l10n.settingsSuspensionLabel,
                 helperText: l10n.settingsSuspensionHelp,
-                helperMaxLines: 3,
+                helperMaxLines: helperLines,
               ),
               validator: (value) =>
                   _range(value, 1, 90, l10n.settingsSuspensionRange) ??
@@ -268,7 +270,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               decoration: InputDecoration(
                 labelText: l10n.settingsRetentionLabel,
                 helperText: l10n.settingsRetentionHelp,
-                helperMaxLines: 3,
+                helperMaxLines: helperLines,
               ),
               validator: (value) =>
                   _range(value, 5, 100, l10n.settingsRetentionRange) ??
@@ -286,12 +288,18 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             ),
             if (enabled) ...[
               const SizedBox(height: 24),
+              // Across the form in a phone's width, as a form's one primary button is.
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: FilledButton(
-                  key: const Key('settings-save'),
-                  onPressed: _saving ? null : _save,
-                  child: Text(l10n.save),
+                child: SizedBox(
+                  width: windowClassOf(context) == BifrostWindowClass.compact
+                      ? double.infinity
+                      : null,
+                  child: FilledButton(
+                    key: const Key('settings-save'),
+                    onPressed: _saving ? null : _save,
+                    child: Text(l10n.save),
+                  ),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
@@ -10,6 +11,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/billing_states.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../data/api_reports_repository.dart';
 import '../domain/reports.dart';
 
@@ -103,9 +105,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final now = DateTime.now();
 
     return ResponsivePage(
+      title: l10n.reportsTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.reportsTitle, style: text.headlineMedium),
-        const SizedBox(height: 16),
         Text(l10n.reportCharged, style: text.titleLarge),
         const SizedBox(height: 8),
         Wrap(
@@ -163,7 +165,8 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.currencies.isEmpty) Text(l10n.reportNothingCharged),
-              for (final figures in value.currencies)
+              for (final (index, figures) in value.currencies.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   key: Key('report-charged-${figures.currency}'),
                   child: Padding(
@@ -185,6 +188,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -202,6 +206,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 Text(l10n.reportNoFailedPayments),
               for (final payment in value.failedPayments)
                 ListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: Text(who(payment.customer)),
                   subtitle: Text(
                     [
@@ -219,11 +224,13 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
               if (value.subscriptions.isEmpty) Text(l10n.reportNoTroubled),
               for (final subscription in value.subscriptions)
                 ListTile(
+                  contentPadding: EdgeInsets.zero,
                   key: Key('report-troubled-${subscription.subscriptionId}'),
                   title: Text(who(subscription.customer)),
-                  subtitle: Text(
-                    '${subscription.product} · '
-                    '${subscriptionStateLabel(l10n, subscription.state)}',
+                  subtitle: StateHeading(
+                    text: subscription.product,
+                    state: subscriptionStateLabel(l10n, subscription.state),
+                    tone: subscriptionStateTone(subscription.state),
                   ),
                   onTap: () => open(subscription.customerId),
                 ),
@@ -272,6 +279,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
               for (final bill in value.bills)
                 ListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: Text(who(bill.customer)),
                   subtitle: Text(
                     [
@@ -284,6 +292,7 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
                 ),
               for (final renewal in value.renewals)
                 ListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: Text(who(renewal.customer)),
                   subtitle: Text(
                     [

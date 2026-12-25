@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:moneta_ui/features/customers/domain/customers.dart';
@@ -152,7 +153,18 @@ void main() {
 
       expect(find.text('Ada Lovelace'), findsOneWidget);
       expect(find.textContaining('Reference user-42'), findsOneWidget);
-      expect(find.text('Pro · Active'), findsOneWidget);
+      final subscription = find.byKey(const Key('customer-subscription-sub-1'));
+      expect(
+        find.descendant(of: subscription, matching: find.text('Pro')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: subscription,
+          matching: find.widgetWithText(BifrostStatusPill, 'Active'),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('•••• 4242'), findsOneWidget);
     },
   );

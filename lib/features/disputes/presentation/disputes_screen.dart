@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,6 +9,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/leave.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../data/api_disputes_repository.dart';
 import '../domain/disputes.dart';
 
@@ -24,6 +26,14 @@ String disputeStateLabel(AppLocalizations l10n, String state) =>
       _ => state,
     };
 
+/// The tone a dispute's state is shown in: one awaiting an answer needs one, won, lost.
+BifrostTone disputeStateTone(String state) => switch (state) {
+  'Open' => BifrostTone.warning,
+  'Won' => BifrostTone.success,
+  'Lost' => BifrostTone.error,
+  _ => BifrostTone.neutral,
+};
+
 /// UC-35 step 5: every member sees the seller's disputes and answers each at its payment company (FR-RF-13).
 class DisputesScreen extends ConsumerWidget {
   const DisputesScreen({required this.sellerId, super.key});
@@ -38,9 +48,9 @@ class DisputesScreen extends ConsumerWidget {
     final disputes = ref.watch(disputesProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.disputesTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.disputesTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         Text(l10n.disputesIntro),
         const SizedBox(height: 16),
         switch (disputes) {
@@ -48,7 +58,8 @@ class DisputesScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.disputes.isEmpty) Text(l10n.disputesEmpty),
-              for (final dispute in value.disputes)
+              for (final (index, dispute) in value.disputes.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   key: Key('dispute-${dispute.id}'),
                   child: Padding(
@@ -56,8 +67,8 @@ class DisputesScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          l10n.disputeSummary(
+                        StateHeading(
+                          text: l10n.disputeSummary(
                             dispute.customerEmail ??
                                 dispute.customerName ??
                                 l10n.disputeCustomerUnknown,
@@ -67,10 +78,11 @@ class DisputesScreen extends ConsumerWidget {
                               locale,
                             ),
                           ),
+                          state: disputeStateLabel(l10n, dispute.state),
+                          tone: disputeStateTone(dispute.state),
                           style: text.titleMedium,
                         ),
-                        const SizedBox(height: 4),
-                        Text(disputeStateLabel(l10n, dispute.state)),
+                        const SizedBox(height: BifrostSpace.s4),
                         Text(
                           l10n.disputeOpenedOn(
                             formatDate(dispute.openedAt, locale),
@@ -97,6 +109,7 @@ class DisputesScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              ],
               if (value.more) ...[
                 const SizedBox(height: 8),
                 Text(l10n.disputesMore),

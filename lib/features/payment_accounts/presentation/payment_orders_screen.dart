@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_accounts_screen.dart';
@@ -101,23 +102,19 @@ class _PaymentOrdersScreenState extends ConsumerState<PaymentOrdersScreen> {
     final loaded = ref.watch(paymentOrdersProvider(widget.sellerId));
 
     return ResponsivePage(
+      title: l10n.paymentOrdersTitle,
+      subtitle: membership?.name,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.paymentOrdersTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         Text(l10n.paymentOrdersIntro),
-        if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
-        else if (membership != null && !canManage)
+        if (membership != null && !membership.active) ...[
+          // Apart from the line above it, as a box is.
+          const SizedBox(height: 12),
+          Notice(message: l10n.sellerSuspendedReadOnly),
+        ] else if (membership != null && !canManage)
           Text(l10n.paymentAccountsReadOnly),
         const SizedBox(height: 16),
         if (_problem case final problem?) ...[
-          Text(
-            problem,
-            style: text.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.error,
-            ),
-          ),
+          Notice(message: problem),
           const SizedBox(height: 12),
         ],
         switch (loaded) {

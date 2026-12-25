@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +9,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/money.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_coupons_repository.dart';
 import '../domain/catalogue.dart';
 import 'catalogue_screen.dart';
@@ -64,7 +66,6 @@ class CouponsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
@@ -80,12 +81,12 @@ class CouponsScreen extends ConsumerWidget {
     final coupons = ref.watch(couponsProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.couponsTitle,
+      subtitle: membership?.name,
+      width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.couponsTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)
           Text(l10n.catalogueReadOnly),
         if (canManage)
@@ -103,7 +104,8 @@ class CouponsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.couponsNone),
-              for (final coupon in value)
+              for (final (index, coupon) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   child: ListTile(
                     title: Text(coupon.code),
@@ -119,6 +121,7 @@ class CouponsScreen extends ConsumerWidget {
                         : null,
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -136,7 +139,7 @@ class CouponsScreen extends ConsumerWidget {
   ) async {
     final repository = ref.read(couponsRepositoryProvider);
     final unavailable = AppLocalizations.of(context).requestUnavailable;
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _CouponDialog(
         products: [
@@ -164,23 +167,22 @@ class CouponsScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.archiveCouponTitle(coupon.code)),
-        content: Text(l10n.archiveCouponBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('archive-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.archive),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.archiveCouponTitle(coupon.code),
+      content: (context) => Text(l10n.archiveCouponBody),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('archive-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.archive),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;
@@ -316,180 +318,175 @@ class _CouponDialogState extends State<_CouponDialog> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toString();
-    return AlertDialog(
-      title: Text(l10n.newCoupon),
+    return BifrostDialogLayout(
+      title: l10n.newCoupon,
       content: Form(
         key: _form,
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextFormField(
-                key: const Key('coupon-code'),
-                controller: _code,
-                decoration: InputDecoration(labelText: l10n.couponCode),
-                validator: (value) {
-                  final code = (value ?? '').trim();
-                  if (code.isEmpty) {
-                    return l10n.fieldRequired;
-                  }
-                  return _codePattern.hasMatch(code)
-                      ? null
-                      : l10n.couponCodeInvalid;
-                },
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                children: [
-                  ChoiceChip(
-                    key: const Key('coupon-kind-percent'),
-                    label: Text(l10n.couponKindPercent),
-                    selected: _byPercent,
-                    onSelected: (_) => setState(() => _byPercent = true),
-                  ),
-                  ChoiceChip(
-                    key: const Key('coupon-kind-amount'),
-                    label: Text(l10n.couponKindAmount),
-                    selected: !_byPercent,
-                    onSelected: (_) => setState(() => _byPercent = false),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              if (_byPercent)
-                TextFormField(
-                  key: const Key('coupon-percent'),
-                  controller: _percent,
-                  decoration: InputDecoration(labelText: l10n.couponPercent),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: (value) {
-                    final text = (value ?? '').trim();
-                    final percent = _percentPattern.hasMatch(text)
-                        ? num.parse(text.replaceAll(',', '.'))
-                        : null;
-                    return percent == null || percent <= 0 || percent > 100
-                        ? l10n.couponPercentInvalid
-                        : null;
-                  },
-                )
-              else ...[
-                TextFormField(
-                  key: const Key('coupon-amount'),
-                  controller: _amount,
-                  decoration: InputDecoration(labelText: l10n.couponAmount),
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  validator: (value) {
-                    final amount = parseMoney(value ?? '', _currency);
-                    return amount == null || amount <= 0
-                        ? l10n.priceAmountInvalid
-                        : null;
-                  },
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextFormField(
+              key: const Key('coupon-code'),
+              controller: _code,
+              decoration: InputDecoration(labelText: l10n.couponCode),
+              validator: (value) {
+                final code = (value ?? '').trim();
+                if (code.isEmpty) {
+                  return l10n.fieldRequired;
+                }
+                return _codePattern.hasMatch(code)
+                    ? null
+                    : l10n.couponCodeInvalid;
+              },
+            ),
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                ChoiceChip(
+                  key: const Key('coupon-kind-percent'),
+                  label: Text(l10n.couponKindPercent),
+                  selected: _byPercent,
+                  onSelected: (_) => setState(() => _byPercent = true),
                 ),
-                const SizedBox(height: 8),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final currency in const ['BRL', 'USD'])
-                      ChoiceChip(
-                        key: Key('coupon-currency-$currency'),
-                        label: Text(currency),
-                        selected: _currency == currency,
-                        onSelected: (_) => setState(() => _currency = currency),
-                      ),
-                  ],
+                ChoiceChip(
+                  key: const Key('coupon-kind-amount'),
+                  label: Text(l10n.couponKindAmount),
+                  selected: !_byPercent,
+                  onSelected: (_) => setState(() => _byPercent = false),
                 ),
               ],
-              const SizedBox(height: 12),
+            ),
+            const SizedBox(height: 12),
+            if (_byPercent)
+              TextFormField(
+                key: const Key('coupon-percent'),
+                controller: _percent,
+                decoration: InputDecoration(labelText: l10n.couponPercent),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (value) {
+                  final text = (value ?? '').trim();
+                  final percent = _percentPattern.hasMatch(text)
+                      ? num.parse(text.replaceAll(',', '.'))
+                      : null;
+                  return percent == null || percent <= 0 || percent > 100
+                      ? l10n.couponPercentInvalid
+                      : null;
+                },
+              )
+            else ...[
+              TextFormField(
+                key: const Key('coupon-amount'),
+                controller: _amount,
+                decoration: InputDecoration(labelText: l10n.couponAmount),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
+                validator: (value) {
+                  final amount = parseMoney(value ?? '', _currency);
+                  return amount == null || amount <= 0
+                      ? l10n.priceAmountInvalid
+                      : null;
+                },
+              ),
+              const SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final (duration, label) in [
-                    ('Once', l10n.couponDurationOnce),
-                    ('Repeating', l10n.couponDurationRepeating),
-                    ('Forever', l10n.couponDurationForever),
-                  ])
+                  for (final currency in const ['BRL', 'USD'])
                     ChoiceChip(
-                      key: Key('coupon-duration-$duration'),
-                      label: Text(label),
-                      selected: _duration == duration,
-                      onSelected: (_) => setState(() => _duration = duration),
+                      key: Key('coupon-currency-$currency'),
+                      label: Text(currency),
+                      selected: _currency == currency,
+                      onSelected: (_) => setState(() => _currency = currency),
                     ),
                 ],
               ),
-              if (_duration == 'Repeating') ...[
-                const SizedBox(height: 12),
-                TextFormField(
-                  key: const Key('coupon-periods'),
-                  controller: _periods,
-                  decoration: InputDecoration(labelText: l10n.couponPeriods),
-                  keyboardType: TextInputType.number,
-                  validator: (value) => _atLeastOne(
-                    value,
-                    l10n.couponPeriodsInvalid,
-                    required: true,
+            ],
+            const SizedBox(height: 12),
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final (duration, label) in [
+                  ('Once', l10n.couponDurationOnce),
+                  ('Repeating', l10n.couponDurationRepeating),
+                  ('Forever', l10n.couponDurationForever),
+                ])
+                  ChoiceChip(
+                    key: Key('coupon-duration-$duration'),
+                    label: Text(label),
+                    selected: _duration == duration,
+                    onSelected: (_) => setState(() => _duration = duration),
                   ),
-                ),
               ],
+            ),
+            if (_duration == 'Repeating') ...[
               const SizedBox(height: 12),
               TextFormField(
-                key: const Key('coupon-max-uses'),
-                controller: _maxUses,
-                decoration: InputDecoration(labelText: l10n.couponMaxUses),
+                key: const Key('coupon-periods'),
+                controller: _periods,
+                decoration: InputDecoration(labelText: l10n.couponPeriods),
                 keyboardType: TextInputType.number,
-                validator: (value) =>
-                    _atLeastOne(value, l10n.couponMaxUsesInvalid),
-              ),
-              const SizedBox(height: 12),
-              Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: OutlinedButton.icon(
-                  key: const Key('coupon-expiry'),
-                  icon: const Icon(Icons.event),
-                  label: Text(
-                    _expiresOn == null
-                        ? l10n.couponSetExpiry
-                        : l10n.couponUntil(
-                            DateFormat.yMMMd(locale).format(_expiresOn!),
-                          ),
-                  ),
-                  onPressed: () => unawaited(_pickExpiry()),
+                validator: (value) => _atLeastOne(
+                  value,
+                  l10n.couponPeriodsInvalid,
+                  required: true,
                 ),
               ),
-              if (widget.products.isNotEmpty) ...[
-                const SizedBox(height: 12),
-                Text(l10n.couponProducts),
-                Wrap(
-                  spacing: 8,
-                  children: [
-                    for (final product in widget.products)
-                      FilterChip(
-                        key: Key('coupon-product-${product.id}'),
-                        label: Text(product.name),
-                        selected: _products.contains(product.id),
-                        onSelected: (selected) => setState(
-                          () => selected
-                              ? _products.add(product.id)
-                              : _products.remove(product.id),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-              if (_problem case final problem?) ...[
-                const SizedBox(height: 12),
-                Text(
-                  problem,
-                  style: TextStyle(color: Theme.of(context).colorScheme.error),
-                ),
-              ],
             ],
-          ),
+            const SizedBox(height: 12),
+            TextFormField(
+              key: const Key('coupon-max-uses'),
+              controller: _maxUses,
+              decoration: InputDecoration(labelText: l10n.couponMaxUses),
+              keyboardType: TextInputType.number,
+              validator: (value) =>
+                  _atLeastOne(value, l10n.couponMaxUsesInvalid),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: OutlinedButton.icon(
+                key: const Key('coupon-expiry'),
+                icon: const Icon(Icons.event),
+                label: Text(
+                  _expiresOn == null
+                      ? l10n.couponSetExpiry
+                      : l10n.couponUntil(
+                          DateFormat.yMMMd(locale).format(_expiresOn!),
+                        ),
+                ),
+                onPressed: () => unawaited(_pickExpiry()),
+              ),
+            ),
+            if (widget.products.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              Text(l10n.couponProducts),
+              Wrap(
+                spacing: 8,
+                children: [
+                  for (final product in widget.products)
+                    FilterChip(
+                      key: Key('coupon-product-${product.id}'),
+                      label: Text(product.name),
+                      selected: _products.contains(product.id),
+                      onSelected: (selected) => setState(
+                        () => selected
+                            ? _products.add(product.id)
+                            : _products.remove(product.id),
+                      ),
+                    ),
+                ],
+              ),
+            ],
+            if (_problem case final problem?) ...[
+              const SizedBox(height: 12),
+              Notice(message: problem),
+            ],
+          ],
         ),
       ),
       actions: [

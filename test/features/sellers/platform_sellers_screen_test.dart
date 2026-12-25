@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:moneta_ui/shared/session/session.dart';
@@ -35,6 +36,19 @@ Map<String, Object?> _paged(List<Map<String, Object?>> items) => {
   'hasNextPage': false,
 };
 
+/// The seller [id]'s row shows its [state] as a status pill and the [rest] of its line.
+void _expectRow(String id, String state, String rest) {
+  final row = find.byKey(Key('seller-$id'));
+  expect(
+    find.descendant(
+      of: row,
+      matching: find.widgetWithText(BifrostStatusPill, state),
+    ),
+    findsOneWidget,
+  );
+  expect(find.descendant(of: row, matching: find.text(rest)), findsOneWidget);
+}
+
 Future<void> _confirm(WidgetTester tester, String button) async {
   await tester.tap(find.widgetWithText(TextButton, button).first);
   await tester.pumpAndSettle();
@@ -62,14 +76,8 @@ void main() {
 
       expect(find.text('Sellers'), findsWidgets);
       expect(find.text('Alpha'), findsOneWidget);
-      expect(
-        find.text('Active · Brazil · 3 members · created 11/2/2026'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Suspended · Brazil · 1 member · created 11/2/2026'),
-        findsOneWidget,
-      );
+      _expectRow('a', 'Active', 'Brazil · 3 members · created 11/2/2026');
+      _expectRow('z', 'Suspended', 'Brazil · 1 member · created 11/2/2026');
       expect(find.widgetWithText(TextButton, 'Suspend'), findsOneWidget);
       expect(find.widgetWithText(TextButton, 'Reactivate'), findsOneWidget);
     },

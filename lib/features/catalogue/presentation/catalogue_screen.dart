@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_catalogue_repository.dart';
 import '../domain/catalogue.dart';
 import 'product_prices.dart';
@@ -42,7 +44,6 @@ class CatalogueScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
         value.where((seller) => seller.id == sellerId).firstOrNull,
@@ -52,9 +53,10 @@ class CatalogueScreen extends ConsumerWidget {
     final products = ref.watch(productsProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.catalogueTitle,
+      subtitle: membership?.name,
+      width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.catalogueTitle, style: text.headlineMedium),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
@@ -66,7 +68,7 @@ class CatalogueScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 8),
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)
           Text(l10n.catalogueReadOnly),
         if (canManage)
@@ -84,7 +86,8 @@ class CatalogueScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.productsNone),
-              for (final product in value)
+              for (final (index, product) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -132,6 +135,7 @@ class CatalogueScreen extends ConsumerWidget {
                     ],
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -149,7 +153,7 @@ class CatalogueScreen extends ConsumerWidget {
   ) async {
     final repository = ref.read(catalogueRepositoryProvider);
     final unavailable = AppLocalizations.of(context).requestUnavailable;
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _ProductDialog(
         product: product,
@@ -188,23 +192,22 @@ class CatalogueScreen extends ConsumerWidget {
   ) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.archiveProductTitle(product.name)),
-        content: Text(l10n.archiveProductBody),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('archive-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.archive),
-          ),
-        ],
-      ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.archiveProductTitle(product.name),
+      content: (context) => Text(l10n.archiveProductBody),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('archive-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.archive),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;
@@ -285,8 +288,8 @@ class _ProductDialogState extends State<_ProductDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(widget.product == null ? l10n.newProduct : l10n.editProduct),
+    return BifrostDialogLayout(
+      title: widget.product == null ? l10n.newProduct : l10n.editProduct,
       content: Form(
         key: _form,
         child: Column(
@@ -326,10 +329,7 @@ class _ProductDialogState extends State<_ProductDialog> {
             ],
             if (_problem case final problem?) ...[
               const SizedBox(height: 12),
-              Text(
-                problem,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              Notice(message: problem),
             ],
           ],
         ),

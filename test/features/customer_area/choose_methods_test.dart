@@ -73,11 +73,16 @@ FakeApi _api({String state = 'Active'}) => FakeApi()
     ),
   );
 
-Future<void> _open(WidgetTester tester, FakeApi api) => pumpApp(
+Future<void> _open(
+  WidgetTester tester,
+  FakeApi api, {
+  Size size = const Size(1280, 1600),
+}) => pumpApp(
   tester,
   api,
   at: '/customer-area',
   customerStore: MemoryCustomerSessionStore(testCustomerSession()),
+  size: size,
 );
 
 Future<void> _tap(WidgetTester tester, Finder target) async {
@@ -88,6 +93,47 @@ Future<void> _tap(WidgetTester tester, Finder target) async {
 
 /// UC-31 step 6: the customer chooses the default and backup of a subscription.
 void main() {
+  testWidgets(
+    'given a phone, when the customer picks another default card, then the choice is a bottom sheet whose menus open and the API is asked',
+    (tester) async {
+      final api = _api()
+        ..on(
+          _choose,
+          FakeResponse(
+            200,
+            envelope({
+              'defaultMethod': _method('m-2', '5454'),
+              'backupMethod': null,
+            }),
+          ),
+        );
+      await _open(tester, api, size: const Size(360, 760));
+
+      await _tap(
+        tester,
+        find.byKey(const Key('customer-subscription-methods-s-1')),
+      );
+      expect(find.byType(AlertDialog), findsNothing);
+      final sheet = find.byType(BottomSheet);
+      expect(sheet, findsOneWidget);
+      expect(
+        find.descendant(
+          of: sheet,
+          matching: find.text('Payment methods for Pro'),
+        ),
+        findsOneWidget,
+      );
+      await _tap(tester, find.byKey(const Key('choose-default')));
+      await _tap(tester, find.textContaining('5454').last);
+      expect(tester.takeException(), isNull);
+      await _tap(tester, find.byKey(const Key('choose-methods-save')));
+
+      final put = api.requests.singleWhere((r) => r.method == 'PUT');
+      expect(put.body, {'defaultMethodId': 'm-2'});
+      expect(sheet, findsNothing);
+    },
+  );
+
   testWidgets(
     'given saved cards, when the customer picks a backup, then the API is asked and it is said',
     (tester) async {

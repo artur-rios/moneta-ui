@@ -58,8 +58,10 @@ class _CustomerSignInScreenState extends ConsumerState<CustomerSignInScreen> {
     final text = Theme.of(context).textTheme;
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: l10n.customerSignInTitle,
       children: [
-        Text(l10n.customerSignInTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         Text(l10n.customerSignInIntro, style: text.bodyLarge),
         const SizedBox(height: 24),
@@ -70,19 +72,16 @@ class _CustomerSignInScreenState extends ConsumerState<CustomerSignInScreen> {
             runSpacing: 16,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: TextFormField(
-                  key: const Key('customer-sign-in-email'),
-                  controller: _email,
-                  decoration: InputDecoration(labelText: l10n.emailLabel),
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  validator: (value) => _address.hasMatch((value ?? '').trim())
-                      ? null
-                      : l10n.customerSignInEmailInvalid,
-                  onFieldSubmitted: (_) => _send(),
-                ),
+              TextFormField(
+                key: const Key('customer-sign-in-email'),
+                controller: _email,
+                decoration: InputDecoration(labelText: l10n.emailLabel),
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                validator: (value) => _address.hasMatch((value ?? '').trim())
+                    ? null
+                    : l10n.customerSignInEmailInvalid,
+                onFieldSubmitted: (_) => _send(),
               ),
               FilledButton(
                 key: const Key('customer-sign-in-send'),

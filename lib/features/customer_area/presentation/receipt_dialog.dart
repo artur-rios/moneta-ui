@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
@@ -20,39 +21,37 @@ class ReceiptDialog extends StatelessWidget {
     String party(String name, String? taxNumber) =>
         taxNumber == null ? name : l10n.receiptParty(name, taxNumber);
 
-    return AlertDialog(
+    return BifrostDialogLayout(
       key: const Key('customer-receipt'),
-      title: Text(l10n.receiptNumber(receipt.number)),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.receiptPaidOn(formatDate(receipt.paidAt, locale))),
-            const SizedBox(height: 8),
-            Text(party(receipt.sellerName, receipt.sellerTaxNumber)),
-            Text(party(receipt.customerName, receipt.customerTaxNumber)),
-            const SizedBox(height: 8),
-            for (final line in receipt.lines)
-              Text(
-                l10n.receiptLine(
-                  line.description,
-                  line.quantity,
-                  money(line.amount),
-                ),
-              ),
+      title: l10n.receiptNumber(receipt.number),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.receiptPaidOn(formatDate(receipt.paidAt, locale))),
+          const SizedBox(height: 8),
+          Text(party(receipt.sellerName, receipt.sellerTaxNumber)),
+          Text(party(receipt.customerName, receipt.customerTaxNumber)),
+          const SizedBox(height: 8),
+          for (final line in receipt.lines)
             Text(
-              l10n.receiptTotal(money(receipt.total)),
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            if (receipt.cardLast4 case final last4?)
-              Text(
-                l10n.receiptPaidWith(
-                  '${cardBrand(receipt.cardBrand)} •••• $last4',
-                ),
+              l10n.receiptLine(
+                line.description,
+                line.quantity,
+                money(line.amount),
               ),
-          ],
-        ),
+            ),
+          Text(
+            l10n.receiptTotal(money(receipt.total)),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          if (receipt.cardLast4 case final last4?)
+            Text(
+              l10n.receiptPaidWith(
+                '${cardBrand(receipt.cardBrand)} •••• $last4',
+              ),
+            ),
+        ],
       ),
       actions: [
         TextButton(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_orders_screen.dart';
@@ -62,12 +65,12 @@ class PaymentAccountsScreen extends ConsumerWidget {
     final companies = ref.watch(paymentCompaniesProvider);
 
     return ResponsivePage(
+      title: l10n.paymentAccountsTitle,
+      subtitle: membership?.name,
+      width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.paymentAccountsTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)
           Text(l10n.paymentAccountsReadOnly),
         const SizedBox(height: 16),
@@ -76,12 +79,14 @@ class PaymentAccountsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.paymentAccountsNone),
-              for (final account in value)
+              for (final (index, account) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 _AccountCard(
                   sellerId: sellerId,
                   account: account,
                   canManage: canManage,
                 ),
+              ],
               if (value.isNotEmpty)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -181,38 +186,37 @@ class _AccountCard extends ConsumerWidget {
             order.accounts.single.id == account.id)
           order,
     ];
-    final confirmed = await showDialog<bool>(
+    final confirmed = await showBifrostDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.removeAccountTitle(companyName(account.company))),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(l10n.removeAccountBody),
-            for (final order in alone) ...[
-              const SizedBox(height: 8),
-              Text(
-                l10n.removeAccountOnlyOne(
-                  methodName(l10n, order.method),
-                  order.currency,
-                ),
+      size: BifrostDialogSize.confirmation,
+      title: l10n.removeAccountTitle(companyName(account.company)),
+      content: (context) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(l10n.removeAccountBody),
+          for (final order in alone) ...[
+            const SizedBox(height: 8),
+            Text(
+              l10n.removeAccountOnlyOne(
+                methodName(l10n, order.method),
+                order.currency,
               ),
-            ],
+            ),
           ],
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.cancel),
-          ),
-          FilledButton(
-            key: const Key('remove-confirm'),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.remove),
-          ),
         ],
       ),
+      actions: (context) => [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(false),
+          child: Text(l10n.cancel),
+        ),
+        FilledButton(
+          key: const Key('remove-confirm'),
+          onPressed: () => Navigator.of(context).pop(true),
+          child: Text(l10n.remove),
+        ),
+      ],
     );
     if (!(confirmed ?? false)) {
       return;
@@ -238,6 +242,24 @@ class _AccountCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final name = Text(companyName(account.company), style: text.titleMedium);
+    final actions = Wrap(
+      alignment: WrapAlignment.end,
+      children: [
+        TextButton(
+          key: Key('replace-${account.company}'),
+          onPressed: () => context.go(
+            '/sellers/$sellerId/payment-accounts/${account.id}/credentials',
+          ),
+          child: Text(l10n.replaceCredentials),
+        ),
+        TextButton(
+          key: Key('remove-${account.company}'),
+          onPressed: () => unawaited(_remove(context, ref)),
+          child: Text(l10n.remove),
+        ),
+      ],
+    );
     return Card(
       key: Key('account-${account.company}'),
       child: Padding(
@@ -245,30 +267,19 @@ class _AccountCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    companyName(account.company),
-                    style: text.titleMedium,
-                  ),
-                ),
-                if (canManage) ...[
-                  TextButton(
-                    key: Key('replace-${account.company}'),
-                    onPressed: () => context.go(
-                      '/sellers/$sellerId/payment-accounts/${account.id}/credentials',
-                    ),
-                    child: Text(l10n.replaceCredentials),
-                  ),
-                  TextButton(
-                    key: Key('remove-${account.company}'),
-                    onPressed: () => unawaited(_remove(context, ref)),
-                    child: Text(l10n.remove),
-                  ),
+            if (!canManage)
+              name
+            // In a phone's width the actions go under the name, where beside it they would crush it.
+            else if (windowClassOf(context) == BifrostWindowClass.compact) ...[
+              name,
+              Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+            ] else
+              Row(
+                children: [
+                  Expanded(child: name),
+                  actions,
                 ],
-              ],
-            ),
+              ),
             Text(servedLine(l10n, account)),
             const SizedBox(height: 8),
             for (final hint in account.credentials)

@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
@@ -18,8 +19,9 @@ class CancelSubscriptionDialog extends StatelessWidget {
     final end = subscription.currentPeriodEnd;
     final suspended = subscription.state == 'Suspended';
 
-    return AlertDialog(
-      title: Text(l10n.customerCancelTitle),
+    return BifrostDialogLayout(
+      title: l10n.customerCancelTitle,
+      size: BifrostDialogSize.confirmation,
       content: Text(
         suspended || end == null
             ? l10n.customerCancelSuspendedNote

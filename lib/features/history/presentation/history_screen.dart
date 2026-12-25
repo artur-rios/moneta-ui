@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -78,9 +79,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final now = DateTime.now();
 
     return ResponsivePage(
+      title: l10n.historyTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.historyTitle, style: text.headlineMedium),
-        const SizedBox(height: 16),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -198,7 +199,11 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                   ),
                   subtitle: Text(formatDateTime(entry.at, locale)),
                   expandedCrossAxisAlignment: CrossAxisAlignment.start,
-                  childrenPadding: const EdgeInsets.all(16),
+                  // On the keyline, as the page's other lines are.
+                  tilePadding: EdgeInsets.zero,
+                  childrenPadding: const EdgeInsets.symmetric(
+                    vertical: BifrostSpace.s16,
+                  ),
                   children: [
                     Text(l10n.historyBefore, style: text.titleSmall),
                     SelectableText(

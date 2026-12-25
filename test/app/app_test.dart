@@ -1,8 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show MaterialApp, ThemeMode;
 import 'package:moneta_ui/app/app.dart';
 import 'package:moneta_ui/app/router.dart';
+import 'package:moneta_ui/shared/preferences.dart';
 
 Future<void> _pump(
   WidgetTester tester,
@@ -54,6 +56,31 @@ void main() {
       await _pump(tester, const Locale('en', 'US'), at: '/nowhere');
 
       expect(find.text('Page not found'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given dark mode chosen on an earlier visit, when the app starts, then it opens in dark mode',
+    (tester) async {
+      final preferences = MemoryPreferences();
+      await preferences.write(themeModeKey, 'dark');
+      tester.platformDispatcher.localesTestValue = const [Locale('en', 'US')];
+      addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            initialLocationProvider.overrideWithValue('/nowhere'),
+            preferencesProvider.overrideWithValue(preferences),
+          ],
+          child: const MonetaApp(),
+        ),
+      );
+
+      expect(
+        tester.widget<MaterialApp>(find.byType(MaterialApp)).themeMode,
+        ThemeMode.dark,
+      );
     },
   );
 }

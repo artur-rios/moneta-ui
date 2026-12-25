@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/customer_session_controller.dart';
+import '../../../shared/widgets/notice.dart';
 import '../../checkout/domain/checkout.dart';
 import '../../checkout/presentation/card_fields.dart';
 import '../data/api_customer_area_repository.dart';
@@ -191,50 +193,55 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
     final language = Localizations.localeOf(context).languageCode;
     final (entry, fields, saved) = (_entry, _fields, _saved);
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: l10n.addCardTitle,
       children: [
-        Text(
-          l10n.addCardTitle,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
-        const SizedBox(height: 24),
+        const SizedBox(height: BifrostSpace.s24),
         if (_loading)
           const Center(child: CircularProgressIndicator())
         else if (saved != null)
-          Text(
-            l10n.addCardSaved(cardText(l10n, saved)),
+          Notice(
             key: const Key('add-card-saved'),
+            message: l10n.addCardSaved(cardText(l10n, saved)),
+            tone: BifrostTone.success,
           )
         else if (_processing)
-          Text(l10n.addCardProcessing, key: const Key('add-card-processing'))
+          Notice(
+            key: const Key('add-card-processing'),
+            message: l10n.addCardProcessing,
+            tone: BifrostTone.info,
+          )
         else ...[
           if (_message(l10n) case final message?) ...[
-            Text(
-              message,
-              key: const Key('add-card-notice'),
-              style: TextStyle(color: Theme.of(context).colorScheme.error),
-            ),
-            const SizedBox(height: 16),
+            Notice(key: const Key('add-card-notice'), message: message),
+            const SizedBox(height: BifrostSpace.s24),
           ],
           if (entry != null && fields != null) ...[
             Text(l10n.addCardIntro),
-            const SizedBox(height: 16),
+            const SizedBox(height: BifrostSpace.s24),
             KeyedSubtree(
               key: ObjectKey(fields),
               child: fields.view(entry, language),
             ),
-            const SizedBox(height: 16),
-            FilledButton(
-              key: const Key('add-card-save'),
-              onPressed: _busy ? null : _save,
-              child: Text(l10n.addCardSave),
+            const SizedBox(height: BifrostSpace.s24),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton(
+                key: const Key('add-card-save'),
+                onPressed: _busy ? null : _save,
+                child: Text(l10n.addCardSave),
+              ),
             ),
           ],
         ],
-        const SizedBox(height: 24),
-        TextButton(
-          key: const Key('add-card-back'),
-          onPressed: _back,
-          child: Text(l10n.addCardBack),
+        const SizedBox(height: BifrostSpace.s16),
+        Center(
+          child: TextButton(
+            key: const Key('add-card-back'),
+            onPressed: _back,
+            child: Text(l10n.addCardBack),
+          ),
         ),
       ],
     );

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/session/sellers.dart';
 import '../../../shared/session/session_controller.dart';
+import '../../../shared/widgets/notice.dart';
 
 /// A seller's area (UC-02 step 7): the seller the member acts in, the others they may switch to (AF-07), and what to
 /// set up first: a payment account (UC-08) and an integration (UC-13).
@@ -51,16 +53,33 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
     final text = Theme.of(context).textTheme;
     final sellers = ref.watch(mySellersProvider);
 
+    final seller = switch (sellers) {
+      AsyncData(:final value) =>
+        value.where((s) => s.id == widget.sellerId).firstOrNull,
+      _ => null,
+    };
+
     return ResponsivePage(
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
-            onPressed: () =>
-                unawaited(ref.read(sessionProvider.notifier).signOut()),
-            child: Text(l10n.signOut),
-          ),
+      title: seller?.name,
+      subtitle: switch (seller) {
+        final seller? => membershipLine(
+          l10n,
+          seller,
+          Localizations.localeOf(context).languageCode,
         ),
+        null => null,
+      },
+      actions: [
+        if (sellers case AsyncData(:final value)
+            when seller != null && value.length > 1)
+          _switcher(context, l10n, seller, value),
+        TextButton(
+          onPressed: () =>
+              unawaited(ref.read(sessionProvider.notifier).signOut()),
+          child: Text(l10n.signOut),
+        ),
+      ],
+      children: [
         switch (sellers) {
           AsyncData(:final value) => _body(context, l10n, text, value),
           AsyncError() => Text(l10n.sellersUnavailable),
@@ -69,6 +88,27 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
       ],
     );
   }
+
+  /// The other sellers the member may act in (AF-07).
+  Widget _switcher(
+    BuildContext context,
+    AppLocalizations l10n,
+    SellerMembership seller,
+    List<SellerMembership> sellers,
+  ) => DropdownMenu<String>(
+    key: const Key('seller-switcher'),
+    label: Text(l10n.chooseSeller),
+    initialSelection: seller.id,
+    onSelected: (id) {
+      if (id != null && id != seller.id) {
+        context.go('/sellers/$id');
+      }
+    },
+    dropdownMenuEntries: [
+      for (final other in sellers)
+        DropdownMenuEntry(value: other.id, label: other.name),
+    ],
+  );
 
   Widget _body(
     BuildContext context,
@@ -80,42 +120,17 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
     if (seller == null) {
       return Text(l10n.notAMember, style: text.titleMedium);
     }
-    final language = Localizations.localeOf(context).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (sellers.length > 1)
-          DropdownMenu<String>(
-            key: const Key('seller-switcher'),
-            label: Text(l10n.chooseSeller),
-            initialSelection: seller.id,
-            onSelected: (id) {
-              if (id != null && id != seller.id) {
-                context.go('/sellers/$id');
-              }
-            },
-            dropdownMenuEntries: [
-              for (final other in sellers)
-                DropdownMenuEntry(value: other.id, label: other.name),
-            ],
-          ),
-        const SizedBox(height: 16),
-        Text(seller.name, style: text.headlineMedium),
-        const SizedBox(height: 4),
-        Text(membershipLine(l10n, seller, language), style: text.bodyLarge),
         if (!seller.active) ...[
           // UC-03 AF-06: a suspended seller is read-only to every member, and the page says why.
-          const SizedBox(height: 16),
-          Card(
+          Notice(
             key: const Key('seller-suspended'),
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.sellerSuspendedReadOnly),
-            ),
+            message: l10n.sellerSuspendedReadOnly,
           ),
+          const SizedBox(height: BifrostSpace.s16),
         ],
-        const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Wrap(
@@ -179,6 +194,7 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
           title: l10n.suggestPaymentAccount,
           body: l10n.suggestPaymentAccountBody,
         ),
+        const SizedBox(height: BifrostSpace.s8),
         _Suggestion(
           title: l10n.suggestIntegration,
           body: l10n.suggestIntegrationBody,

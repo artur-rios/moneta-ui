@@ -59,6 +59,8 @@ class _CustomerLinkScreenState extends ConsumerState<CustomerLinkScreen> {
     final text = Theme.of(context).textTheme;
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
       children: [
         switch (_outcome) {
           LinkRefused() => Column(

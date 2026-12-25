@@ -13,6 +13,7 @@ import '../../../shared/session/auth_repository.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
 import '../../../shared/session/session_controller.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_invitations_repository.dart';
 import '../domain/invitation.dart';
 import 'invitation_controller.dart';
@@ -33,6 +34,13 @@ class InvitationScreen extends ConsumerWidget {
     final lookup = ref.watch(invitationProvider(token));
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: switch (lookup) {
+        AsyncData(value: InvitationFound(:final invitation)) =>
+          invitationHeading(l10n, invitation),
+        _ => null,
+      },
       children: [
         switch (lookup) {
           AsyncData(value: InvitationFound(:final invitation)) =>
@@ -48,6 +56,17 @@ class InvitationScreen extends ConsumerWidget {
       ],
     );
   }
+
+  /// The page's title for an invitation it can use: the seller and the role it joins, or creating a seller.
+  static String invitationHeading(
+    AppLocalizations l10n,
+    Invitation invitation,
+  ) => invitation.kind == InvitationKind.member
+      ? l10n.memberInvitationTitle(
+          invitation.sellerName ?? '',
+          roleName(l10n, invitation.role ?? SellerRole.viewer),
+        )
+      : l10n.invitationTitle;
 
   /// What the page says for an invitation it cannot use (AF-01, AF-02).
   static String refusalMessage(
@@ -150,15 +169,6 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          joining
-              ? l10n.memberInvitationTitle(
-                  invitation.sellerName ?? '',
-                  roleName(l10n, invitation.role ?? SellerRole.viewer),
-                )
-              : l10n.invitationTitle,
-          style: text.headlineMedium,
-        ),
         const SizedBox(height: 8),
         Text(
           l10n.invitationSentTo(
@@ -172,96 +182,88 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
           // AF-04: create the account here, or sign in, and accept next.
           _AccountForm(token: widget.token, email: invitation.email)
         else
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: Form(
-              key: _form,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (!joining) ...[
-                    TextFormField(
-                      key: const Key('seller-name'),
-                      controller: _name,
-                      decoration: InputDecoration(
-                        labelText: l10n.sellerNameLabel,
-                      ),
-                      validator: (value) {
-                        final name = (value ?? '').trim();
-                        if (name.isEmpty) {
-                          return l10n.fieldRequired;
-                        }
-                        if (name.length > 100) {
-                          return l10n.fieldTooLong;
-                        }
-                        return _fieldMessage(l10n, _nameProblem);
+          Form(
+            key: _form,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (!joining) ...[
+                  TextFormField(
+                    key: const Key('seller-name'),
+                    controller: _name,
+                    decoration: InputDecoration(
+                      labelText: l10n.sellerNameLabel,
+                    ),
+                    validator: (value) {
+                      final name = (value ?? '').trim();
+                      if (name.isEmpty) {
+                        return l10n.fieldRequired;
+                      }
+                      if (name.length > 100) {
+                        return l10n.fieldTooLong;
+                      }
+                      return _fieldMessage(l10n, _nameProblem);
+                    },
+                  ),
+                  const SizedBox(height: 16),
+                  FormField<String>(
+                    validator: (_) => _country == null
+                        ? l10n.fieldRequired
+                        : _fieldMessage(l10n, _countryProblem),
+                    builder: (field) => DropdownMenu<String>(
+                      key: const Key('seller-country'),
+                      label: Text(l10n.sellerCountryLabel),
+                      expandedInsets: EdgeInsets.zero,
+                      enableFilter: true,
+                      requestFocusOnTap: true,
+                      menuHeight: 320,
+                      errorText: field.errorText,
+                      onSelected: (code) {
+                        setState(() => _country = code);
+                        field.didChange(code);
                       },
-                    ),
-                    const SizedBox(height: 16),
-                    FormField<String>(
-                      validator: (_) => _country == null
-                          ? l10n.fieldRequired
-                          : _fieldMessage(l10n, _countryProblem),
-                      builder: (field) => DropdownMenu<String>(
-                        key: const Key('seller-country'),
-                        label: Text(l10n.sellerCountryLabel),
-                        expandedInsets: EdgeInsets.zero,
-                        enableFilter: true,
-                        requestFocusOnTap: true,
-                        menuHeight: 320,
-                        errorText: field.errorText,
-                        onSelected: (code) {
-                          setState(() => _country = code);
-                          field.didChange(code);
-                        },
-                        dropdownMenuEntries: [
-                          for (final country in countriesIn(
-                            locale.languageCode,
-                          ))
-                            DropdownMenuEntry(
-                              value: country.code,
-                              label: country.name,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                  if (_refusal case final refusal?) ...[
-                    const SizedBox(height: 16),
-                    Text(
-                      refusal == InvitationRefusal.otherAddress
-                          ? l10n.invitationOtherAddress(invitation.email)
-                          : InvitationScreen.refusalMessage(l10n, refusal),
-                      key: const Key('invitation-refused'),
-                      style: text.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
-                    ),
-                    if (refusal == InvitationRefusal.otherAddress)
-                      Align(
-                        alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          key: const Key('invitation-sign-out'),
-                          onPressed: () {
-                            setState(() => _refusal = null);
-                            unawaited(
-                              ref.read(sessionProvider.notifier).signOut(),
-                            );
-                          },
-                          child: Text(l10n.signOut),
-                        ),
-                      ),
-                  ],
-                  const SizedBox(height: 24),
-                  FilledButton(
-                    key: const Key('accept-invitation'),
-                    onPressed: _busy ? null : _accept,
-                    child: Text(
-                      joining ? l10n.joinSeller : l10n.acceptInvitation,
+                      dropdownMenuEntries: [
+                        for (final country in countriesIn(locale.languageCode))
+                          DropdownMenuEntry(
+                            value: country.code,
+                            label: country.name,
+                          ),
+                      ],
                     ),
                   ),
                 ],
-              ),
+                if (_refusal case final refusal?) ...[
+                  const SizedBox(height: 16),
+                  Notice(
+                    key: const Key('invitation-refused'),
+                    message: refusal == InvitationRefusal.otherAddress
+                        ? l10n.invitationOtherAddress(invitation.email)
+                        : InvitationScreen.refusalMessage(l10n, refusal),
+                  ),
+                  if (refusal == InvitationRefusal.otherAddress)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton(
+                        key: const Key('invitation-sign-out'),
+                        onPressed: () {
+                          setState(() => _refusal = null);
+                          unawaited(
+                            ref.read(sessionProvider.notifier).signOut(),
+                          );
+                        },
+                        child: Text(l10n.signOut),
+                      ),
+                    ),
+                ],
+                const SizedBox(height: 24),
+                FilledButton(
+                  key: const Key('accept-invitation'),
+                  onPressed: _busy ? null : _accept,
+                  child: Text(
+                    joining ? l10n.joinSeller : l10n.acceptInvitation,
+                  ),
+                ),
+              ],
             ),
           ),
       ],
@@ -373,80 +375,70 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
     String? fieldErrors(List<String>? errors) =>
         localizedFieldMessages(l10n, errors);
 
-    return ConstrainedBox(
-      constraints: const BoxConstraints(maxWidth: 420),
-      child: Form(
-        key: _form,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(l10n.createAccountTitle, style: text.titleLarge),
-            const SizedBox(height: 8),
-            Text(l10n.invitationSignInFirst, style: text.bodyMedium),
+    return Form(
+      key: _form,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l10n.createAccountTitle, style: text.titleLarge),
+          const SizedBox(height: 8),
+          Text(l10n.invitationSignInFirst, style: text.bodyMedium),
+          const SizedBox(height: 16),
+          TextFormField(
+            key: const Key('account-email'),
+            controller: _email,
+            readOnly: true,
+            decoration: InputDecoration(labelText: l10n.emailLabel),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            key: const Key('account-name'),
+            controller: _name,
+            decoration: InputDecoration(labelText: l10n.nameLabel),
+            autofillHints: const [AutofillHints.name],
+            validator: (value) => (value ?? '').trim().isEmpty
+                ? l10n.fieldRequired
+                : fieldErrors(_refused?.nameErrors),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            key: const Key('account-password'),
+            controller: _password,
+            decoration: InputDecoration(labelText: l10n.passwordLabel),
+            obscureText: true,
+            autofillHints: const [AutofillHints.newPassword],
+            validator: (value) => (value ?? '').isEmpty
+                ? l10n.fieldRequired
+                : fieldErrors(_refused?.passwordErrors),
+          ),
+          const SizedBox(height: 16),
+          TextFormField(
+            key: const Key('account-confirm'),
+            controller: _confirm,
+            decoration: InputDecoration(labelText: l10n.confirmPasswordLabel),
+            obscureText: true,
+            autofillHints: const [AutofillHints.newPassword],
+            validator: (value) =>
+                value != _password.text ? l10n.passwordsDoNotMatch : null,
+            onFieldSubmitted: (_) => _busy ? null : _create(),
+          ),
+          if (problem != null) ...[
             const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('account-email'),
-              controller: _email,
-              readOnly: true,
-              decoration: InputDecoration(labelText: l10n.emailLabel),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('account-name'),
-              controller: _name,
-              decoration: InputDecoration(labelText: l10n.nameLabel),
-              autofillHints: const [AutofillHints.name],
-              validator: (value) => (value ?? '').trim().isEmpty
-                  ? l10n.fieldRequired
-                  : fieldErrors(_refused?.nameErrors),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('account-password'),
-              controller: _password,
-              decoration: InputDecoration(labelText: l10n.passwordLabel),
-              obscureText: true,
-              autofillHints: const [AutofillHints.newPassword],
-              validator: (value) => (value ?? '').isEmpty
-                  ? l10n.fieldRequired
-                  : fieldErrors(_refused?.passwordErrors),
-            ),
-            const SizedBox(height: 16),
-            TextFormField(
-              key: const Key('account-confirm'),
-              controller: _confirm,
-              decoration: InputDecoration(labelText: l10n.confirmPasswordLabel),
-              obscureText: true,
-              autofillHints: const [AutofillHints.newPassword],
-              validator: (value) =>
-                  value != _password.text ? l10n.passwordsDoNotMatch : null,
-              onFieldSubmitted: (_) => _busy ? null : _create(),
-            ),
-            if (problem != null) ...[
-              const SizedBox(height: 16),
-              Text(
-                problem,
-                key: const Key('account-problem'),
-                style: text.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
-            ],
-            const SizedBox(height: 24),
-            FilledButton(
-              key: const Key('create-account'),
-              onPressed: _busy ? null : _create,
-              child: Text(l10n.createAccount),
-            ),
-            const SizedBox(height: 8),
-            TextButton(
-              key: const Key('already-have-account'),
-              onPressed: () =>
-                  context.go(_signInFor(widget.token, widget.email)),
-              child: Text(l10n.alreadyHaveAccount),
-            ),
+            Notice(key: const Key('account-problem'), message: problem),
           ],
-        ),
+          const SizedBox(height: 24),
+          FilledButton(
+            key: const Key('create-account'),
+            onPressed: _busy ? null : _create,
+            child: Text(l10n.createAccount),
+          ),
+          const SizedBox(height: 8),
+          TextButton(
+            key: const Key('already-have-account'),
+            onPressed: () => context.go(_signInFor(widget.token, widget.email)),
+            child: Text(l10n.alreadyHaveAccount),
+          ),
+        ],
       ),
     );
   }

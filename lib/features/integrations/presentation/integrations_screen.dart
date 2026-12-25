@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_integrations_repository.dart';
 import '../domain/integrations.dart';
 
@@ -62,7 +64,6 @@ class IntegrationsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
@@ -73,12 +74,12 @@ class IntegrationsScreen extends ConsumerWidget {
     final integrations = ref.watch(integrationsProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.integrationsTitle,
+      subtitle: membership?.name,
+      width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.integrationsTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)
           Text(l10n.integrationsReadOnly),
         if (canManage)
@@ -96,7 +97,8 @@ class IntegrationsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.integrationsNone),
-              for (final integration in value)
+              for (final (index, integration) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 _IntegrationCard(
                   sellerId: sellerId,
                   integration: integration,
@@ -114,6 +116,7 @@ class IntegrationsScreen extends ConsumerWidget {
                   onRemoveEndpoint: () =>
                       unawaited(_removeEndpoint(context, ref, integration)),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -127,7 +130,7 @@ class IntegrationsScreen extends ConsumerWidget {
   Future<void> _create(BuildContext context, WidgetRef ref) async {
     final repository = ref.read(integrationsRepositoryProvider);
     final unavailable = AppLocalizations.of(context).requestUnavailable;
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _NameDialog(
         save: (name) async => switch (await repository.create(sellerId, name)) {
@@ -188,7 +191,7 @@ class IntegrationsScreen extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final repository = ref.read(integrationsRepositoryProvider);
     String? secret;
-    final saved = await showDialog<bool>(
+    final saved = await showBifrostDialogRoute<bool>(
       context: context,
       builder: (context) => _EndpointDialog(
         initial: integration.webhookUrl ?? '',
@@ -365,23 +368,22 @@ class IntegrationsScreen extends ConsumerWidget {
     required String action,
     required String confirmKey,
   }) async =>
-      await showDialog<bool>(
+      await showBifrostDialog<bool>(
         context: context,
-        builder: (context) => AlertDialog(
-          title: Text(title),
-          content: Text(body),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(AppLocalizations.of(context).cancel),
-            ),
-            FilledButton(
-              key: Key(confirmKey),
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(action),
-            ),
-          ],
-        ),
+        size: BifrostDialogSize.confirmation,
+        title: title,
+        content: (context) => Text(body),
+        actions: (context) => [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(AppLocalizations.of(context).cancel),
+          ),
+          FilledButton(
+            key: Key(confirmKey),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(action),
+          ),
+        ],
       ) ??
       false;
 }
@@ -556,8 +558,8 @@ class _EndpointDialogState extends State<_EndpointDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.setEndpoint),
+    return BifrostDialogLayout(
+      title: l10n.setEndpoint,
       content: Form(
         key: _form,
         child: Column(
@@ -578,10 +580,7 @@ class _EndpointDialogState extends State<_EndpointDialog> {
             ),
             if (_problem case final problem?) ...[
               const SizedBox(height: 12),
-              Text(
-                problem,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              Notice(message: problem),
             ],
           ],
         ),
@@ -648,8 +647,8 @@ class _NameDialogState extends State<_NameDialog> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(l10n.newIntegration),
+    return BifrostDialogLayout(
+      title: l10n.newIntegration,
       content: Form(
         key: _form,
         child: Column(
@@ -671,10 +670,7 @@ class _NameDialogState extends State<_NameDialog> {
             ),
             if (_problem case final problem?) ...[
               const SizedBox(height: 12),
-              Text(
-                problem,
-                style: TextStyle(color: Theme.of(context).colorScheme.error),
-              ),
+              Notice(message: problem),
             ],
           ],
         ),
@@ -711,8 +707,13 @@ class _SecretDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return AlertDialog(
-      title: Text(title),
+    // A centred dialog in every window, opened with `barrierDismissible: false`: only its own button closes it, never
+    // a tap outside or Escape. Not a bottom sheet on a phone, which a swipe or its drag handle would close, losing the
+    // secret, and behind which the "copied" snack bar would be hidden.
+    return BifrostDialogLayout(
+      windowClass: BifrostWindowClass.medium,
+      size: BifrostDialogSize.confirmation,
+      title: title,
       content: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -722,7 +723,7 @@ class _SecretDialog extends StatelessWidget {
           SelectableText(
             secret,
             key: const Key('secret-value'),
-            style: const TextStyle(fontFamily: 'monospace'),
+            style: BifrostTextStyles.mono,
           ),
         ],
       ),

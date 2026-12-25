@@ -18,25 +18,30 @@ class PlatformHeader extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
-    return Wrap(
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 8,
+    // The section on its own line, then its links, each line's first label on the keyline under it.
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.platformTitle, style: text.labelLarge),
-        TextButton(
-          key: const Key('platform-invitations'),
-          onPressed: () => context.go(invitationsPath),
-          child: Text(l10n.sellerInvitationsTitle),
-        ),
-        TextButton(
-          key: const Key('platform-sellers'),
-          onPressed: () => context.go(sellersPath),
-          child: Text(l10n.platformSellersTitle),
-        ),
-        TextButton(
-          onPressed: () =>
-              unawaited(ref.read(sessionProvider.notifier).signOut()),
-          child: Text(l10n.signOut),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton(
+              key: const Key('platform-invitations'),
+              onPressed: () => context.go(invitationsPath),
+              child: Text(l10n.sellerInvitationsTitle),
+            ),
+            TextButton(
+              key: const Key('platform-sellers'),
+              onPressed: () => context.go(sellersPath),
+              child: Text(l10n.platformSellersTitle),
+            ),
+            TextButton(
+              onPressed: () =>
+                  unawaited(ref.read(sessionProvider.notifier).signOut()),
+              child: Text(l10n.signOut),
+            ),
+          ],
         ),
       ],
     );

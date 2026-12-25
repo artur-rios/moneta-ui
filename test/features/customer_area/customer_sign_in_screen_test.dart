@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:moneta_ui/app/router.dart';
@@ -20,6 +21,21 @@ Future<void> _send(WidgetTester tester, String email) async {
 
 /// UC-38: a customer who comes straight to Moneta asks for a sign-in link by email.
 void main() {
+  testWidgets(
+    'given a desktop window, when the page shows, then the address field spans the panel, as far from either edge',
+    (tester) async {
+      await pumpApp(tester, FakeApi(), at: _page, size: const Size(1440, 900));
+
+      final panel = tester.getRect(find.byType(BifrostPanel));
+      const inset = BifrostSizes.pageInsetExpanded;
+      final field = tester.getRect(
+        find.byKey(const Key('customer-sign-in-email')),
+      );
+      expect(field.left, panel.left + inset);
+      expect(field.right, panel.right - inset);
+    },
+  );
+
   testWidgets(
     'given the sign-in page, when a customer sends their email, then the one answer is shown',
     (tester) async {

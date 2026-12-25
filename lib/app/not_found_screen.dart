@@ -17,11 +17,10 @@ class NotFoundScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: l10n.notFoundTitle,
       children: [
-        Text(
-          l10n.notFoundTitle,
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
         const SizedBox(height: 16),
         Text(l10n.notFoundBody),
         const SizedBox(height: 24),

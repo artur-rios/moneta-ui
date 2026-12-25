@@ -5,7 +5,7 @@ publish_to: 'none'
 version: 0.4.0
 
 environment:
-  sdk: ^3.13.2
+  sdk: ^3.13.5
 
 # Pinned at the constraints the Technology Stack Document (§3.3) gives, which are fortuna-ui's and heimdall-ui's.
 dependencies:
@@ -17,6 +17,11 @@ dependencies:
     sdk: flutter
   # Material Design: Flutter 3.50 deprecates package:flutter/material.dart in favour of this package.
   material_ui: ^1.11.0
+  bifrost_ui:
+    git:
+      url: https://github.com/artur-rios/bifrost.git
+      ref: 0.1.0
+      path: packages/bifrost_ui
   cupertino_icons: ^2.0.0
   flutter_riverpod: ^3.5.0
   go_router: ^18.1.4
@@ -49,3 +54,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    # Moneta's mark from Bifrost's icon set (logos/moneta/dist/flutter), with its 2x and 3x variants beside it.
+    - assets/brand/mark.png
