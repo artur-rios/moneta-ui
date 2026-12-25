@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -102,7 +103,8 @@ class CouponsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.couponsNone),
-              for (final coupon in value)
+              for (final (index, coupon) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   child: ListTile(
                     title: Text(coupon.code),
@@ -118,6 +120,7 @@ class CouponsScreen extends ConsumerWidget {
                         : null,
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),

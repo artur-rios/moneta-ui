@@ -43,6 +43,26 @@ Future<void> _save(WidgetTester tester) async {
 }
 
 void main() {
+  for (final (width, across) in const [(360.0, true), (1440.0, false)]) {
+    testWidgets(
+      'given an Owner at $width, when the settings show, then Save ${across ? 'runs across the form' : 'keeps its own width at the form\'s start'}',
+      (tester) async {
+        await pumpApp(
+          tester,
+          _api(),
+          at: _page,
+          session: _member(),
+          size: Size(width, 900),
+        );
+
+        final save = tester.getRect(find.byKey(const Key('settings-save')));
+        final field = tester.getRect(find.byKey(const Key('settings-name')));
+        expect(save.left, field.left);
+        expect(save.width == field.width, across);
+      },
+    );
+  }
+
   testWidgets(
     'given an Owner, when they change the suspension period and save, then every setting is sent and it says so',
     (tester) async {

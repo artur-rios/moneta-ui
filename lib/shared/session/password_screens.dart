@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n/app_localizations.dart';
 import '../../app/responsive_page.dart';
+import '../widgets/notice.dart';
 import 'account_field_messages.dart';
 import 'auth_repository.dart';
 import 'sign_in_screen.dart';
@@ -275,9 +276,5 @@ class _Problem extends StatelessWidget {
   final String message;
 
   @override
-  Widget build(BuildContext context) => Text(
-    message,
-    style: Theme.of(context).textTheme.bodyMedium
-        ?.copyWith(color: Theme.of(context).colorScheme.error),
-  );
+  Widget build(BuildContext context) => Notice(message: message);
 }

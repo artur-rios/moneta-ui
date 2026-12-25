@@ -8,6 +8,7 @@ import '../../../app/router.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_team_repository.dart';
 import '../domain/team.dart';
 import 'team_controller.dart';
@@ -46,13 +47,7 @@ class TeamScreen extends ConsumerWidget {
       width: PageWidth.list,
       children: [
         if (membership != null && !membership.active)
-          Card(
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.sellerSuspendedReadOnly),
-            ),
-          ),
+          Notice(message: l10n.sellerSuspendedReadOnly),
         if (canManage) ...[
           const SizedBox(height: 16),
           _InviteForm(sellerId: sellerId),

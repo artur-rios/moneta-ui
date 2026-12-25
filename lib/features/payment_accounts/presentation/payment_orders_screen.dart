@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_accounts_screen.dart';
@@ -111,12 +112,7 @@ class _PaymentOrdersScreenState extends ConsumerState<PaymentOrdersScreen> {
           Text(l10n.paymentAccountsReadOnly),
         const SizedBox(height: 16),
         if (_problem case final problem?) ...[
-          Text(
-            problem,
-            style: text.bodyMedium?.copyWith(
-              color: Theme.of(context).colorScheme.error,
-            ),
-          ),
+          Notice(message: problem),
           const SizedBox(height: 12),
         ],
         switch (loaded) {

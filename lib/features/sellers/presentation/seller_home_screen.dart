@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,6 +10,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/session/sellers.dart';
 import '../../../shared/session/session_controller.dart';
+import '../../../shared/widgets/notice.dart';
 
 /// A seller's area (UC-02 step 7): the seller the member acts in, the others they may switch to (AF-07), and what to
 /// set up first: a payment account (UC-08) and an integration (UC-13).
@@ -123,13 +125,9 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
       children: [
         if (!seller.active) ...[
           // UC-03 AF-06: a suspended seller is read-only to every member, and the page says why.
-          Card(
+          Notice(
             key: const Key('seller-suspended'),
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(l10n.sellerSuspendedReadOnly),
-            ),
+            message: l10n.sellerSuspendedReadOnly,
           ),
           const SizedBox(height: 16),
         ],
@@ -196,6 +194,7 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
           title: l10n.suggestPaymentAccount,
           body: l10n.suggestPaymentAccountBody,
         ),
+        const SizedBox(height: BifrostSpace.s8),
         _Suggestion(
           title: l10n.suggestIntegration,
           body: l10n.suggestIntegrationBody,

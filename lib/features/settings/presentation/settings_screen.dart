@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
+import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
 import '../../customer_area/presentation/customer_sign_in_screen.dart';
 import '../data/api_settings_repository.dart';
@@ -285,12 +287,18 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
             ),
             if (enabled) ...[
               const SizedBox(height: 24),
+              // Across the form in a phone's width, as a form's one primary button is.
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: FilledButton(
-                  key: const Key('settings-save'),
-                  onPressed: _saving ? null : _save,
-                  child: Text(l10n.save),
+                child: SizedBox(
+                  width: windowClassOf(context) == BifrostWindowClass.compact
+                      ? double.infinity
+                      : null,
+                  child: FilledButton(
+                    key: const Key('settings-save'),
+                    onPressed: _saving ? null : _save,
+                    child: Text(l10n.save),
+                  ),
                 ),
               ),
             ],

@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../app/l10n/app_localizations.dart';
 import '../../app/responsive_page.dart';
+import '../widgets/notice.dart';
 import 'auth_repository.dart';
 import 'password_screens.dart';
 import 'sign_in_controller.dart';
@@ -184,12 +185,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ],
                 if (state.problem case final problem?) ...[
                   const SizedBox(height: 16),
-                  Text(
-                    _message(l10n, problem),
+                  Notice(
                     key: const Key('sign-in-problem'),
-                    style: text.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
+                    message: _message(l10n, problem),
                   ),
                 ],
                 if (state.codeResent) ...[

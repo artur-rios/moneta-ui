@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_accounts_screen.dart';
@@ -115,7 +116,6 @@ class _ConnectPaymentAccountScreenState
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
         value.where((seller) => seller.id == widget.sellerId).firstOrNull,
@@ -160,12 +160,7 @@ class _ConnectPaymentAccountScreenState
                   const SizedBox(height: 12),
                 ],
                 if (_problem case final problem?) ...[
-                  Text(
-                    problem,
-                    style: text.bodyMedium?.copyWith(
-                      color: Theme.of(context).colorScheme.error,
-                    ),
-                  ),
+                  Notice(message: problem),
                   const SizedBox(height: 12),
                 ],
                 Row(

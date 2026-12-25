@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,7 +8,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/flush.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_orders_screen.dart';
@@ -76,20 +79,25 @@ class PaymentAccountsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.paymentAccountsNone),
-              for (final account in value)
+              for (final (index, account) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 _AccountCard(
                   sellerId: sellerId,
                   account: account,
                   canManage: canManage,
                 ),
+              ],
               if (value.isNotEmpty)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    key: const Key('open-payment-orders'),
-                    onPressed: () =>
-                        context.go('/sellers/$sellerId/payment-orders'),
-                    child: Text(l10n.paymentOrdersTitle),
+                  child: Flush(
+                    start: true,
+                    child: TextButton(
+                      key: const Key('open-payment-orders'),
+                      onPressed: () =>
+                          context.go('/sellers/$sellerId/payment-orders'),
+                      child: Text(l10n.paymentOrdersTitle),
+                    ),
                   ),
                 ),
               if (canManage)
@@ -238,6 +246,28 @@ class _AccountCard extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final name = Text(companyName(account.company), style: text.titleMedium);
+    // Their last label ends on the card's edge, as the lines under it do.
+    final actions = Flush(
+      end: true,
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        children: [
+          TextButton(
+            key: Key('replace-${account.company}'),
+            onPressed: () => context.go(
+              '/sellers/$sellerId/payment-accounts/${account.id}/credentials',
+            ),
+            child: Text(l10n.replaceCredentials),
+          ),
+          TextButton(
+            key: Key('remove-${account.company}'),
+            onPressed: () => unawaited(_remove(context, ref)),
+            child: Text(l10n.remove),
+          ),
+        ],
+      ),
+    );
     return Card(
       key: Key('account-${account.company}'),
       child: Padding(
@@ -245,30 +275,19 @@ class _AccountCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    companyName(account.company),
-                    style: text.titleMedium,
-                  ),
-                ),
-                if (canManage) ...[
-                  TextButton(
-                    key: Key('replace-${account.company}'),
-                    onPressed: () => context.go(
-                      '/sellers/$sellerId/payment-accounts/${account.id}/credentials',
-                    ),
-                    child: Text(l10n.replaceCredentials),
-                  ),
-                  TextButton(
-                    key: Key('remove-${account.company}'),
-                    onPressed: () => unawaited(_remove(context, ref)),
-                    child: Text(l10n.remove),
-                  ),
+            if (!canManage)
+              name
+            // In a phone's width the actions go under the name, where beside it they would crush it.
+            else if (windowClassOf(context) == BifrostWindowClass.compact) ...[
+              name,
+              Align(alignment: AlignmentDirectional.centerEnd, child: actions),
+            ] else
+              Row(
+                children: [
+                  Expanded(child: name),
+                  actions,
                 ],
-              ],
-            ),
+              ),
             Text(servedLine(l10n, account)),
             const SizedBox(height: 8),
             for (final hint in account.credentials)
