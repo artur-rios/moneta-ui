@@ -8,21 +8,25 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- A theme switch, a button on every page, with **System**, **Light** and **Dark**. The app follows the system's
-  setting until one is chosen, and the browser remembers the choice.
+- A theme switch, a button on every page of the app, with **System**, **Light** and **Dark**. The app follows the
+  system's setting until one is chosen, and the browser remembers the choice. The public home page has no switch and
+  follows the system's setting.
 - Moneta's own logo and web icons (the favicon and the icons for installing the app) replace Flutter's placeholders.
 
 ### Changed
 
-- The app has a new look, shared with the owner's other apps through the Bifrost design system: light and dark, from
-  a phone to a desktop, in one typeface. Pages sit in a frame with the title on top and, in the seller area, the
-  seller's name under it.
+- The app has a new look, built on the Bifrost design system: light and dark, from a phone to a desktop. Pages sit
+  in a frame with the title on top and, on most of the seller area's pages, the seller's name under it.
+- On the seller's home, the seller switcher and **Sign out** moved to the bar at the top of the page; on the customer
+  area, **Sign out** and the language switch did too. On a narrow phone the language switch may take a row of its own
+  under the bar.
 - The checkout shows its steps on the left and the summary on the right on a wide window. On a narrower one it is a
   single column with the summary first. Stripe's card fields follow the theme.
 - States are shown as labelled pills with an icon: a subscription's, a bill's, a dispute's, a delivery's, an
-  invitation's and a seller's. Errors and notices carry an icon too, so none relies on colour alone.
-- On a phone, confirmations open as a sheet from the bottom and forms as a full-screen page. The two dialogs that
-  show a secret once stay centred dialogs that cannot be dismissed by accident.
+  invitation's and a seller's. Messages that were set apart by colour alone now carry an icon.
+- On a phone, confirmations and short choices (changing a member's role, choosing payment methods) open as a sheet
+  from the bottom, and most forms as a full-screen page. The two dialogs that show a secret once stay centred
+  dialogs that are not closed by a tap outside.
 - The public home page has the same look and follows the system's light or dark setting.
 - No text, flow or address changed: the card fields are still Stripe's, and the payment steps are the same.
 
