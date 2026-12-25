@@ -14,7 +14,7 @@ class SharedPreferencesStore implements Preferences {
   const SharedPreferencesStore(this._preferences);
 
   /// The keys the app keeps; shared_preferences reads no others.
-  static const keys = {actingSellerKey, languageKey};
+  static const keys = {actingSellerKey, languageKey, themeModeKey};
 
   final SharedPreferencesWithCache _preferences;
 
@@ -45,6 +45,9 @@ class MemoryPreferences implements Preferences {
 
 /// The language the person chose with the switch (FR-EM-04): `pt` or `en`.
 const languageKey = 'moneta.language';
+
+/// The theme the person chose: `system`, `light` or `dark`.
+const themeModeKey = 'moneta.theme';
 
 /// The seller a member acts in, last chosen (FR-AU-04).
 const actingSellerKey = 'moneta.actingSeller';

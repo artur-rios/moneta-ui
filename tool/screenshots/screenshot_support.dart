@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:bifrost_ui/testing.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,11 +18,13 @@ const String screenshotSet = String.fromEnvironment(
 /// Loads the fonts a screenshot needs, so text is drawn with letters and
 /// icons with glyphs instead of the test engine's boxes.
 ///
-/// Every family of the application's `FontManifest.json` is loaded (the
+/// Bifrost's fonts (Geist and JetBrains Mono) come from `loadBifrostFonts`,
+/// every other family of the application's `FontManifest.json` is loaded (the
 /// Material icons and whatever the app bundles), and Roboto comes from the
 /// Flutter SDK's cache, which text styles that name no family fall back to.
 /// Call it once, before the first frame.
 Future<void> loadScreenshotFonts() async {
+  await loadBifrostFonts();
   await _loadManifestFonts();
   await _loadRoboto();
 }
@@ -74,6 +77,10 @@ Future<void> _settleImages(WidgetTester tester) async {
   await tester.pump();
 }
 
+/// The name a theme goes by in a capture's file and in a recorded exception.
+String _themeName(Brightness brightness) =>
+    brightness == Brightness.dark ? 'dark' : 'light';
+
 /// Writes what the pumped window shows to
 /// `build/screenshots/<set>/<name>_<theme>_<width>.png`, at one pixel per
 /// logical pixel. The theme is the one the app resolved for itself, and the
@@ -96,8 +103,17 @@ Future<void> capture(WidgetTester tester, String name) async {
       }
     });
   }
-  final brightness = Theme.of(leaf).brightness;
-  final theme = brightness == Brightness.dark ? 'dark' : 'light';
+  final resolved = Theme.of(leaf).brightness;
+  final asked = tester.platformDispatcher.platformBrightness;
+  if (resolved != asked) {
+    throw StateError(
+      'The capture "$name" asked for the ${_themeName(asked)} theme (the '
+      "platform brightness the test set), but the app's tree resolved the "
+      '${_themeName(resolved)} one, so it would be written under the wrong '
+      'name.',
+    );
+  }
+  final theme = _themeName(resolved);
   final file = File(
     'build/screenshots/$screenshotSet/'
     '${name}_${theme}_${size.width.round()}.png',
@@ -140,9 +156,7 @@ void clearRecordedExceptions() {
 void recordExceptions(WidgetTester tester, String name) {
   final view = tester.view;
   final width = (view.physicalSize / view.devicePixelRatio).width.round();
-  final theme = tester.platformDispatcher.platformBrightness == Brightness.dark
-      ? 'dark'
-      : 'light';
+  final theme = _themeName(tester.platformDispatcher.platformBrightness);
   Object? thrown;
 
   while ((thrown = tester.takeException()) != null) {

@@ -67,6 +67,7 @@ class _ChooseMethodsDialogState extends ConsumerState<ChooseMethodsDialog> {
         children: [
           DropdownButtonFormField<String>(
             key: const Key('choose-default'),
+            isExpanded: true,
             initialValue: _default,
             decoration: InputDecoration(labelText: l10n.chooseMethodsDefault),
             items: [
@@ -86,6 +87,7 @@ class _ChooseMethodsDialogState extends ConsumerState<ChooseMethodsDialog> {
           const SizedBox(height: 16),
           DropdownButtonFormField<String?>(
             key: const Key('choose-backup'),
+            isExpanded: true,
             initialValue: _backup,
             decoration: InputDecoration(labelText: l10n.chooseMethodsBackup),
             items: [

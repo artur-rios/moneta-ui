@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -722,7 +723,7 @@ class _SecretDialog extends StatelessWidget {
           SelectableText(
             secret,
             key: const Key('secret-value'),
-            style: const TextStyle(fontFamily: 'monospace'),
+            style: BifrostTextStyles.mono,
           ),
         ],
       ),
