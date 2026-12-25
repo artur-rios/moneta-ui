@@ -42,10 +42,9 @@ class TeamScreen extends ConsumerWidget {
 
     return ResponsivePage(
       title: l10n.teamTitle,
+      subtitle: membership?.name,
       width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
           Card(
             color: Theme.of(context).colorScheme.errorContainer,

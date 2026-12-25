@@ -55,7 +55,6 @@ class DeliveriesScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
@@ -73,10 +72,9 @@ class DeliveriesScreen extends ConsumerWidget {
 
     return ResponsivePage(
       title: l10n.deliveriesTitle,
+      subtitle: name,
       width: PageWidth.list,
       children: [
-        if (name != null) Text(name, style: text.labelLarge),
-        const SizedBox(height: 16),
         switch (deliveries) {
           AsyncData(:final value) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

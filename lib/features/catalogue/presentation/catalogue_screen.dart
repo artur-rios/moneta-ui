@@ -42,7 +42,6 @@ class CatalogueScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
         value.where((seller) => seller.id == sellerId).firstOrNull,
@@ -53,9 +52,9 @@ class CatalogueScreen extends ConsumerWidget {
 
     return ResponsivePage(
       title: l10n.catalogueTitle,
+      subtitle: membership?.name,
       width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(

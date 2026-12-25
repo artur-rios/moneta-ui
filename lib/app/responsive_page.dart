@@ -35,6 +35,9 @@ const double _glyphMargin = (BifrostSizes.minTarget - 24) / 2;
 /// them, moves to a row of its own at the top of the content; on a focused page the language switch has a row of its
 /// own when the top row has no room for it.
 ///
+/// [subtitle], on a workspace page only, is the line that says where the page is, such as the seller it belongs to:
+/// directly under the toolbar's title, on its keyline, in the muted tone, before the content.
+///
 /// [aside], on a focused page only, is what the content is about, such as the checkout's summary: from expanded windows
 /// up a second column at the panel's end, top-aligned with the title, beside a content column at most
 /// [BifrostSizes.formMax] wide (the page is [PageWidth.reading] wide then, whatever [width] says); in narrower windows
@@ -43,6 +46,7 @@ class ResponsivePage extends StatelessWidget {
   const ResponsivePage({
     required this.children,
     this.title,
+    this.subtitle,
     this.actions = const [],
     this.kind = PageKind.workspace,
     this.width = PageWidth.reading,
@@ -51,10 +55,15 @@ class ResponsivePage extends StatelessWidget {
   }) : assert(
          aside == null || kind == PageKind.focused,
          'Only a focused page has an aside.',
+       ),
+       assert(
+         subtitle == null || kind == PageKind.workspace,
+         'Only a workspace page has a subtitle.',
        );
 
   final List<Widget> children;
   final String? title;
+  final String? subtitle;
   final List<Widget> actions;
   final PageKind kind;
   final Widget? aside;
@@ -113,6 +122,7 @@ class _WorkspacePageState extends State<_WorkspacePage> {
   ) {
     final page = widget.page;
     final moved = ids.indexOf(moving ?? const Object());
+    final subtitle = page.subtitle;
     final insets = pageInsets(context);
     Widget action(int index) =>
         KeyedSubtree(key: _keys[ids[index]], child: page.actions[index]);
@@ -151,12 +161,21 @@ class _WorkspacePageState extends State<_WorkspacePage> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: insets,
+        // A subtitle is the line directly under the title: the content's gap comes after it.
+        padding: subtitle == null ? insets : insets.copyWith(top: 0),
         child: PageColumn(
           width: page.width,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (subtitle != null) ...[
+                Text(
+                  subtitle,
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: BifrostColors.of(context).muted),
+                ),
+                SizedBox(height: insets.top),
+              ],
               if (moved >= 0) ...[
                 Align(
                   alignment: AlignmentDirectional.centerEnd,

@@ -71,29 +71,29 @@ class CustomerScreen extends ConsumerWidget {
           page.customer.name ?? page.customer.email ?? l10n.customerErased,
         _ => null,
       },
+      subtitle: switch (loaded) {
+        AsyncData(value: final page) => [
+          ?page.customer.email,
+          page.customer.billingCountry,
+          ?page.taxNumber,
+          if (page.customer.reference case final reference?)
+            l10n.customerReference(reference),
+        ].join(' · '),
+        _ => null,
+      },
       children: [
         switch (loaded) {
           AsyncData(value: final page) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                [
-                  ?page.customer.email,
-                  page.customer.billingCountry,
-                  ?page.taxNumber,
-                  if (page.customer.reference case final reference?)
-                    l10n.customerReference(reference),
-                ].join(' · '),
-              ),
               if (page.customer.deletedAt case final deletedAt?) ...[
-                const SizedBox(height: 8),
                 Text(
                   l10n.customerErasedOn(formatDate(deletedAt, locale)),
                   key: const Key('customer-erased'),
                 ),
+                const SizedBox(height: 8),
               ],
               if (canAct) ...[
-                const SizedBox(height: 8),
                 Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: Wrap(

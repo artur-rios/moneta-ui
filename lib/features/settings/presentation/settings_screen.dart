@@ -39,9 +39,8 @@ class SettingsScreen extends ConsumerWidget {
 
     return ResponsivePage(
       title: l10n.settingsTitle,
+      subtitle: membership?.name,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
           Text(l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canChange)

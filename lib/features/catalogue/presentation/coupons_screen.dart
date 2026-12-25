@@ -64,7 +64,6 @@ class CouponsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final membership = switch (ref.watch(mySellersProvider)) {
       AsyncData(:final value) =>
@@ -81,10 +80,9 @@ class CouponsScreen extends ConsumerWidget {
 
     return ResponsivePage(
       title: l10n.couponsTitle,
+      subtitle: membership?.name,
       width: PageWidth.list,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        const SizedBox(height: 8),
         if (membership != null && !membership.active)
           Text(l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)

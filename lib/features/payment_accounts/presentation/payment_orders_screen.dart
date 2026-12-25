@@ -102,9 +102,8 @@ class _PaymentOrdersScreenState extends ConsumerState<PaymentOrdersScreen> {
 
     return ResponsivePage(
       title: l10n.paymentOrdersTitle,
+      subtitle: membership?.name,
       children: [
-        if (membership != null) Text(membership.name, style: text.labelLarge),
-        const SizedBox(height: 8),
         Text(l10n.paymentOrdersIntro),
         if (membership != null && !membership.active)
           Text(l10n.sellerSuspendedReadOnly)

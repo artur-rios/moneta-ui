@@ -59,6 +59,14 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
 
     return ResponsivePage(
       title: seller?.name,
+      subtitle: switch (seller) {
+        final seller? => membershipLine(
+          l10n,
+          seller,
+          Localizations.localeOf(context).languageCode,
+        ),
+        null => null,
+      },
       actions: [
         if (sellers case AsyncData(:final value)
             when seller != null && value.length > 1)
@@ -110,14 +118,11 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
     if (seller == null) {
       return Text(l10n.notAMember, style: text.titleMedium);
     }
-    final language = Localizations.localeOf(context).languageCode;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(membershipLine(l10n, seller, language), style: text.bodyLarge),
         if (!seller.active) ...[
           // UC-03 AF-06: a suspended seller is read-only to every member, and the page says why.
-          const SizedBox(height: 16),
           Card(
             key: const Key('seller-suspended'),
             color: Theme.of(context).colorScheme.errorContainer,
@@ -126,8 +131,8 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
               child: Text(l10n.sellerSuspendedReadOnly),
             ),
           ),
+          const SizedBox(height: 16),
         ],
-        const SizedBox(height: 16),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: Wrap(

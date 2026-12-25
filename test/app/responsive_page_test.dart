@@ -511,6 +511,37 @@ void main() {
       }
     });
 
+    testWidgets(
+      'given a subtitle, when drawn, then it is the first line under the toolbar, on the keyline, in the muted tone, above the content',
+      (tester) async {
+        for (final size in const [Size(360, 760), Size(1440, 900)]) {
+          await _pump(
+            tester,
+            size,
+            const ResponsivePage(
+              title: 'Settings',
+              subtitle: 'Alpha Studio',
+              children: [Text('Body', key: _body)],
+            ),
+          );
+
+          final subtitle = tester.getRect(find.text('Alpha Studio'));
+          final bar = tester.getRect(find.byType(AppBar));
+          final body = tester.getRect(find.byKey(_body));
+          expect(_inAppBar(find.text('Alpha Studio')), findsNothing);
+          expect(subtitle.left, tester.getTopLeft(find.text('Settings')).dx);
+          expect(subtitle.left, body.left);
+          expect(subtitle.top - bar.bottom, closeTo(0, 0.5), reason: '$size');
+          expect(body.top, greaterThan(subtitle.bottom));
+          final style = tester.widget<Text>(find.text('Alpha Studio')).style;
+          expect(
+            style?.color,
+            BifrostColors.of(tester.element(find.byKey(_body))).muted,
+          );
+        }
+      },
+    );
+
     for (final locale in const [Locale('en'), Locale('pt')]) {
       for (final size in const [
         Size(360, 760),
