@@ -72,19 +72,16 @@ class _CustomerSignInScreenState extends ConsumerState<CustomerSignInScreen> {
             runSpacing: 16,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 420),
-                child: TextFormField(
-                  key: const Key('customer-sign-in-email'),
-                  controller: _email,
-                  decoration: InputDecoration(labelText: l10n.emailLabel),
-                  keyboardType: TextInputType.emailAddress,
-                  autofillHints: const [AutofillHints.email],
-                  validator: (value) => _address.hasMatch((value ?? '').trim())
-                      ? null
-                      : l10n.customerSignInEmailInvalid,
-                  onFieldSubmitted: (_) => _send(),
-                ),
+              TextFormField(
+                key: const Key('customer-sign-in-email'),
+                controller: _email,
+                decoration: InputDecoration(labelText: l10n.emailLabel),
+                keyboardType: TextInputType.emailAddress,
+                autofillHints: const [AutofillHints.email],
+                validator: (value) => _address.hasMatch((value ?? '').trim())
+                    ? null
+                    : l10n.customerSignInEmailInvalid,
+                onFieldSubmitted: (_) => _send(),
               ),
               FilledButton(
                 key: const Key('customer-sign-in-send'),

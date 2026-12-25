@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -15,6 +16,26 @@ Future<void> _send(WidgetTester tester, String email) async {
 }
 
 void main() {
+  testWidgets(
+    'given a desktop window, when the page shows, then its field and its button span the panel, as far from either edge',
+    (tester) async {
+      await pumpApp(
+        tester,
+        FakeApi(),
+        at: '/forgot-password',
+        size: const Size(1440, 900),
+      );
+
+      final panel = tester.getRect(find.byType(BifrostPanel));
+      const inset = BifrostSizes.pageInsetExpanded;
+      final field = tester.getRect(find.byKey(const Key('recovery-email')));
+      final send = tester.getRect(find.byKey(const Key('send-reset-link')));
+      expect(field.left, panel.left + inset);
+      expect(field.right, panel.right - inset);
+      expect(send.right, field.right);
+    },
+  );
+
   for (final known in [true, false]) {
     testWidgets(
       'given the recovery page, when sending an ${known ? 'address with an account' : 'unknown address'}, then the same confirmation shows whatever the answer',

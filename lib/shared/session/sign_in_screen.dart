@@ -123,100 +123,97 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
           ),
         ],
         const SizedBox(height: 24),
-        ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 420),
-          child: Form(
-            key: _form,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                if (!state.awaitingCode) ...[
-                  TextFormField(
-                    key: const Key('sign-in-email'),
-                    controller: _email,
-                    decoration: InputDecoration(labelText: l10n.emailLabel),
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    validator: required,
-                  ),
-                  const SizedBox(height: 16),
-                  TextFormField(
-                    key: const Key('sign-in-password'),
-                    controller: _password,
-                    decoration: InputDecoration(labelText: l10n.passwordLabel),
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    validator: required,
-                    onFieldSubmitted: (_) => _submit(),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      key: const Key('forgot-password'),
-                      onPressed: () => context.go(forgotPasswordPath),
-                      child: Text(l10n.forgotPassword),
-                    ),
-                  ),
-                ] else ...[
-                  TextFormField(
-                    key: const Key('sign-in-code'),
-                    controller: _code,
-                    decoration: InputDecoration(
-                      labelText: _recovery
-                          ? l10n.recoveryCodeLabel
-                          : l10n.codeLabel,
-                    ),
-                    autofillHints: const [AutofillHints.oneTimeCode],
-                    validator: required,
-                    onFieldSubmitted: (_) => _submit(),
-                  ),
-                  Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: TextButton(
-                      onPressed: () => setState(() {
-                        _recovery = !_recovery;
-                        _code.clear();
-                      }),
-                      child: Text(
-                        _recovery ? l10n.useCode : l10n.useRecoveryCode,
-                      ),
-                    ),
-                  ),
-                ],
-                if (state.problem case final problem?) ...[
-                  const SizedBox(height: 16),
-                  Notice(
-                    key: const Key('sign-in-problem'),
-                    message: _message(l10n, problem),
-                  ),
-                ],
-                if (state.codeResent) ...[
-                  const SizedBox(height: 16),
-                  Text(l10n.codeResent, style: text.bodyMedium),
-                ],
-                const SizedBox(height: 24),
-                FilledButton(
-                  key: const Key('sign-in-submit'),
-                  onPressed: state.busy ? null : _submit,
-                  child: Text(state.awaitingCode ? l10n.verify : l10n.signIn),
+        Form(
+          key: _form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (!state.awaitingCode) ...[
+                TextFormField(
+                  key: const Key('sign-in-email'),
+                  controller: _email,
+                  decoration: InputDecoration(labelText: l10n.emailLabel),
+                  keyboardType: TextInputType.emailAddress,
+                  autofillHints: const [AutofillHints.email],
+                  validator: required,
                 ),
-                if (state.awaitingCode) ...[
-                  if (state.canResend)
-                    TextButton(
-                      onPressed: state.busy ? null : _controller.resendCode,
-                      child: Text(l10n.resendCode),
-                    ),
-                  TextButton(
-                    onPressed: () {
-                      _code.clear();
-                      _recovery = false;
-                      _controller.restart();
-                    },
-                    child: Text(l10n.startOver),
+                const SizedBox(height: 16),
+                TextFormField(
+                  key: const Key('sign-in-password'),
+                  controller: _password,
+                  decoration: InputDecoration(labelText: l10n.passwordLabel),
+                  obscureText: true,
+                  autofillHints: const [AutofillHints.password],
+                  validator: required,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: TextButton(
+                    key: const Key('forgot-password'),
+                    onPressed: () => context.go(forgotPasswordPath),
+                    child: Text(l10n.forgotPassword),
                   ),
-                ],
+                ),
+              ] else ...[
+                TextFormField(
+                  key: const Key('sign-in-code'),
+                  controller: _code,
+                  decoration: InputDecoration(
+                    labelText: _recovery
+                        ? l10n.recoveryCodeLabel
+                        : l10n.codeLabel,
+                  ),
+                  autofillHints: const [AutofillHints.oneTimeCode],
+                  validator: required,
+                  onFieldSubmitted: (_) => _submit(),
+                ),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: () => setState(() {
+                      _recovery = !_recovery;
+                      _code.clear();
+                    }),
+                    child: Text(
+                      _recovery ? l10n.useCode : l10n.useRecoveryCode,
+                    ),
+                  ),
+                ),
               ],
-            ),
+              if (state.problem case final problem?) ...[
+                const SizedBox(height: 16),
+                Notice(
+                  key: const Key('sign-in-problem'),
+                  message: _message(l10n, problem),
+                ),
+              ],
+              if (state.codeResent) ...[
+                const SizedBox(height: 16),
+                Text(l10n.codeResent, style: text.bodyMedium),
+              ],
+              const SizedBox(height: 24),
+              FilledButton(
+                key: const Key('sign-in-submit'),
+                onPressed: state.busy ? null : _submit,
+                child: Text(state.awaitingCode ? l10n.verify : l10n.signIn),
+              ),
+              if (state.awaitingCode) ...[
+                if (state.canResend)
+                  TextButton(
+                    onPressed: state.busy ? null : _controller.resendCode,
+                    child: Text(l10n.resendCode),
+                  ),
+                TextButton(
+                  onPressed: () {
+                    _code.clear();
+                    _recovery = false;
+                    _controller.restart();
+                  },
+                  child: Text(l10n.startOver),
+                ),
+              ],
+            ],
           ),
         ),
       ],

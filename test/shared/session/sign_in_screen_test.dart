@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/shared/session/session.dart';
@@ -24,6 +25,27 @@ Future<void> _signIn(WidgetTester tester) async {
 }
 
 void main() {
+  testWidgets(
+    'given a desktop window, when the sign-in shows, then its fields and its button span the panel, as far from either edge',
+    (tester) async {
+      await pumpApp(
+        tester,
+        FakeApi(),
+        at: '/sign-in',
+        size: const Size(1440, 900),
+      );
+
+      final panel = tester.getRect(find.byType(BifrostPanel));
+      const inset = BifrostSizes.pageInsetExpanded;
+      final field = tester.getRect(find.byKey(const Key('sign-in-email')));
+      final submit = tester.getRect(find.byKey(const Key('sign-in-submit')));
+      expect(field.left, panel.left + inset);
+      expect(field.right, panel.right - inset);
+      expect(submit.left, field.left);
+      expect(submit.right, field.right);
+    },
+  );
+
   testWidgets(
     'given nobody signed in, when a platform page is opened, then the sign-in page asks first',
     (tester) async {
