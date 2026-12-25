@@ -5,7 +5,7 @@ publish_to: 'none'
 version: 0.4.0
 
 environment:
-  sdk: ^3.13.2
+  sdk: ^3.13.5
 
 # Pinned at the constraints the Technology Stack Document (§3.3) gives, which are fortuna-ui's and heimdall-ui's.
 dependencies:
