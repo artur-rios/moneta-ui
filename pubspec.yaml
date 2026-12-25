@@ -54,3 +54,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   generate: true
+  assets:
+    # Moneta's mark from Bifrost's icon set (logos/moneta/dist/flutter), with its 2x and 3x variants beside it.
+    - assets/brand/mark.png
