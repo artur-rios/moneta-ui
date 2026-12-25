@@ -10,6 +10,7 @@ import '../../../shared/countries.dart';
 import '../../../shared/language.dart';
 import '../../../shared/leave.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/flush.dart';
 import '../../../shared/widgets/notice.dart';
 import '../data/api_checkout_repository.dart';
 import '../domain/checkout.dart';
@@ -446,14 +447,18 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         Row(
           children: [
             Expanded(child: heading),
-            TextButton(
-              onPressed: _busy
-                  ? null
-                  : () => setState(() {
-                      _dropCard();
-                      _editingDetails = true;
-                    }),
-              child: Text(l10n.checkoutChangeDetails),
+            // Its label, not its padding, ends on the column's edge.
+            Flush(
+              end: true,
+              child: TextButton(
+                onPressed: _busy
+                    ? null
+                    : () => setState(() {
+                        _dropCard();
+                        _editingDetails = true;
+                      }),
+                child: Text(l10n.checkoutChangeDetails),
+              ),
             ),
           ],
         ),

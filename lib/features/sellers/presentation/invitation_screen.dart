@@ -13,6 +13,8 @@ import '../../../shared/session/auth_repository.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
 import '../../../shared/session/session_controller.dart';
+import '../../../shared/widgets/flush.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_invitations_repository.dart';
 import '../domain/invitation.dart';
 import 'invitation_controller.dart';
@@ -237,27 +239,27 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
                   ],
                   if (_refusal case final refusal?) ...[
                     const SizedBox(height: 16),
-                    Text(
-                      refusal == InvitationRefusal.otherAddress
+                    Notice(
+                      key: const Key('invitation-refused'),
+                      message: refusal == InvitationRefusal.otherAddress
                           ? l10n.invitationOtherAddress(invitation.email)
                           : InvitationScreen.refusalMessage(l10n, refusal),
-                      key: const Key('invitation-refused'),
-                      style: text.bodyMedium?.copyWith(
-                        color: Theme.of(context).colorScheme.error,
-                      ),
                     ),
                     if (refusal == InvitationRefusal.otherAddress)
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: TextButton(
-                          key: const Key('invitation-sign-out'),
-                          onPressed: () {
-                            setState(() => _refusal = null);
-                            unawaited(
-                              ref.read(sessionProvider.notifier).signOut(),
-                            );
-                          },
-                          child: Text(l10n.signOut),
+                        child: Flush(
+                          start: true,
+                          child: TextButton(
+                            key: const Key('invitation-sign-out'),
+                            onPressed: () {
+                              setState(() => _refusal = null);
+                              unawaited(
+                                ref.read(sessionProvider.notifier).signOut(),
+                              );
+                            },
+                            child: Text(l10n.signOut),
+                          ),
                         ),
                       ),
                   ],
@@ -433,13 +435,7 @@ class _AccountFormState extends ConsumerState<_AccountForm> {
             ),
             if (problem != null) ...[
               const SizedBox(height: 16),
-              Text(
-                problem,
-                key: const Key('account-problem'),
-                style: text.bodyMedium?.copyWith(
-                  color: Theme.of(context).colorScheme.error,
-                ),
-              ),
+              Notice(key: const Key('account-problem'), message: problem),
             ],
             const SizedBox(height: 24),
             FilledButton(

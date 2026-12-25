@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/flush.dart';
 import '../data/api_integrations_repository.dart';
 import '../domain/integrations.dart';
 
@@ -96,7 +97,8 @@ class IntegrationsScreen extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (value.isEmpty) Text(l10n.integrationsNone),
-              for (final integration in value)
+              for (final (index, integration) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 _IntegrationCard(
                   sellerId: sellerId,
                   integration: integration,
@@ -114,6 +116,7 @@ class IntegrationsScreen extends ConsumerWidget {
                   onRemoveEndpoint: () =>
                       unawaited(_removeEndpoint(context, ref, integration)),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -464,42 +467,49 @@ class _IntegrationCard extends StatelessWidget {
                 url == null ? l10n.webhookNone : l10n.webhookLine(url),
               ),
             ),
-            Wrap(
-              spacing: 8,
-              children: [
-                TextButton(
-                  key: Key('open-deliveries-${integration.id}'),
-                  onPressed: () => context.go(
-                    '/sellers/$sellerId/integrations/${integration.id}/deliveries',
-                  ),
-                  child: Text(l10n.deliveriesTitle),
-                ),
-              ],
-            ),
-            if (canManage)
-              Wrap(
+            // Each line's first label on the card's keyline.
+            Flush(
+              start: true,
+              child: Wrap(
                 spacing: 8,
                 children: [
                   TextButton(
-                    key: Key('set-endpoint-${integration.id}'),
-                    onPressed: onSetEndpoint,
-                    child: Text(
-                      url == null ? l10n.setEndpoint : l10n.changeEndpoint,
+                    key: Key('open-deliveries-${integration.id}'),
+                    onPressed: () => context.go(
+                      '/sellers/$sellerId/integrations/${integration.id}/deliveries',
                     ),
+                    child: Text(l10n.deliveriesTitle),
                   ),
-                  if (url != null) ...[
-                    TextButton(
-                      key: Key('replace-secret-${integration.id}'),
-                      onPressed: onReplaceSecret,
-                      child: Text(l10n.replaceSecret),
-                    ),
-                    TextButton(
-                      key: Key('remove-endpoint-${integration.id}'),
-                      onPressed: onRemoveEndpoint,
-                      child: Text(l10n.removeEndpoint),
-                    ),
-                  ],
                 ],
+              ),
+            ),
+            if (canManage)
+              Flush(
+                start: true,
+                child: Wrap(
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      key: Key('set-endpoint-${integration.id}'),
+                      onPressed: onSetEndpoint,
+                      child: Text(
+                        url == null ? l10n.setEndpoint : l10n.changeEndpoint,
+                      ),
+                    ),
+                    if (url != null) ...[
+                      TextButton(
+                        key: Key('replace-secret-${integration.id}'),
+                        onPressed: onReplaceSecret,
+                        child: Text(l10n.replaceSecret),
+                      ),
+                      TextButton(
+                        key: Key('remove-endpoint-${integration.id}'),
+                        onPressed: onRemoveEndpoint,
+                        child: Text(l10n.removeEndpoint),
+                      ),
+                    ],
+                  ],
+                ),
               ),
           ],
         ),

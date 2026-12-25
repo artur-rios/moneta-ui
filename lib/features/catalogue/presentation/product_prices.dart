@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/flush.dart';
 import '../data/api_catalogue_repository.dart';
 import '../domain/catalogue.dart';
 
@@ -82,11 +83,14 @@ class ProductPrices extends ConsumerWidget {
         if (canManage && !product.archived)
           Align(
             alignment: AlignmentDirectional.centerStart,
-            child: TextButton.icon(
-              key: Key('add-price-${product.id}'),
-              icon: const Icon(Icons.add),
-              label: Text(l10n.addPrice),
-              onPressed: () => unawaited(_edit(context, ref, null)),
+            child: Flush(
+              start: true,
+              child: TextButton.icon(
+                key: Key('add-price-${product.id}'),
+                icon: const Icon(Icons.add),
+                label: Text(l10n.addPrice),
+                onPressed: () => unawaited(_edit(context, ref, null)),
+              ),
             ),
           ),
       ],
