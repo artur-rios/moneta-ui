@@ -16,7 +16,6 @@ import '../../../shared/plan_change.dart';
 import '../../../shared/plan_change_messages.dart';
 import '../../../shared/save_file.dart';
 import '../../../shared/session/sellers.dart';
-import '../../../shared/widgets/flush.dart';
 import '../../../shared/widgets/state_heading.dart';
 import '../data/api_customers_repository.dart';
 import '../domain/customers.dart';
@@ -94,7 +93,7 @@ class CustomerScreen extends ConsumerWidget {
                   l10n.customerErasedOn(formatDate(deletedAt, locale)),
                   key: const Key('customer-erased'),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: BifrostSpace.s8),
               ],
               if (canAct) ...[
                 Align(
@@ -495,32 +494,29 @@ class _SubscriptionCard extends StatelessWidget {
             if (canAct && s.cancelable)
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: Flush(
-                  end: true,
-                  child: Wrap(
-                    spacing: 8,
-                    // Each line of actions at the card's end when they wrap, as they sit on one.
-                    alignment: WrapAlignment.end,
-                    children: [
-                      if (s.changeable)
-                        TextButton(
-                          key: Key('subscription-change-${s.id}'),
-                          onPressed: onChange,
-                          child: Text(l10n.customerChangePlan),
-                        ),
-                      if (s.cancellationPending)
-                        TextButton(
-                          key: Key('subscription-uncancel-${s.id}'),
-                          onPressed: onUndo,
-                          child: Text(l10n.customerUndoCancellation),
-                        ),
+                child: Wrap(
+                  spacing: 8,
+                  // Each line of actions at the card's end when they wrap, as they sit on one.
+                  alignment: WrapAlignment.end,
+                  children: [
+                    if (s.changeable)
                       TextButton(
-                        key: Key('subscription-cancel-${s.id}'),
-                        onPressed: onCancel,
-                        child: Text(l10n.customerCancelSubscription),
+                        key: Key('subscription-change-${s.id}'),
+                        onPressed: onChange,
+                        child: Text(l10n.customerChangePlan),
                       ),
-                    ],
-                  ),
+                    if (s.cancellationPending)
+                      TextButton(
+                        key: Key('subscription-uncancel-${s.id}'),
+                        onPressed: onUndo,
+                        child: Text(l10n.customerUndoCancellation),
+                      ),
+                    TextButton(
+                      key: Key('subscription-cancel-${s.id}'),
+                      onPressed: onCancel,
+                      child: Text(l10n.customerCancelSubscription),
+                    ),
+                  ],
                 ),
               ),
           ],

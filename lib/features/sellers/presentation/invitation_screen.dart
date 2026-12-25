@@ -13,7 +13,6 @@ import '../../../shared/session/auth_repository.dart';
 import '../../../shared/session/role_names.dart';
 import '../../../shared/session/sellers.dart';
 import '../../../shared/session/session_controller.dart';
-import '../../../shared/widgets/flush.dart';
 import '../../../shared/widgets/notice.dart';
 import '../data/api_invitations_repository.dart';
 import '../domain/invitation.dart';
@@ -248,18 +247,15 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
                     if (refusal == InvitationRefusal.otherAddress)
                       Align(
                         alignment: AlignmentDirectional.centerStart,
-                        child: Flush(
-                          start: true,
-                          child: TextButton(
-                            key: const Key('invitation-sign-out'),
-                            onPressed: () {
-                              setState(() => _refusal = null);
-                              unawaited(
-                                ref.read(sessionProvider.notifier).signOut(),
-                              );
-                            },
-                            child: Text(l10n.signOut),
-                          ),
+                        child: TextButton(
+                          key: const Key('invitation-sign-out'),
+                          onPressed: () {
+                            setState(() => _refusal = null);
+                            unawaited(
+                              ref.read(sessionProvider.notifier).signOut(),
+                            );
+                          },
+                          child: Text(l10n.signOut),
                         ),
                       ),
                   ],

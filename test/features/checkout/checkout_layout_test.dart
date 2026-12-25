@@ -152,19 +152,21 @@ void main() {
 
   for (final width in const [360.0, 1440.0]) {
     testWidgets(
-      'given the details summed up at $width, when the checkout shows, then the label of the way to change them ends on the column\'s edge',
+      'given the details summed up at $width, when the checkout shows, then the way to change them ends on the column\'s edge, on the heading\'s line',
       (tester) async {
         await _pump(tester, _view(currency: 'BRL'), size: Size(width, 1200));
 
-        final label = find.descendant(
-          of: find.widgetWithText(TextButton, 'Change details'),
-          matching: find.text('Change details'),
-        );
+        final button = find.widgetWithText(TextButton, 'Change details');
         // The coupon's row runs across the column, its button to the column's end.
         final edge = tester
             .getRect(find.widgetWithText(OutlinedButton, 'Apply'))
             .right;
-        expect(tester.getTopRight(label).dx, edge);
+        // The button's own edge, highlight and all, on the column's edge: nothing hangs past it.
+        expect(tester.getTopRight(button).dx, edge);
+        expect(
+          tester.getCenter(button).dy,
+          closeTo(tester.getCenter(find.text('Your details')).dy, 1),
+        );
         expect(
           tester.getTopLeft(find.text('Your details')).dx,
           tester.getTopLeft(find.byKey(const Key('checkout-coupon'))).dx,

@@ -8,7 +8,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/session/sellers.dart';
-import '../../../shared/widgets/flush.dart';
 import '../data/api_catalogue_repository.dart';
 import '../domain/catalogue.dart';
 import 'product_prices.dart';
@@ -59,14 +58,11 @@ class CatalogueScreen extends ConsumerWidget {
       children: [
         Align(
           alignment: AlignmentDirectional.centerStart,
-          child: Flush(
-            start: true,
-            child: TextButton.icon(
-              key: const Key('open-coupons'),
-              icon: const Icon(Icons.local_offer_outlined),
-              label: Text(l10n.couponsTitle),
-              onPressed: () => context.go('/sellers/$sellerId/coupons'),
-            ),
+          child: TextButton.icon(
+            key: const Key('open-coupons'),
+            icon: const Icon(Icons.local_offer_outlined),
+            label: Text(l10n.couponsTitle),
+            onPressed: () => context.go('/sellers/$sellerId/coupons'),
           ),
         ),
         const SizedBox(height: 8),

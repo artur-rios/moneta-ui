@@ -18,7 +18,6 @@ import '../../../shared/plan_change.dart';
 import '../../../shared/plan_change_messages.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
-import '../../../shared/widgets/flush.dart';
 import '../../../shared/widgets/state_heading.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/bill_payment.dart';
@@ -353,46 +352,42 @@ class _SubscriptionCard extends ConsumerWidget {
               Text(l10n.customerAreaEndsOn(formatDate(end, locale))),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: Flush(
-                end: true,
-                child: Wrap(
-                  spacing: 8,
-                  // Each line of actions at the card's end when they wrap, as they sit on one.
-                  alignment: WrapAlignment.end,
-                  children: [
-                    if (s.state != 'Canceled') ...[
-                      TextButton(
-                        key: Key('customer-subscription-add-card-${s.id}'),
-                        onPressed: () => unawaited(_addCard(context, ref)),
-                        child: Text(l10n.customerAddCard),
-                      ),
-                      TextButton(
-                        key: Key('customer-subscription-methods-${s.id}'),
-                        onPressed: () =>
-                            unawaited(_chooseMethods(context, ref)),
-                        child: Text(l10n.customerChooseMethods),
-                      ),
-                    ],
-                    if (s.state case 'Trialing' || 'Active' || 'PastDue')
-                      TextButton(
-                        key: Key('customer-subscription-change-${s.id}'),
-                        onPressed: () => _change(context, ref),
-                        child: Text(l10n.customerChangePlan),
-                      ),
-                    if (s.state != 'Canceled' && s.cancelAtPeriodEnd)
-                      TextButton(
-                        key: Key('customer-subscription-uncancel-${s.id}'),
-                        onPressed: () => _undo(context, ref),
-                        child: Text(l10n.customerUndoCancellation),
-                      )
-                    else if (s.state != 'Canceled')
-                      TextButton(
-                        key: Key('customer-subscription-cancel-${s.id}'),
-                        onPressed: () => _cancel(context, ref),
-                        child: Text(l10n.customerCancelSubscription),
-                      ),
+              child: Wrap(
+                spacing: 8,
+                // Each line of actions at the card's end when they wrap, as they sit on one.
+                alignment: WrapAlignment.end,
+                children: [
+                  if (s.state != 'Canceled') ...[
+                    TextButton(
+                      key: Key('customer-subscription-add-card-${s.id}'),
+                      onPressed: () => unawaited(_addCard(context, ref)),
+                      child: Text(l10n.customerAddCard),
+                    ),
+                    TextButton(
+                      key: Key('customer-subscription-methods-${s.id}'),
+                      onPressed: () => unawaited(_chooseMethods(context, ref)),
+                      child: Text(l10n.customerChooseMethods),
+                    ),
                   ],
-                ),
+                  if (s.state case 'Trialing' || 'Active' || 'PastDue')
+                    TextButton(
+                      key: Key('customer-subscription-change-${s.id}'),
+                      onPressed: () => _change(context, ref),
+                      child: Text(l10n.customerChangePlan),
+                    ),
+                  if (s.state != 'Canceled' && s.cancelAtPeriodEnd)
+                    TextButton(
+                      key: Key('customer-subscription-uncancel-${s.id}'),
+                      onPressed: () => _undo(context, ref),
+                      child: Text(l10n.customerUndoCancellation),
+                    )
+                  else if (s.state != 'Canceled')
+                    TextButton(
+                      key: Key('customer-subscription-cancel-${s.id}'),
+                      onPressed: () => _cancel(context, ref),
+                      child: Text(l10n.customerCancelSubscription),
+                    ),
+                ],
               ),
             ),
           ],
@@ -594,14 +589,10 @@ class _BillTile extends ConsumerWidget {
               if (payment.refundOption == 'Automatic')
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Flush(
-                    start: true,
-                    child: TextButton(
-                      key: Key('customer-payment-refund-${payment.id}'),
-                      onPressed: () =>
-                          unawaited(_refund(context, ref, payment)),
-                      child: Text(l10n.customerPaymentRefund),
-                    ),
+                  child: TextButton(
+                    key: Key('customer-payment-refund-${payment.id}'),
+                    onPressed: () => unawaited(_refund(context, ref, payment)),
+                    child: Text(l10n.customerPaymentRefund),
                   ),
                 )
               else if (payment.refundOption == 'AskSeller')
@@ -611,13 +602,10 @@ class _BillTile extends ConsumerWidget {
                 when bill.receiptId != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: Flush(
-                  start: true,
-                  child: TextButton(
-                    key: Key('customer-bill-receipt-${bill.id}'),
-                    onPressed: () => unawaited(_openReceipt(context, ref)),
-                    child: Text(l10n.receiptNumber(number)),
-                  ),
+                child: TextButton(
+                  key: Key('customer-bill-receipt-${bill.id}'),
+                  onPressed: () => unawaited(_openReceipt(context, ref)),
+                  child: Text(l10n.receiptNumber(number)),
                 ),
               ),
             if (bill.payable) ...[

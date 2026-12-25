@@ -14,17 +14,15 @@ Map<String, Object?> _empty() => {
   'hasNextPage': false,
 };
 
-/// The text of the button with [key], or the button with [label] when it has no key.
-Finder _label(String label, [Key? key]) => find.descendant(
-  of: key == null ? find.widgetWithText(TextButton, label) : find.byKey(key),
-  matching: find.text(label),
-);
+/// The button with [key], or the text button with [label] when it has no key.
+Finder _button(String label, [Key? key]) =>
+    key == null ? find.widgetWithText(TextButton, label) : find.byKey(key);
 
 void main() {
   for (final locale in const [Locale('en', 'US'), Locale('pt', 'BR')]) {
     for (final width in const [360.0, 1440.0]) {
       testWidgets(
-        'given the platform pages at $width in ${locale.languageCode}, when the header shows, then its section and its first link\'s label start on the keyline and no label passes the column',
+        'given the platform pages at $width in ${locale.languageCode}, when the header shows, then its section starts on the keyline, its links wrap under it from the keyline, and none passes the column',
         (tester) async {
           final api = FakeApi()
             ..on(
@@ -48,18 +46,26 @@ void main() {
               )
               .right;
 
-          expect(tester.getTopLeft(find.text(l10n.platformTitle)).dx, keyline);
-          final first = _label(
-            l10n.sellerInvitationsTitle,
-            const Key('platform-invitations'),
+          final section = tester.getRect(find.text(l10n.platformTitle));
+          expect(section.left, keyline);
+          final first = tester.getRect(
+            _button(
+              l10n.sellerInvitationsTitle,
+              const Key('platform-invitations'),
+            ),
           );
-          expect(tester.getTopLeft(first).dx, keyline);
-          for (final label in [
-            first,
-            _label(l10n.platformSellersTitle, const Key('platform-sellers')),
-            _label(l10n.signOut),
+          // Under the section, the button's own edge on the keyline: its highlight ends where the column starts.
+          expect(first.top, greaterThanOrEqualTo(section.bottom));
+          expect(first.left, keyline);
+          for (final button in [
+            _button(
+              l10n.sellerInvitationsTitle,
+              const Key('platform-invitations'),
+            ),
+            _button(l10n.platformSellersTitle, const Key('platform-sellers')),
+            _button(l10n.signOut),
           ]) {
-            final rect = tester.getRect(label);
+            final rect = tester.getRect(button);
             expect(rect.left, greaterThanOrEqualTo(keyline));
             expect(rect.right, lessThanOrEqualTo(column));
           }

@@ -8,9 +8,9 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/language.dart';
+import '../../../shared/layout/page_layout.dart';
 import '../../../shared/leave.dart';
 import '../../../shared/money.dart';
-import '../../../shared/widgets/flush.dart';
 import '../../../shared/widgets/notice.dart';
 import '../data/api_checkout_repository.dart';
 import '../domain/checkout.dart';
@@ -447,18 +447,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         Row(
           children: [
             Expanded(child: heading),
-            // Its label, not its padding, ends on the column's edge.
-            Flush(
-              end: true,
-              child: TextButton(
-                onPressed: _busy
-                    ? null
-                    : () => setState(() {
-                        _dropCard();
-                        _editingDetails = true;
-                      }),
-                child: Text(l10n.checkoutChangeDetails),
-              ),
+            TextButton(
+              onPressed: _busy
+                  ? null
+                  : () => setState(() {
+                      _dropCard();
+                      _editingDetails = true;
+                    }),
+              child: Text(l10n.checkoutChangeDetails),
             ),
           ],
         ),
@@ -512,7 +508,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
           labelText: l10n.checkoutCountry,
           helperText: l10n.checkoutCountryHint,
           // Whole in either language in a phone's width.
-          helperMaxLines: 3,
+          helperMaxLines: helperLines,
           errorText: error(CheckoutField.country, l10n.checkoutCountryInvalid),
         ),
         items: [

@@ -6,7 +6,6 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../shared/session/session_controller.dart';
-import '../../../shared/widgets/flush.dart';
 
 /// The platform pages' header: their section, a link to each, and signing out.
 class PlatformHeader extends ConsumerWidget {
@@ -24,28 +23,25 @@ class PlatformHeader extends ConsumerWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(l10n.platformTitle, style: text.labelLarge),
-        Flush(
-          start: true,
-          child: Wrap(
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              TextButton(
-                key: const Key('platform-invitations'),
-                onPressed: () => context.go(invitationsPath),
-                child: Text(l10n.sellerInvitationsTitle),
-              ),
-              TextButton(
-                key: const Key('platform-sellers'),
-                onPressed: () => context.go(sellersPath),
-                child: Text(l10n.platformSellersTitle),
-              ),
-              TextButton(
-                onPressed: () =>
-                    unawaited(ref.read(sessionProvider.notifier).signOut()),
-                child: Text(l10n.signOut),
-              ),
-            ],
-          ),
+        Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            TextButton(
+              key: const Key('platform-invitations'),
+              onPressed: () => context.go(invitationsPath),
+              child: Text(l10n.sellerInvitationsTitle),
+            ),
+            TextButton(
+              key: const Key('platform-sellers'),
+              onPressed: () => context.go(sellersPath),
+              child: Text(l10n.platformSellersTitle),
+            ),
+            TextButton(
+              onPressed: () =>
+                  unawaited(ref.read(sessionProvider.notifier).signOut()),
+              child: Text(l10n.signOut),
+            ),
+          ],
         ),
       ],
     );

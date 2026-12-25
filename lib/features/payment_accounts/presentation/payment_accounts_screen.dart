@@ -10,7 +10,6 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
-import '../../../shared/widgets/flush.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_orders_screen.dart';
@@ -90,14 +89,11 @@ class PaymentAccountsScreen extends ConsumerWidget {
               if (value.isNotEmpty)
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: Flush(
-                    start: true,
-                    child: TextButton(
-                      key: const Key('open-payment-orders'),
-                      onPressed: () =>
-                          context.go('/sellers/$sellerId/payment-orders'),
-                      child: Text(l10n.paymentOrdersTitle),
-                    ),
+                  child: TextButton(
+                    key: const Key('open-payment-orders'),
+                    onPressed: () =>
+                        context.go('/sellers/$sellerId/payment-orders'),
+                    child: Text(l10n.paymentOrdersTitle),
                   ),
                 ),
               if (canManage)
@@ -247,26 +243,22 @@ class _AccountCard extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
     final name = Text(companyName(account.company), style: text.titleMedium);
-    // Their last label ends on the card's edge, as the lines under it do.
-    final actions = Flush(
-      end: true,
-      child: Wrap(
-        alignment: WrapAlignment.end,
-        children: [
-          TextButton(
-            key: Key('replace-${account.company}'),
-            onPressed: () => context.go(
-              '/sellers/$sellerId/payment-accounts/${account.id}/credentials',
-            ),
-            child: Text(l10n.replaceCredentials),
+    final actions = Wrap(
+      alignment: WrapAlignment.end,
+      children: [
+        TextButton(
+          key: Key('replace-${account.company}'),
+          onPressed: () => context.go(
+            '/sellers/$sellerId/payment-accounts/${account.id}/credentials',
           ),
-          TextButton(
-            key: Key('remove-${account.company}'),
-            onPressed: () => unawaited(_remove(context, ref)),
-            child: Text(l10n.remove),
-          ),
-        ],
-      ),
+          child: Text(l10n.replaceCredentials),
+        ),
+        TextButton(
+          key: Key('remove-${account.company}'),
+          onPressed: () => unawaited(_remove(context, ref)),
+          child: Text(l10n.remove),
+        ),
+      ],
     );
     return Card(
       key: Key('account-${account.company}'),
