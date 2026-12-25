@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../shared/countries.dart';
+import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/customer_session_controller.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/customer_records.dart';
@@ -116,7 +117,7 @@ class _DetailsFieldsState extends ConsumerState<_DetailsFields> {
             decoration: InputDecoration(
               labelText: l10n.checkoutCountry,
               helperText: l10n.customerAreaCurrencyNote,
-              helperMaxLines: 3,
+              helperMaxLines: helperLines,
               errorText: error(
                 DetailsProblem.country,
                 l10n.checkoutCountryInvalid,

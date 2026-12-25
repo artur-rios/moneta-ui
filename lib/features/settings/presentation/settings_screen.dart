@@ -253,7 +253,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               decoration: InputDecoration(
                 labelText: l10n.settingsSuspensionLabel,
                 helperText: l10n.settingsSuspensionHelp,
-                helperMaxLines: 3,
+                helperMaxLines: helperLines,
               ),
               validator: (value) =>
                   _range(value, 1, 90, l10n.settingsSuspensionRange) ??
@@ -269,7 +269,7 @@ class _SettingsFormState extends ConsumerState<_SettingsForm> {
               decoration: InputDecoration(
                 labelText: l10n.settingsRetentionLabel,
                 helperText: l10n.settingsRetentionHelp,
-                helperMaxLines: 3,
+                helperMaxLines: helperLines,
               ),
               validator: (value) =>
                   _range(value, 5, 100, l10n.settingsRetentionRange) ??

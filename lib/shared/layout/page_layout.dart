@@ -8,6 +8,10 @@ import '../../app/layout.dart';
 BifrostWindowClass windowClassOf(BuildContext context) =>
     WindowSize.of(MediaQuery.sizeOf(context).width).windowClass;
 
+/// The line limit for a field's help text, high enough that the help is whole on a phone, in Portuguese, at a large
+/// text size. A field's help is cut with an ellipsis, so it needs a limit to wrap at all; a cut one loses what it says.
+const int helperLines = 12;
+
 /// The page's side margin: Bifrost's page inset for the window class. The toolbar's title lines up with it, and every
 /// page's content starts at it, so a title, a list, a record and a form share one left edge.
 double pagePadding(BuildContext context) =>
