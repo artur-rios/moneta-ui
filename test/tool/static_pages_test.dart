@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:bifrost_ui/static.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/shared/preferences.dart';
@@ -125,7 +126,7 @@ void main() {
     expect(html, isNot(contains('<b>')));
   });
 
-  test('given the pages, when built, then they load only their own style sheet, script and icon, and nothing from another site', () {
+  test('given the pages, when built, then they load only their own style sheets, script, icon and mark, and nothing from another site', () {
     for (final html in _build().values) {
       final loaded = RegExp(
         r'''<(?:script|img|link)\b[^>]*?(?:src|href)="([^"]*)"''',
@@ -134,11 +135,17 @@ void main() {
       expect(
         loaded,
         unorderedEquals({
+          '/static-pages/$bifrostStyleFile',
           '/static-pages/home.css',
           '/static-pages/home.js',
           '/favicon.png',
-          '/icons/Icon-192.png',
+          '/favicon.svg',
         }),
+      );
+      // The design system's sheet first, so the page's rules read its variables.
+      expect(
+        html.indexOf('/static-pages/$bifrostStyleFile'),
+        lessThan(html.indexOf('/static-pages/home.css')),
       );
       expect(html, isNot(contains('<style')));
       expect(html, isNot(contains(' style=')));
@@ -178,5 +185,124 @@ void main() {
     );
 
     expect(pages.keys, unorderedEquals(['home.en.html', 'home.pt-br.html']));
+  });
+
+  test('given the pages, when built, then the brand shows the new mark, crisp at any size', () {
+    for (final html in _build().values) {
+      expect(
+        html,
+        contains('<img src="/favicon.svg" alt="" width="32" height="32">'),
+      );
+      expect(html, isNot(contains('Icon-192.png')));
+    }
+  });
+
+  test('given the design system\'s style sheet, when built, then it holds Bifrost\'s variables, Moneta\'s accent and the Geist faces the page uses, from this origin', () {
+    final sheet = buildBifrostStyle();
+
+    expect(sheet, contains(bifrostCss));
+    expect(sheet, contains(bifrostAccentCss['moneta']!));
+    // The variables switch with the system's scheme; the page has no switch of its own.
+    expect(sheet, contains('@media (prefers-color-scheme: dark)'));
+    expect(geistFaces.keys, unorderedEquals([400, 600, 700, 800]));
+    for (final MapEntry(key: weight, value: file) in geistFaces.entries) {
+      expect(
+        sheet,
+        contains(
+          '@font-face{font-family:"Geist";font-style:normal;font-weight:$weight;'
+          'font-display:swap;src:url("/$geistFontFolder/$file") format("truetype")}',
+        ),
+      );
+    }
+    for (final url in RegExp(r'url\(([^)]*)\)').allMatches(sheet)) {
+      expect(
+        url.group(1),
+        matches(RegExp(r'^"/[^/]')),
+        reason: '${url.group(0)}',
+      );
+    }
+    expect(sheet, isNot(contains('@import')));
+  });
+
+  test('given the page\'s own style sheet, when read, then its colours, sizes and type are Bifrost\'s variables and none of the old palette', () {
+    final css = File('tool/$homeStyleSource').readAsStringSync();
+    final sheet = buildBifrostStyle();
+
+    for (final old in [
+      '#1b6b4f',
+      '#12503a',
+      '#e6f2ec',
+      '#17201c',
+      '#4a5a53',
+      '#d5e2db',
+      '#f5f9f7',
+    ]) {
+      expect(css.toLowerCase(), isNot(contains(old)));
+    }
+    // No colour typed at all: every one is a variable that follows the scheme.
+    expect(css, isNot(matches(RegExp(r'#[0-9a-fA-F]{3,8}\b'))));
+    expect(css, isNot(matches(RegExp(r'\b(?:rgb|rgba|hsl|hsla)\('))));
+    expect(css, contains('color-scheme: light dark'));
+    expect(css, contains('var(--bf-font-sans)'));
+    expect(css, contains('var(--bf-radius-pill)'));
+    expect(css, contains('var(--bf-radius-card)'));
+    expect(css, isNot(contains('@font-face')));
+    expect(css, isNot(contains('url(')));
+    final used = {
+      ...RegExp(r'var\((--bf-[a-z0-9-]+)')
+          .allMatches(css)
+          .map((match) => match.group(1)!),
+    };
+    expect(used, isNotEmpty);
+    for (final name in used) {
+      expect(
+        sheet,
+        contains('$name:'),
+        reason: '$name is used but the design system has no such variable',
+      );
+    }
+  });
+
+  test('given a web build without the Geist faces, when checked, then each missing file is named', () {
+    final build = Directory.systemTemp.createTempSync('moneta-static-');
+    addTearDown(() => build.deleteSync(recursive: true));
+
+    expect(
+      missingFontFiles(build.path),
+      unorderedEquals([
+        for (final file in geistFaces.values) '$geistFontFolder/$file',
+      ]),
+    );
+
+    Directory('${build.path}/$geistFontFolder').createSync(recursive: true);
+    for (final file in geistFaces.values) {
+      File('${build.path}/$geistFontFolder/$file').writeAsStringSync('font');
+    }
+    expect(missingFontFiles(build.path), isEmpty);
+  });
+
+  test('given bifrost_ui\'s package, when read, then it declares every face the page loads, so the Flutter build serves it under its fonts folder', () {
+    final config = jsonDecode(
+      File('.dart_tool/package_config.json').readAsStringSync(),
+    ) as Map<String, Object?>;
+    final package = (config['packages']! as List<Object?>)
+        .cast<Map<String, Object?>>()
+        .singleWhere((entry) => entry['name'] == 'bifrost_ui');
+    final root = Directory.fromUri(
+      Directory('.dart_tool/').absolute.uri.resolve('${package['rootUri']}/'),
+    ).path;
+    final pubspec = File('$root/pubspec.yaml').readAsStringSync();
+
+    // Flutter web copies a package's font asset `fonts/<file>` to `assets/packages/<package>/fonts/<file>`.
+    expect(geistFontFolder, 'assets/packages/bifrost_ui/fonts');
+    for (final MapEntry(key: weight, value: file) in geistFaces.entries) {
+      expect(
+        pubspec,
+        matches(
+          RegExp('- asset: fonts/${RegExp.escape(file)}\\s+weight: $weight'),
+        ),
+      );
+      expect(File('$root/fonts/$file').existsSync(), isTrue, reason: file);
+    }
   });
 }
