@@ -316,42 +316,35 @@ class _FocusedPage extends StatelessWidget {
     final ends = compact ? BifrostSpace.s16 : BifrostSpace.s24;
     final colors = BifrostColors.of(context);
     final aside = page.aside;
-    final split = wide && aside != null;
+    // An aside goes beside the content only where the content can be a form wide next to it (the panel then grows to
+    // reading width); elsewhere the page stays a form wide, the aside above the content. The tree is the same either
+    // way: only the panel's width changes, and _FocusedContent places what it holds.
+    final room =
+        MediaQuery.sizeOf(context).width -
+        MediaQuery.paddingOf(context).horizontal -
+        (compact ? 0 : 2 * inset);
+    final split =
+        aside != null && room >= _FocusedContent.splitWidth + 2 * inset;
     final column = split
         ? PageWidth.reading.maxWidth
-        : wide
+        : wide && aside == null
         ? page.width.maxWidth
         : math.min(page.width.maxWidth, BifrostSizes.formMax);
-    final title = switch (page.title) {
-      // A heading for assistive technology, as a toolbar's title is.
-      final title? => Semantics(
-        header: true,
-        child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
-      ),
-      null => null,
-    };
-    final Widget content;
-    if (split) {
-      content = _Split(
-        main: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [?title, ...page.children],
+    final content = _FocusedContent(
+      title: switch (page.title) {
+        // A heading for assistive technology, as a toolbar's title is.
+        final title? => Semantics(
+          header: true,
+          child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
         ),
-        aside: aside,
-      );
-    } else {
-      content = Column(
+        null => null,
+      },
+      aside: aside,
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ?title,
-          if (aside != null) ...[
-            if (title != null) const SizedBox(height: BifrostSpace.s24),
-            SizedBox(width: double.infinity, child: aside),
-          ],
-          ...page.children,
-        ],
-      );
-    }
+        children: page.children,
+      ),
+    );
 
     return BifrostWindowClassScope(
       windowClass: windowClass,
@@ -409,37 +402,196 @@ class _FocusedPage extends StatelessWidget {
   }
 }
 
-/// A focused page's two columns: [main] at the start, at most [BifrostSizes.formMax] wide, and [aside] at the end, at
-/// least [BifrostSizes.sidebar] wide, taking what the main column leaves; both from the top, [_gap] apart.
-class _Split extends StatelessWidget {
-  const _Split({required this.main, required this.aside});
+/// What a focused page's panel holds: its title, its aside and its content.
+///
+/// When it is at least [splitWidth] wide and has an aside, two columns: the title and the content at the start, a
+/// form wide at most, and the aside at the end, at least [BifrostSizes.sidebar] wide and taking what the content
+/// leaves, both from the top, [gap] apart. Otherwise one column: the title, the aside, the content.
+///
+/// One render object places the three wherever the width puts them, so the widgets under them keep their state
+/// across the switch: a window that is resized, zoomed or turned does not rebuild the content, which would lose a
+/// payment company's frame (a page element of its own) and what was typed.
+class _FocusedContent extends MultiChildRenderObjectWidget {
+  _FocusedContent({
+    required Widget? title,
+    required Widget? aside,
+    required Widget body,
+  }) : hasTitle = title != null,
+       hasAside = aside != null,
+       super(
+         children: [
+           if (title != null) KeyedSubtree(key: _titleKey, child: title),
+           if (aside != null) KeyedSubtree(key: _asideKey, child: aside),
+           KeyedSubtree(key: _bodyKey, child: body),
+         ],
+       );
 
-  final Widget main;
-  final Widget aside;
+  // Keys no page's own can equal, so a test's `Key('body')` finds the page's widget alone.
+  static const _titleKey = ValueKey(_Slot.title);
+  static const _asideKey = ValueKey(_Slot.aside);
+  static const _bodyKey = ValueKey(_Slot.body);
 
   /// Between the columns: the panel's inset from expanded windows up, so the gutter matches the margins.
-  static const double _gap = BifrostSizes.pageInsetExpanded;
+  static const double gap = BifrostSizes.pageInsetExpanded;
+
+  /// The narrowest width with two columns: the content a form wide, the gap, the aside at its narrowest.
+  static const double splitWidth =
+      BifrostSizes.formMax + gap + BifrostSizes.sidebar;
+
+  final bool hasTitle;
+  final bool hasAside;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final mainWidth = math.max(
-        0.0,
-        math.min(
-          BifrostSizes.formMax,
-          constraints.maxWidth - _gap - BifrostSizes.sidebar,
-        ),
+  _RenderFocusedContent createRenderObject(BuildContext context) =>
+      _RenderFocusedContent(
+        hasTitle: hasTitle,
+        hasAside: hasAside,
+        textDirection: Directionality.of(context),
       );
-      return Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          SizedBox(width: mainWidth, child: main),
-          const SizedBox(width: _gap),
-          Expanded(child: aside),
-        ],
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFocusedContent renderObject,
+  ) {
+    renderObject
+      ..hasTitle = hasTitle
+      ..hasAside = hasAside
+      ..textDirection = Directionality.of(context);
+  }
+}
+
+/// The places in a focused page's panel.
+enum _Slot { title, aside, body }
+
+class _FocusedContentParentData extends ContainerBoxParentData<RenderBox> {}
+
+class _RenderFocusedContent extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FocusedContentParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FocusedContentParentData> {
+  _RenderFocusedContent({
+    required this._hasTitle,
+    required this._hasAside,
+    required this._textDirection,
+  });
+
+  /// Between the title and the aside in one column.
+  static const double _stackGap = BifrostSpace.s24;
+
+  bool _hasTitle;
+  set hasTitle(bool value) {
+    if (value != _hasTitle) {
+      _hasTitle = value;
+      markNeedsLayout();
+    }
+  }
+
+  bool _hasAside;
+  set hasAside(bool value) {
+    if (value != _hasAside) {
+      _hasAside = value;
+      markNeedsLayout();
+    }
+  }
+
+  TextDirection _textDirection;
+  set textDirection(TextDirection value) {
+    if (value != _textDirection) {
+      _textDirection = value;
+      markNeedsLayout();
+    }
+  }
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FocusedContentParentData) {
+      child.parentData = _FocusedContentParentData();
+    }
+  }
+
+  @override
+  Size computeDryLayout(covariant BoxConstraints constraints) =>
+      _layout(constraints, dry: true);
+
+  @override
+  void performLayout() {
+    size = _layout(constraints, dry: false);
+  }
+
+  Size _layout(BoxConstraints constraints, {required bool dry}) {
+    final children = getChildrenAsList();
+    final title = _hasTitle ? children.first : null;
+    final aside = _hasAside ? children[_hasTitle ? 1 : 0] : null;
+    final body = children.last;
+    final width = constraints.maxWidth;
+    final split = aside != null && width >= _FocusedContent.splitWidth;
+
+    Size sized(RenderBox child, BoxConstraints childConstraints) {
+      if (dry) {
+        return child.getDryLayout(childConstraints);
+      }
+      child.layout(childConstraints, parentUsesSize: true);
+      return child.size;
+    }
+
+    void place(RenderBox child, double x, double y) {
+      if (dry) {
+        return;
+      }
+      final start = _textDirection == TextDirection.ltr
+          ? x
+          : width - x - child.size.width;
+      (child.parentData! as _FocusedContentParentData).offset = Offset(
+        start,
+        y,
       );
-    },
-  );
+    }
+
+    final double height;
+    if (split) {
+      final main = math.min(
+        BifrostSizes.formMax,
+        width - _FocusedContent.gap - BifrostSizes.sidebar,
+      );
+      final side = width - main - _FocusedContent.gap;
+      final t = title == null
+          ? Size.zero
+          : sized(title, BoxConstraints(maxWidth: main));
+      final b = sized(body, BoxConstraints.tightFor(width: main));
+      final a = sized(aside, BoxConstraints.tightFor(width: side));
+      place(title ?? body, 0, 0);
+      place(body, 0, t.height);
+      place(aside, main + _FocusedContent.gap, 0);
+      height = math.max(t.height + b.height, a.height);
+    } else {
+      var y = 0.0;
+      if (title != null) {
+        y += sized(title, BoxConstraints(maxWidth: width)).height;
+        place(title, 0, 0);
+      }
+      if (aside != null) {
+        if (title != null) {
+          y += _stackGap;
+        }
+        final a = sized(aside, BoxConstraints.tightFor(width: width));
+        place(aside, 0, y);
+        y += a.height;
+      }
+      final b = sized(body, BoxConstraints.tightFor(width: width));
+      place(body, 0, y);
+      height = y + b.height;
+    }
+    return constraints.constrain(Size(width, height));
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      defaultPaint(context, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      defaultHitTestChildren(result, position: position);
 }
 
 /// Moneta's mark and name, at the start of a focused page's top row.

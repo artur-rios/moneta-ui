@@ -463,9 +463,9 @@ void main() {
       },
     );
 
-    for (final width in const [1440.0, 840.0]) {
+    for (final width in const [1440.0, 1032.0]) {
       testWidgets(
-        'given a page with an aside in a window ${width.round()} wide, when drawn, then the aside is beside the content, top-aligned with the title, and the content is at most a form wide',
+        'given a page with an aside in a window ${width.round()} wide, when drawn, then the aside is beside the content, top-aligned with the title, and the content is a form wide',
         (tester) async {
           await _pump(tester, Size(width, 900), _focused(aside: true));
 
@@ -476,13 +476,59 @@ void main() {
           expect(aside.left, greaterThan(body.right));
           expect(aside.top, title.top);
           expect(body.left, title.left);
-          expect(body.width, lessThanOrEqualTo(BifrostSizes.formMax));
+          expect(body.width, BifrostSizes.formMax);
           expect(aside.right, panel.right - BifrostSizes.pageInsetExpanded);
           expect(aside.width, greaterThanOrEqualTo(BifrostSizes.sidebar));
           expect(panel.width, lessThanOrEqualTo(BifrostSizes.readingMax));
         },
       );
     }
+
+    for (final width in const [1031.0, 840.0]) {
+      testWidgets(
+        'given a page with an aside in a window ${width.round()} wide, too narrow for a form beside it, when drawn, then the page is a form wide and the aside is above the content',
+        (tester) async {
+          await _pump(tester, Size(width, 900), _focused(aside: true));
+
+          final body = tester.getRect(find.byKey(_column));
+          final aside = tester.getRect(find.byKey(_aside));
+          expect(
+            tester.getSize(find.byType(BifrostPanel)).width,
+            BifrostSizes.formMax,
+          );
+          expect(body.top, greaterThan(aside.bottom));
+          expect(aside.width, body.width);
+        },
+      );
+    }
+
+    testWidgets(
+      'given a page with an aside, when the window crosses the width that splits it, then what the content holds keeps its state',
+      (tester) async {
+        await _pump(
+          tester,
+          const Size(1440, 900),
+          const ResponsivePage(
+            kind: PageKind.focused,
+            title: 'Checkout',
+            aside: SizedBox(key: _aside, height: 200),
+            children: [TextField(key: _body)],
+          ),
+        );
+        await tester.enterText(find.byKey(_body), 'typed');
+        final state = tester.state(find.byKey(_body));
+
+        tester.view.physicalSize = const Size(768, 1024);
+        await tester.pumpAndSettle();
+        final narrow = tester.state(find.byKey(_body));
+        tester.view.physicalSize = const Size(1440, 900);
+        await tester.pumpAndSettle();
+
+        expect(narrow, same(state));
+        expect(tester.state(find.byKey(_body)), same(state));
+        expect(find.text('typed'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'given a page with an aside in a wide window, when drawn, then the content is a form wide',

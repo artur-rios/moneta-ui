@@ -2,7 +2,10 @@ import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'package:moneta_ui/features/checkout/presentation/card_fields.dart';
+
 import '../../support/fake_api.dart';
+import '../../support/fake_stripe.dart';
 import '../../support/pump_app.dart';
 
 const _id = 'b0ffee00-0000-4000-8000-000000000001';
@@ -37,6 +40,56 @@ Future<void> _pump(WidgetTester tester, String state, Size size) => pumpApp(
 );
 
 void main() {
+  testWidgets(
+    "given Stripe's fields shown in a desktop window, when the window narrows to a tablet's and widens again, then the page element holding Stripe's frame is the one first created",
+    (tester) async {
+      final stripe = FakeStripe();
+      addTearDown(stripe.dispose);
+      await pumpApp(
+        tester,
+        FakeApi()
+          ..on('GET $_api', FakeResponse(200, envelope({'bill': _bill()})))
+          ..on(
+            'POST $_api/card-entry',
+            FakeResponse(
+              200,
+              envelope({
+                'bill': _bill(),
+                'cardEntry': {
+                  'company': 'stripe',
+                  'clientKey': 'pk_test',
+                  'clientData': {'mode': 'payment'},
+                  'mode': 'Pay',
+                  'amount': 5000,
+                  'currency': 'BRL',
+                },
+                'customerAction': null,
+              }),
+            ),
+          ),
+        at: '/bills/$_id',
+        size: const Size(1440, 900),
+        overrides: [
+          cardFieldsProvider.overrideWithValue((company) => stripe.fields()),
+        ],
+      );
+      await tester.tap(find.byKey(const Key('bill-pay-by-card')));
+      await tester.pumpAndSettle();
+
+      tester.view.physicalSize = const Size(768, 1024);
+      await tester.pumpAndSettle();
+      final hostsWhenNarrow = stripe.hosts;
+      tester.view.physicalSize = const Size(1440, 900);
+      await tester.pumpAndSettle();
+
+      expect(hostsWhenNarrow, 1);
+      expect(stripe.hosts, 1);
+      expect(stripe.mounts, hasLength(1));
+      expect(stripe.destroyed, 0);
+      expect(find.byKey(const Key('bill-pay')), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'given an overdue bill in a desktop window, when opened, then its summary is beside the pay button, on its right, and the button spans its column',
     (tester) async {

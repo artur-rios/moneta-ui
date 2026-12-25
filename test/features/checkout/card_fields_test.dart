@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:moneta_ui/app/theme.dart';
@@ -10,77 +9,11 @@ import 'package:moneta_ui/features/checkout/presentation/stripe_appearance.dart'
 import 'package:moneta_ui/shared/theme_mode.dart';
 
 import '../../support/fake_api.dart';
+import '../../support/fake_stripe.dart';
 import '../../support/pump_app.dart';
 
 const _id = 'c0ffee00-0000-4000-8000-000000000001';
 const _api = '/api/checkouts/$_id';
-
-/// Stripe's side, as the page sees it: what it was asked to mount, and every appearance it was given since.
-class _FakeBridge implements StripeBridge {
-  final mounts = <Map<String, Object?>>[];
-  final updates = <Map<String, Object?>>[];
-  var destroyed = 0;
-
-  @override
-  Future<void> mount(
-    Object host,
-    CardEntry entry,
-    String locale,
-    Map<String, Object?> appearance,
-  ) async => mounts.add(appearance);
-
-  @override
-  void updateAppearance(Map<String, Object?> appearance) =>
-      updates.add(appearance);
-
-  @override
-  Future<String> createConfirmationToken() async => 'ctoken';
-
-  @override
-  Future<void> handleNextAction(String clientSecret) async {}
-
-  @override
-  void destroy() => destroyed++;
-}
-
-/// The page element Stripe mounts into, created once [ready] is true, as the browser creates the real one after
-/// the first frame.
-class _Host extends StatefulWidget {
-  const _Host({required this.onCreated, required this.ready});
-
-  final void Function(Object element) onCreated;
-  final ValueListenable<bool> ready;
-
-  @override
-  State<_Host> createState() => _HostState();
-}
-
-class _HostState extends State<_Host> {
-  var _created = false;
-
-  @override
-  void initState() {
-    super.initState();
-    widget.ready.addListener(_create);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _create());
-  }
-
-  @override
-  void dispose() {
-    widget.ready.removeListener(_create);
-    super.dispose();
-  }
-
-  void _create() {
-    if (!_created && widget.ready.value && mounted) {
-      _created = true;
-      widget.onCreated(Object());
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) => const SizedBox.expand();
-}
 
 const _entry = CardEntry(
   company: 'stripe',
@@ -91,11 +24,11 @@ const _entry = CardEntry(
   currency: 'BRL',
 );
 
-StripeCardFields _fields(_FakeBridge bridge, ValueListenable<bool> ready) =>
-    StripeCardFields(
-      bridge,
-      host: (onCreated) => _Host(onCreated: onCreated, ready: ready),
-    );
+FakeStripe _stripe() {
+  final stripe = FakeStripe();
+  addTearDown(stripe.dispose);
+  return stripe;
+}
 
 /// The fields alone, in a theme the test switches.
 Future<ValueNotifier<ThemeMode>> _pumpFields(
@@ -161,9 +94,7 @@ void main() {
   testWidgets(
     "given Stripe's fields in the checkout, when the person switches the theme, then Stripe is given the new theme's appearance once and the fields are not mounted again",
     (tester) async {
-      final bridge = _FakeBridge();
-      final ready = ValueNotifier(true);
-      addTearDown(ready.dispose);
+      final stripe = _stripe();
       final api = FakeApi()
         ..on(
           'GET $_api',
@@ -196,62 +127,59 @@ void main() {
         api,
         at: '/checkout/$_id',
         overrides: [
-          cardFieldsProvider.overrideWithValue(
-            (company) => _fields(bridge, ready),
-          ),
+          cardFieldsProvider.overrideWithValue((company) => stripe.fields()),
         ],
       );
       await tester.ensureVisible(find.byKey(const Key('checkout-pay-by-card')));
       await tester.tap(find.byKey(const Key('checkout-pay-by-card')));
       await tester.pumpAndSettle();
-      final mountedWith = [...bridge.mounts];
+      final mountedWith = [...stripe.mounts];
 
       await container.read(themeModeProvider.notifier).choose(ThemeMode.dark);
       await tester.pumpAndSettle();
 
       expect(mountedWith, [lightAppearance]);
-      expect(bridge.updates, [darkAppearance]);
-      expect(bridge.mounts, hasLength(1));
-      expect(bridge.destroyed, 0);
+      expect(stripe.updates, [darkAppearance]);
+      // The page element holding Stripe's frame is the one first created: the frame was not lost.
+      expect(stripe.hosts, 1);
+      expect(stripe.mounts, hasLength(1));
+      expect(stripe.destroyed, 0);
     },
   );
 
   testWidgets(
     'given the fields not mounted yet, when the theme changes, then Stripe is not asked to change and it mounts in the new theme',
     (tester) async {
-      final bridge = _FakeBridge();
-      final ready = ValueNotifier(false);
-      addTearDown(ready.dispose);
-      final mode = await _pumpFields(tester, _fields(bridge, ready));
+      final stripe = _stripe()..ready.value = false;
+      final mode = await _pumpFields(tester, stripe.fields());
 
       mode.value = ThemeMode.dark;
       await tester.pumpAndSettle();
-      final updatesBeforeMount = [...bridge.updates];
-      ready.value = true;
+      final updatesBeforeMount = [...stripe.updates];
+      stripe.ready.value = true;
       await tester.pumpAndSettle();
 
       expect(updatesBeforeMount, isEmpty);
-      expect(bridge.mounts, [darkAppearance]);
-      expect(bridge.updates, isEmpty);
+      expect(stripe.mounts, [darkAppearance]);
+      expect(stripe.updates, isEmpty);
+      expect(stripe.hosts, 1);
     },
   );
 
   testWidgets(
     'given the fields removed, when the theme changes, then Stripe is not asked to change',
     (tester) async {
-      final bridge = _FakeBridge();
-      final ready = ValueNotifier(true);
-      addTearDown(ready.dispose);
-      final fields = _fields(bridge, ready);
+      final stripe = _stripe();
+      final fields = stripe.fields();
       final mode = await _pumpFields(tester, fields);
 
       fields.dispose();
       mode.value = ThemeMode.dark;
       await tester.pumpAndSettle();
 
-      expect(bridge.mounts, [lightAppearance]);
-      expect(bridge.destroyed, 1);
-      expect(bridge.updates, isEmpty);
+      expect(stripe.mounts, [lightAppearance]);
+      expect(stripe.destroyed, 1);
+      expect(stripe.updates, isEmpty);
     },
   );
 

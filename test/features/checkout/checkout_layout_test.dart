@@ -1,12 +1,19 @@
 import 'package:bifrost_ui/bifrost_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:moneta_ui/app/l10n/app_localizations.dart';
+import 'package:moneta_ui/app/theme.dart';
 import 'package:moneta_ui/features/checkout/domain/checkout.dart';
 import 'package:moneta_ui/features/checkout/presentation/card_fields.dart';
+import 'package:moneta_ui/features/checkout/presentation/checkout_screen.dart';
 import 'package:moneta_ui/shared/leave.dart';
 
 import '../../support/fake_api.dart';
+import '../../support/fake_stripe.dart';
 import '../../support/pump_app.dart';
+import '../../support/real_metrics.dart';
 
 const _id = 'c0ffee00-0000-4000-8000-000000000001';
 const _api = '/api/checkouts/$_id';
@@ -94,6 +101,7 @@ Future<FakeApi> _pump(
   Map<String, Object?> view, {
   required Size size,
   Locale locale = const Locale('en', 'US'),
+  CardFields Function()? fields,
 }) async {
   final api = FakeApi()
     ..on('GET $_api', FakeResponse(200, envelope({'checkout': view})))
@@ -109,7 +117,9 @@ Future<FakeApi> _pump(
     locale: locale,
     size: size,
     overrides: [
-      cardFieldsProvider.overrideWithValue((company) => _CardFields()),
+      cardFieldsProvider.overrideWithValue(
+        (company) => fields?.call() ?? _CardFields(),
+      ),
       leaveProvider.overrideWithValue((address) async {}),
     ],
   );
@@ -131,7 +141,173 @@ Future<List<FlutterErrorDetails>> _errorsDuring(
   return errors;
 }
 
+/// Resizes the window, as zooming the browser, turning a tablet or snapping a window does.
+Future<void> _resize(WidgetTester tester, Size size) async {
+  tester.view.physicalSize = size;
+  await tester.pumpAndSettle();
+}
+
 void main() {
+  setUpAll(loadRealMetrics);
+
+  for (final locale in const [Locale('pt', 'BR'), Locale('en', 'US')]) {
+    testWidgets(
+      'given a phone in ${locale.languageCode}, when the details form shows, then the country\'s hint is whole, in the app\'s typeface',
+      (tester) async {
+        tester.view.physicalSize = const Size(360, 760);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final theme = MonetaTheme.light();
+        final api = FakeApi()
+          ..on('GET $_api', FakeResponse(200, envelope({'checkout': _view()})));
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: fakeApiOverrides(api),
+            child: MaterialApp(
+              theme: theme.copyWith(
+                textTheme: theme.textTheme.apply(fontFamily: realMetricsFamily),
+                inputDecorationTheme: theme.inputDecorationTheme.copyWith(
+                  helperStyle: withRealMetrics(
+                    theme.inputDecorationTheme.helperStyle!,
+                  ),
+                ),
+              ),
+              locale: locale,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                ...GlobalMaterialLocalizations.delegates,
+              ],
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const CheckoutScreen(checkoutId: _id),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        final hint = lookupAppLocalizations(locale).checkoutCountryHint;
+
+        final paragraph = tester.renderObject<RenderParagraph>(find.text(hint));
+        expect(paragraph.text.style?.fontFamily, contains(realMetricsFamily));
+        expect(paragraph.didExceedMaxLines, isFalse);
+      },
+    );
+  }
+
+  testWidgets(
+    "given Stripe's fields shown in a desktop window, when the window narrows to a tablet's and widens again, then the page element holding Stripe's frame is the one first created, and what the customer typed stays",
+    (tester) async {
+      final stripe = FakeStripe();
+      addTearDown(stripe.dispose);
+      await _pump(
+        tester,
+        _view(currency: 'BRL'),
+        size: const Size(1440, 900),
+        fields: stripe.fields,
+      );
+      await tester.ensureVisible(find.byKey(const Key('checkout-pay-by-card')));
+      await tester.tap(find.byKey(const Key('checkout-pay-by-card')));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byKey(const Key('checkout-coupon')),
+        'WELCOME',
+      );
+      final coupon = tester.state(find.byKey(const Key('checkout-coupon')));
+
+      await _resize(tester, const Size(768, 1024));
+      final hostsWhenNarrow = stripe.hosts;
+      await _resize(tester, const Size(1440, 900));
+
+      expect(hostsWhenNarrow, 1);
+      expect(stripe.hosts, 1);
+      expect(stripe.mounts, hasLength(1));
+      expect(stripe.destroyed, 0);
+      expect(
+        tester.state(find.byKey(const Key('checkout-coupon'))),
+        same(coupon),
+      );
+      expect(
+        tester
+            .widget<TextField>(find.byKey(const Key('checkout-coupon')))
+            .controller!
+            .text,
+        'WELCOME',
+      );
+    },
+  );
+
+  testWidgets(
+    'given details typed in a desktop window, when the window narrows to a tablet\'s and widens again, then the fields keep what was typed',
+    (tester) async {
+      await _pump(tester, _view(), size: const Size(1440, 1600));
+      await tester.enterText(
+        find.byKey(const Key('checkout-email')),
+        'ada@example.com',
+      );
+      await tester.enterText(
+        find.byKey(const Key('checkout-name')),
+        'Ada Lovelace',
+      );
+      // A window tall enough for the menu to build Brazil's row.
+      await tester.tap(find.byKey(const Key('checkout-country')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Brazil').last);
+      await tester.pumpAndSettle();
+      final states = [
+        for (final key in [
+          'checkout-email',
+          'checkout-name',
+          'checkout-country',
+        ])
+          tester.state(find.byKey(Key(key))),
+      ];
+
+      await _resize(tester, const Size(768, 1600));
+      await _resize(tester, const Size(1440, 1600));
+
+      expect(
+        [
+          for (final key in [
+            'checkout-email',
+            'checkout-name',
+            'checkout-country',
+          ])
+            tester.state(find.byKey(Key(key))),
+        ],
+        [for (final state in states) same(state)],
+      );
+      String typed(String key) =>
+          tester.widget<TextField>(find.byKey(Key(key))).controller!.text;
+      expect(typed('checkout-email'), 'ada@example.com');
+      expect(typed('checkout-name'), 'Ada Lovelace');
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('checkout-country')),
+          matching: find.text('Brazil'),
+        ),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('checkout-tax-number')), findsOneWidget);
+    },
+  );
+
+  for (final (width, beside) in const [(1032.0, true), (1031.0, false)]) {
+    testWidgets(
+      'given a window ${width.round()} wide, when the customer gives their details, then the summary is ${beside ? 'beside the form, which is a form wide' : 'above the form'}',
+      (tester) async {
+        await _pump(tester, _view(), size: Size(width, 900));
+
+        final summary = tester.getRect(find.byKey(_summary));
+        final email = tester.getRect(find.byKey(const Key('checkout-email')));
+        if (beside) {
+          expect(summary.left, greaterThan(email.right));
+          expect(email.width, BifrostSizes.formMax);
+        } else {
+          expect(summary.bottom, lessThan(email.top));
+          expect(summary.width, email.width);
+        }
+      },
+    );
+  }
+
   testWidgets(
     'given a phone in Portuguese with the card fields shown, when the customer pays, then nothing overflows and the pay button scrolls into view and takes the tap',
     (tester) async {

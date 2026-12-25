@@ -506,6 +506,8 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         decoration: InputDecoration(
           labelText: l10n.checkoutCountry,
           helperText: l10n.checkoutCountryHint,
+          // Whole in either language in a phone's width.
+          helperMaxLines: 3,
           errorText: error(CheckoutField.country, l10n.checkoutCountryInvalid),
         ),
         items: [
