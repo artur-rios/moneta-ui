@@ -9,7 +9,7 @@ import 'package:moneta_ui/shared/session/session.dart';
 
 import 'fake_api.dart';
 
-/// The whole app at [at], in English, over [api]; returns its provider container.
+/// The whole app at [at], in English, over [api], in a window of [size]; returns its provider container.
 Future<ProviderContainer> pumpApp(
   WidgetTester tester,
   FakeApi api, {
@@ -20,10 +20,11 @@ Future<ProviderContainer> pumpApp(
   MemoryPreferences? preferences,
   MemoryCustomerSessionStore? customerStore,
   List<Override> overrides = const [],
+  Size size = const Size(1280, 1600),
 }) async {
   tester.platformDispatcher.localesTestValue = [locale];
   addTearDown(tester.platformDispatcher.clearLocalesTestValue);
-  tester.view.physicalSize = const Size(1280, 1600);
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final container = ProviderContainer(
