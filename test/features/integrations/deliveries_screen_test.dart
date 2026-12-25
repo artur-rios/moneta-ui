@@ -1,5 +1,8 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:moneta_ui/features/integrations/domain/integrations.dart';
+import 'package:moneta_ui/features/integrations/presentation/deliveries_screen.dart';
 import 'package:moneta_ui/shared/session/session.dart';
 
 import '../../support/fake_api.dart';
@@ -90,6 +93,22 @@ Future<void> _tap(WidgetTester tester, String key) async {
 }
 
 void main() {
+  test('given each delivery state, when toned, then delivered reads as success, waiting as info, retrying as warning, given up as error', () {
+    Delivery delivery(String state, int attempts) => Delivery(
+      id: 'd',
+      eventId: 'e',
+      eventType: 'checkout.paid',
+      state: state,
+      attempts: attempts,
+      createdAt: DateTime.utc(2026, 12, 13),
+    );
+
+    expect(deliveryStateTone(delivery('Delivered', 1)), BifrostTone.success);
+    expect(deliveryStateTone(delivery('Pending', 0)), BifrostTone.info);
+    expect(deliveryStateTone(delivery('Pending', 2)), BifrostTone.warning);
+    expect(deliveryStateTone(delivery('GivenUp', 8)), BifrostTone.error);
+  });
+
   testWidgets(
     'given deliveries, when a member opens them, then each shows its event, state, attempts and last answer',
     (tester) async {

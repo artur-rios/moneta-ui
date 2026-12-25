@@ -17,7 +17,7 @@ Future<void> _pump(WidgetTester tester, double width) async {
             child: const StateHeading(
               text: 'Storage add-on',
               state: 'Payment overdue',
-              tone: BifrostTone.error,
+              tone: BifrostTone.warning,
             ),
           ),
         ),
@@ -36,7 +36,7 @@ void main() {
         find.byType(BifrostStatusPill),
       );
       expect(pill.label, 'Payment overdue');
-      expect(pill.tone, BifrostTone.error);
+      expect(pill.tone, BifrostTone.warning);
       expect(find.text('Payment overdue'), findsOneWidget);
       expect(
         tester.getCenter(find.byType(BifrostStatusPill)).dy,
@@ -58,10 +58,10 @@ void main() {
     },
   );
 
-  test('given each state, when toned, then in force reads as success, waiting as info, behind as error, ended as neutral', () {
+  test('given each state, when toned, then in force reads as success, waiting as info, behind as warning, stopped as error, ended as neutral', () {
     expect(subscriptionStateTone('Active'), BifrostTone.success);
     expect(subscriptionStateTone('Trialing'), BifrostTone.info);
-    expect(subscriptionStateTone('PastDue'), BifrostTone.error);
+    expect(subscriptionStateTone('PastDue'), BifrostTone.warning);
     expect(subscriptionStateTone('Suspended'), BifrostTone.error);
     expect(subscriptionStateTone('Canceled'), BifrostTone.neutral);
     expect(billStateTone('Paid'), BifrostTone.success);

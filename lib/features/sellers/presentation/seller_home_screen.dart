@@ -129,7 +129,7 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
             key: const Key('seller-suspended'),
             message: l10n.sellerSuspendedReadOnly,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: BifrostSpace.s16),
         ],
         Align(
           alignment: AlignmentDirectional.centerStart,

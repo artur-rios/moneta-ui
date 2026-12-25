@@ -1,6 +1,6 @@
 // Captures the application's main screens, in both themes and three window
-// sizes, and six more of the seller's pages at the narrowest and the widest
-// (under `extra/`), as PNG files:
+// sizes, and six more of the seller's pages and the two platform pages at the
+// narrowest and the widest (under `extra/`), as PNG files:
 //
 //   flutter test tool/screenshots/capture_test.dart --dart-define=SHOTS=before
 //

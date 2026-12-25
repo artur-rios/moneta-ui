@@ -9,6 +9,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/dates.dart';
 import '../../../shared/leave.dart';
 import '../../../shared/money.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../data/api_disputes_repository.dart';
 import '../domain/disputes.dart';
 
@@ -66,8 +67,8 @@ class DisputesScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          l10n.disputeSummary(
+                        StateHeading(
+                          text: l10n.disputeSummary(
                             dispute.customerEmail ??
                                 dispute.customerName ??
                                 l10n.disputeCustomerUnknown,
@@ -77,14 +78,11 @@ class DisputesScreen extends ConsumerWidget {
                               locale,
                             ),
                           ),
+                          state: disputeStateLabel(l10n, dispute.state),
+                          tone: disputeStateTone(dispute.state),
                           style: text.titleMedium,
                         ),
-                        const SizedBox(height: BifrostSpace.s8),
-                        BifrostStatusPill(
-                          label: disputeStateLabel(l10n, dispute.state),
-                          tone: disputeStateTone(dispute.state),
-                        ),
-                        const SizedBox(height: BifrostSpace.s8),
+                        const SizedBox(height: BifrostSpace.s4),
                         Text(
                           l10n.disputeOpenedOn(
                             formatDate(dispute.openedAt, locale),

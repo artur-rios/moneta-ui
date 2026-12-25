@@ -13,11 +13,13 @@ String subscriptionStateLabel(AppLocalizations l10n, String state) =>
       _ => state,
     };
 
-/// The tone a subscription's state is shown in: in force, on trial, behind on payment or stopped for it, ended.
+/// The tone a subscription's state is shown in: in force, on trial, behind on payment (still retried, the customer
+/// can still pay), stopped for it, ended.
 BifrostTone subscriptionStateTone(String state) => switch (state) {
   'Active' => BifrostTone.success,
   'Trialing' => BifrostTone.info,
-  'PastDue' || 'Suspended' => BifrostTone.error,
+  'PastDue' => BifrostTone.warning,
+  'Suspended' => BifrostTone.error,
   _ => BifrostTone.neutral,
 };
 

@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,6 +6,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/dates.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../domain/platform_seller.dart';
 import 'platform_header.dart';
 import 'platform_sellers_controller.dart';
@@ -110,7 +112,6 @@ class _SellerTile extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context);
     final details = [
-      seller.active ? l10n.stateActive : l10n.sellerSuspended,
       countryName(seller.country, locale.languageCode),
       l10n.memberCount(seller.members),
       l10n.createdOn(formatDate(seller.createdAt, locale.toLanguageTag())),
@@ -118,7 +119,11 @@ class _SellerTile extends ConsumerWidget {
     return ListTile(
       key: Key('seller-${seller.id}'),
       contentPadding: EdgeInsets.zero,
-      title: Text(seller.name),
+      title: StateHeading(
+        text: seller.name,
+        state: seller.active ? l10n.stateActive : l10n.sellerSuspended,
+        tone: seller.active ? BifrostTone.success : BifrostTone.error,
+      ),
       subtitle: Text(details.join(' · ')),
       trailing: TextButton(
         onPressed: () => _change(context, ref),

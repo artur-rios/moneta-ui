@@ -995,7 +995,81 @@ FakeApi _deliveriesFake() => _integrationsFake()
     ),
   );
 
-/// Six more of the seller's pages, in the harness's extra set.
+Map<String, Object?> _platformPage(List<Map<String, Object?>> items) => {
+  ...envelope(items),
+  'pageNumber': 1,
+  'pageSize': 100,
+  'totalItems': items.length,
+  'totalPages': 1,
+  'hasNextPage': false,
+};
+
+Map<String, Object?> _sellerInvitation(
+  String id,
+  String email, {
+  String state = 'Open',
+  String heimdall = 'Sent',
+  String? emailState = 'Sent',
+}) => {
+  'id': id,
+  'email': email,
+  'state': state,
+  'heimdallResult': heimdall,
+  'emailState': emailState,
+  'createdAt': testNow.toIso8601String(),
+  'expiresAt': '2026-12-20T12:00:00Z',
+};
+
+FakeApi _sellerInvitationsFake() => FakeApi()
+  ..on(
+    'GET /api/platform/seller-invitations',
+    FakeResponse(
+      200,
+      _platformPage([
+        _sellerInvitation('a', 'open@example.com', emailState: 'Pending'),
+        _sellerInvitation(
+          'b',
+          'known@example.com',
+          heimdall: 'AlreadyRegistered',
+        ),
+        _sellerInvitation('c', 'used@example.com', state: 'Accepted'),
+        _sellerInvitation(
+          'd',
+          'lost@example.com',
+          state: 'Expired',
+          emailState: 'GivenUp',
+        ),
+      ]),
+    ),
+  );
+
+Map<String, Object?> _platformSeller(
+  String id,
+  String name, {
+  String state = 'Active',
+  int members = 1,
+}) => {
+  'id': id,
+  'name': name,
+  'country': 'BR',
+  'state': state,
+  'createdAt': '2026-11-02T12:00:00Z',
+  'members': members,
+};
+
+FakeApi _platformSellersFake() => FakeApi()
+  ..on(
+    'GET /api/platform/sellers',
+    FakeResponse(
+      200,
+      _platformPage([
+        _platformSeller('a', 'Alpha Studio', members: 3),
+        _platformSeller('z', 'Zeta Books', state: 'Suspended'),
+      ]),
+    ),
+  );
+
+/// Six more of the seller's pages and the two platform pages, in the harness's extra set.
 final List<Screen> extraScreens = <Screen>[
   Screen(
     'settings',
@@ -1032,5 +1106,17 @@ final List<Screen> extraScreens = <Screen>[
     _deliveriesFake,
     at: '/sellers/$_seller/integrations/i-1/deliveries',
     session: _member(),
+  ),
+  Screen(
+    'seller-invitations',
+    _sellerInvitationsFake,
+    at: '/platform/seller-invitations',
+    session: testSession(),
+  ),
+  Screen(
+    'platform-sellers',
+    _platformSellersFake,
+    at: '/platform/sellers',
+    session: testSession(),
   ),
 ];

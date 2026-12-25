@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/dates.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../domain/seller_invitation.dart';
 import 'platform_header.dart';
 import 'seller_invitations_controller.dart';
@@ -215,13 +217,13 @@ class _InvitationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final locale = Localizations.localeOf(context).toLanguageTag();
+    final (state, tone) = switch (invitation.status) {
+      InvitationStatus.open => (l10n.stateOpen, BifrostTone.info),
+      InvitationStatus.accepted => (l10n.stateAccepted, BifrostTone.success),
+      InvitationStatus.revoked => (l10n.stateRevoked, BifrostTone.neutral),
+      InvitationStatus.expired => (l10n.stateExpired, BifrostTone.neutral),
+    };
     final details = <String>[
-      switch (invitation.status) {
-        InvitationStatus.open => l10n.stateOpen,
-        InvitationStatus.accepted => l10n.stateAccepted,
-        InvitationStatus.revoked => l10n.stateRevoked,
-        InvitationStatus.expired => l10n.stateExpired,
-      },
       if (invitation.status == InvitationStatus.open)
         l10n.expiresOn(formatDate(invitation.expiresAt, locale)),
       if (invitation.alreadyRegistered) l10n.alreadyRegistered,
@@ -231,8 +233,8 @@ class _InvitationTile extends StatelessWidget {
     return ListTile(
       key: Key('invitation-${invitation.id}'),
       contentPadding: EdgeInsets.zero,
-      title: Text(invitation.email),
-      subtitle: Text(details.join(' · ')),
+      title: StateHeading(text: invitation.email, state: state, tone: tone),
+      subtitle: details.isEmpty ? null : Text(details.join(' · ')),
       trailing: invitation.status == InvitationStatus.open
           ? TextButton(onPressed: onRevoke, child: Text(l10n.revoke))
           : null,

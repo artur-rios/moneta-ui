@@ -31,11 +31,13 @@ String deliveryStateLabel(AppLocalizations l10n, Delivery delivery) =>
       _ => l10n.deliveryRetrying,
     };
 
-/// The tone [delivery]'s state is shown in: delivered, still to be delivered, given up.
+/// The tone [delivery]'s state is shown in: delivered, given up, retrying after a failed attempt, waiting for its
+/// first.
 BifrostTone deliveryStateTone(Delivery delivery) => switch (delivery.state) {
   'Delivered' => BifrostTone.success,
   'GivenUp' => BifrostTone.error,
-  _ => BifrostTone.info,
+  _ when delivery.attempts == 0 => BifrostTone.info,
+  _ => BifrostTone.warning,
 };
 
 /// One line for [delivery], after its state: its attempts, the last answer and when, and its next attempt.

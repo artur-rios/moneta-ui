@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:moneta_ui/shared/session/session.dart';
@@ -35,6 +36,21 @@ Map<String, Object?> _page0(List<Map<String, Object?>> items) => {
   'hasNextPage': false,
 };
 
+/// The invitation [id]'s row shows its [state] as a status pill and, when there is more to say, the [rest] of its line.
+void _expectRow(String id, String state, String? rest) {
+  final row = find.byKey(Key('invitation-$id'));
+  expect(
+    find.descendant(
+      of: row,
+      matching: find.widgetWithText(BifrostStatusPill, state),
+    ),
+    findsOneWidget,
+  );
+  if (rest != null) {
+    expect(find.descendant(of: row, matching: find.text(rest)), findsOneWidget);
+  }
+}
+
 Future<void> _send(WidgetTester tester, String email) async {
   await tester.enterText(find.byKey(const Key('invite-email')), email);
   await tester.tap(find.byKey(const Key('invite-send')));
@@ -70,16 +86,11 @@ void main() {
 
       await pumpApp(tester, api, at: _page, session: testSession());
 
-      expect(
-        find.text('Open · Expires 12/20/2026 · Email not sent yet'),
-        findsOneWidget,
-      );
-      expect(
-        find.text('Open · Expires 12/20/2026 · Already has an account'),
-        findsOneWidget,
-      );
+      _expectRow('a', 'Open', 'Expires 12/20/2026 · Email not sent yet');
+      _expectRow('b', 'Open', 'Expires 12/20/2026 · Already has an account');
+      _expectRow('c', 'Used', null);
       expect(find.text('Used'), findsOneWidget);
-      expect(find.text('Expired · Email could not be sent'), findsOneWidget);
+      _expectRow('d', 'Expired', 'Email could not be sent');
       expect(find.text('Revoke'), findsNWidgets(2));
       expect(api.requests.single.headers['Authorization'], 'Bearer token-1');
     },
