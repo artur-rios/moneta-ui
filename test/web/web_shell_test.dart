@@ -35,6 +35,40 @@ void main() {
     expect(File('web/apple-touch-icon.png').existsSync(), isTrue);
   });
 
+  test('given the icon files under web, when the shell and the manifest are read, then each is linked from one of them', () {
+    final icons = [
+      for (final entity in Directory('web').listSync(recursive: true))
+        if (entity is File && RegExp(r'\.(png|svg|ico)$').hasMatch(entity.path))
+          entity.path.substring('web/'.length),
+    ];
+    final linked = [
+      for (final match in RegExp('href="([^"]+)"').allMatches(shell))
+        match.group(1)!,
+      for (final icon in manifest['icons'] as List<dynamic>)
+        (icon as Map<String, dynamic>)['src'] as String,
+    ];
+
+    expect(icons, isNotEmpty);
+    for (final icon in icons) {
+      expect(linked, contains(icon), reason: icon);
+    }
+  });
+
+  test(
+    'given the shell, when read, then it links each favicon size with its size',
+    () {
+      for (final size in const [16, 48]) {
+        expect(
+          shell,
+          contains(
+            'rel="icon" type="image/png" sizes="${size}x$size" '
+            'href="favicon-$size.png"',
+          ),
+        );
+      }
+    },
+  );
+
   test(
     'given the shell, when read, then it names a theme colour for each scheme',
     () {
