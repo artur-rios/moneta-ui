@@ -86,7 +86,7 @@ class CouponsScreen extends ConsumerWidget {
       width: PageWidth.list,
       children: [
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)
           Text(l10n.catalogueReadOnly),
         if (canManage)

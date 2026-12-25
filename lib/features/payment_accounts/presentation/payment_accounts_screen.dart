@@ -10,6 +10,7 @@ import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
 import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../data/api_payment_accounts_repository.dart';
 import '../domain/payment_accounts.dart';
 import 'payment_orders_screen.dart';
@@ -69,7 +70,7 @@ class PaymentAccountsScreen extends ConsumerWidget {
       width: PageWidth.list,
       children: [
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)
           Text(l10n.paymentAccountsReadOnly),
         const SizedBox(height: 16),

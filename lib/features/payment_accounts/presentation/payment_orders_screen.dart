@@ -106,9 +106,11 @@ class _PaymentOrdersScreenState extends ConsumerState<PaymentOrdersScreen> {
       subtitle: membership?.name,
       children: [
         Text(l10n.paymentOrdersIntro),
-        if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
-        else if (membership != null && !canManage)
+        if (membership != null && !membership.active) ...[
+          // Apart from the line above it, as a box is.
+          const SizedBox(height: 12),
+          Notice(message: l10n.sellerSuspendedReadOnly),
+        ] else if (membership != null && !canManage)
           Text(l10n.paymentAccountsReadOnly),
         const SizedBox(height: 16),
         if (_problem case final problem?) ...[

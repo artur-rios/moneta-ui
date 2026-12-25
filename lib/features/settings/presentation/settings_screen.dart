@@ -8,6 +8,7 @@ import '../../../app/responsive_page.dart';
 import '../../../shared/countries.dart';
 import '../../../shared/layout/page_layout.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/notice.dart';
 import '../../customer_area/presentation/customer_sign_in_screen.dart';
 import '../data/api_settings_repository.dart';
 import '../domain/settings.dart';
@@ -44,7 +45,7 @@ class SettingsScreen extends ConsumerWidget {
       subtitle: membership?.name,
       children: [
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canChange)
           Text(l10n.settingsReadOnly),
         const SizedBox(height: 16),

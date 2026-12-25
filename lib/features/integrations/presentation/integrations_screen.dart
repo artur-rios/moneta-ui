@@ -79,7 +79,7 @@ class IntegrationsScreen extends ConsumerWidget {
       width: PageWidth.list,
       children: [
         if (membership != null && !membership.active)
-          Text(l10n.sellerSuspendedReadOnly)
+          Notice(message: l10n.sellerSuspendedReadOnly)
         else if (membership != null && !canManage)
           Text(l10n.integrationsReadOnly),
         if (canManage)
