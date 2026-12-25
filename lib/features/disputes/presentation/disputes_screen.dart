@@ -38,9 +38,9 @@ class DisputesScreen extends ConsumerWidget {
     final disputes = ref.watch(disputesProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.disputesTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.disputesTitle, style: text.headlineMedium),
-        const SizedBox(height: 8),
         Text(l10n.disputesIntro),
         const SizedBox(height: 16),
         switch (disputes) {

@@ -62,9 +62,10 @@ class PaymentAccountsScreen extends ConsumerWidget {
     final companies = ref.watch(paymentCompaniesProvider);
 
     return ResponsivePage(
+      title: l10n.paymentAccountsTitle,
+      width: PageWidth.list,
       children: [
         if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.paymentAccountsTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         if (membership != null && !membership.active)
           Text(l10n.sellerSuspendedReadOnly)

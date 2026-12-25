@@ -80,9 +80,10 @@ class CouponsScreen extends ConsumerWidget {
     final coupons = ref.watch(couponsProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.couponsTitle,
+      width: PageWidth.list,
       children: [
         if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.couponsTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         if (membership != null && !membership.active)
           Text(l10n.sellerSuspendedReadOnly)

@@ -51,16 +51,25 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
     final text = Theme.of(context).textTheme;
     final sellers = ref.watch(mySellersProvider);
 
+    final seller = switch (sellers) {
+      AsyncData(:final value) =>
+        value.where((s) => s.id == widget.sellerId).firstOrNull,
+      _ => null,
+    };
+
     return ResponsivePage(
-      children: [
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: TextButton(
-            onPressed: () =>
-                unawaited(ref.read(sessionProvider.notifier).signOut()),
-            child: Text(l10n.signOut),
-          ),
+      title: seller?.name,
+      actions: [
+        if (sellers case AsyncData(:final value)
+            when seller != null && value.length > 1)
+          _switcher(context, l10n, seller, value),
+        TextButton(
+          onPressed: () =>
+              unawaited(ref.read(sessionProvider.notifier).signOut()),
+          child: Text(l10n.signOut),
         ),
+      ],
+      children: [
         switch (sellers) {
           AsyncData(:final value) => _body(context, l10n, text, value),
           AsyncError() => Text(l10n.sellersUnavailable),
@@ -69,6 +78,27 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
       ],
     );
   }
+
+  /// The other sellers the member may act in (AF-07).
+  Widget _switcher(
+    BuildContext context,
+    AppLocalizations l10n,
+    SellerMembership seller,
+    List<SellerMembership> sellers,
+  ) => DropdownMenu<String>(
+    key: const Key('seller-switcher'),
+    label: Text(l10n.chooseSeller),
+    initialSelection: seller.id,
+    onSelected: (id) {
+      if (id != null && id != seller.id) {
+        context.go('/sellers/$id');
+      }
+    },
+    dropdownMenuEntries: [
+      for (final other in sellers)
+        DropdownMenuEntry(value: other.id, label: other.name),
+    ],
+  );
 
   Widget _body(
     BuildContext context,
@@ -84,24 +114,6 @@ class _SellerHomeScreenState extends ConsumerState<SellerHomeScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (sellers.length > 1)
-          DropdownMenu<String>(
-            key: const Key('seller-switcher'),
-            label: Text(l10n.chooseSeller),
-            initialSelection: seller.id,
-            onSelected: (id) {
-              if (id != null && id != seller.id) {
-                context.go('/sellers/$id');
-              }
-            },
-            dropdownMenuEntries: [
-              for (final other in sellers)
-                DropdownMenuEntry(value: other.id, label: other.name),
-            ],
-          ),
-        const SizedBox(height: 16),
-        Text(seller.name, style: text.headlineMedium),
-        const SizedBox(height: 4),
         Text(membershipLine(l10n, seller, language), style: text.bodyLarge),
         if (!seller.active) ...[
           // UC-03 AF-06: a suspended seller is read-only to every member, and the page says why.

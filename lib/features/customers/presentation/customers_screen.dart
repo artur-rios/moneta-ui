@@ -42,16 +42,15 @@ class _CustomersScreenState extends ConsumerState<CustomersScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
     final locale = Localizations.localeOf(context).toString();
     final customers = ref.watch(
       customersProvider((sellerId: widget.sellerId, search: _search)),
     );
 
     return ResponsivePage(
+      title: l10n.customersTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.customersTitle, style: text.headlineMedium),
-        const SizedBox(height: 16),
         TextField(
           key: const Key('customers-search'),
           controller: _field,

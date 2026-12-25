@@ -127,9 +127,10 @@ class _SellerInvitationsScreenState
     final invitations = ref.watch(sellerInvitationsControllerProvider);
 
     return ResponsivePage(
+      title: l10n.sellerInvitationsTitle,
+      width: PageWidth.list,
       children: [
         const PlatformHeader(),
-        Text(l10n.sellerInvitationsTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         Text(l10n.sellerInvitationsIntro, style: text.bodyLarge),
         const SizedBox(height: 24),

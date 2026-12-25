@@ -66,8 +66,10 @@ class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
     };
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: l10n.forgotPasswordTitle,
       children: [
-        Text(l10n.forgotPasswordTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         Text(
           _sent ? l10n.resetLinkSent : l10n.forgotPasswordIntro,
@@ -189,8 +191,10 @@ class _ResetPasswordScreenState extends ConsumerState<ResetPasswordScreen> {
     };
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: l10n.resetPasswordTitle,
       children: [
-        Text(l10n.resetPasswordTitle, style: text.headlineMedium),
         const SizedBox(height: 24),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 420),

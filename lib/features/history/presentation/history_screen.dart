@@ -78,9 +78,9 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
     final now = DateTime.now();
 
     return ResponsivePage(
+      title: l10n.historyTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.historyTitle, style: text.headlineMedium),
-        const SizedBox(height: 16),
         Wrap(
           spacing: 8,
           runSpacing: 8,

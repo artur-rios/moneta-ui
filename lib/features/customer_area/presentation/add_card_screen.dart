@@ -191,11 +191,10 @@ class _AddCardScreenState extends ConsumerState<AddCardScreen> {
     final language = Localizations.localeOf(context).languageCode;
     final (entry, fields, saved) = (_entry, _fields, _saved);
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: l10n.addCardTitle,
       children: [
-        Text(
-          l10n.addCardTitle,
-          style: Theme.of(context).textTheme.headlineSmall,
-        ),
         const SizedBox(height: 24),
         if (_loading)
           const Center(child: CircularProgressIndicator())

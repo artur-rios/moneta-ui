@@ -128,14 +128,11 @@ class _ConnectPaymentAccountScreenState
     };
 
     return ResponsivePage(
+      title: widget.accountId == null
+          ? l10n.connectTitle(companyName(widget.company))
+          : l10n.replaceTitle(companyName(widget.company)),
+      width: PageWidth.form,
       children: [
-        Text(
-          widget.accountId == null
-              ? l10n.connectTitle(companyName(widget.company))
-              : l10n.replaceTitle(companyName(widget.company)),
-          style: text.headlineMedium,
-        ),
-        const SizedBox(height: 8),
         Text(l10n.connectSecretsNote),
         const SizedBox(height: 16),
         if (membership != null && !canManagePaymentAccounts(membership))
@@ -225,10 +222,12 @@ class ReplaceCredentialsScreen extends ConsumerWidget {
             accountId: account.id,
           ),
           null => ResponsivePage(
+            width: PageWidth.form,
             children: [Text(AppLocalizations.of(context).paymentAccountGone)],
           ),
         },
         AsyncError() => ResponsivePage(
+          width: PageWidth.form,
           children: [Text(AppLocalizations.of(context).requestUnavailable)],
         ),
         _ => const Center(child: CircularProgressIndicator()),

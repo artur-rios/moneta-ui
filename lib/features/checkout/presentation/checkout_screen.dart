@@ -292,18 +292,10 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     final l10n = AppLocalizations.of(context);
     final page = _page;
     return ResponsivePage(
+      kind: PageKind.focused,
+      title: l10n.checkoutTitle,
+      actions: const [LanguageSwitch()],
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.checkoutTitle,
-                style: Theme.of(context).textTheme.headlineSmall,
-              ),
-            ),
-            const LanguageSwitch(),
-          ],
-        ),
         const SizedBox(height: 24),
         if (_loading)
           const Center(child: CircularProgressIndicator())

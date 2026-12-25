@@ -1,0 +1,452 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:moneta_ui/app/l10n/app_localizations.dart';
+import 'package:moneta_ui/app/responsive_page.dart';
+import 'package:moneta_ui/app/theme.dart';
+import 'package:moneta_ui/features/payment_accounts/presentation/payment_accounts_screen.dart';
+import 'package:moneta_ui/shared/language.dart';
+import 'package:moneta_ui/shared/preferences.dart';
+import 'package:moneta_ui/shared/theme_mode_button.dart';
+
+import '../support/real_metrics.dart';
+
+const _body = Key('body');
+
+/// The theme with its text in the app's real typeface (see [loadRealMetrics]), for the tests that ask whether a
+/// title fits: the test font's square glyphs would answer wrongly.
+ThemeData _realMetricsTheme() {
+  final theme = MonetaTheme.light();
+  return theme.copyWith(
+    textTheme: theme.textTheme.apply(fontFamily: realMetricsFamily),
+    appBarTheme: theme.appBarTheme.copyWith(
+      titleTextStyle: withRealMetrics(theme.appBarTheme.titleTextStyle!),
+    ),
+  );
+}
+
+Future<void> _pump(
+  WidgetTester tester,
+  Size size,
+  Widget page, {
+  Locale locale = const Locale('en'),
+  ThemeData? theme,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [preferencesProvider.overrideWithValue(MemoryPreferences())],
+      child: MaterialApp(
+        theme: theme ?? MonetaTheme.light(),
+        locale: locale,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: page,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+}
+
+/// Runs [body] and returns what it reported to [FlutterError.onError], such as a `RenderFlex` overflow.
+Future<List<FlutterErrorDetails>> _errorsDuring(
+  Future<void> Function() body,
+) async {
+  final errors = <FlutterErrorDetails>[];
+  final reportError = FlutterError.onError;
+  FlutterError.onError = errors.add;
+  try {
+    await body();
+  } finally {
+    FlutterError.onError = reportError;
+  }
+  return errors;
+}
+
+Widget _workspace({
+  String? title = 'Customers',
+  List<Widget> actions = const [],
+  PageWidth width = PageWidth.list,
+}) => ResponsivePage(
+  title: title,
+  actions: actions,
+  width: width,
+  children: const [Text('Body', key: _body)],
+);
+
+Widget _focused({
+  String? title = 'Checkout',
+  List<Widget> actions = const [],
+  PageWidth width = PageWidth.form,
+}) => ResponsivePage(
+  kind: PageKind.focused,
+  title: title,
+  actions: actions,
+  width: width,
+  children: const [Text('Body', key: _body)],
+);
+
+Finder _inAppBar(Finder finder) =>
+    find.descendant(of: find.byType(AppBar), matching: finder);
+
+/// Whether [text], drawn where the page put it, is cut: more lines than it may take, or an ellipsis.
+bool _isCut(WidgetTester tester, Finder text) {
+  final paragraph = tester.renderObject<RenderParagraph>(text);
+  return paragraph.didExceedMaxLines ||
+      (!paragraph.softWrap &&
+          paragraph.getMaxIntrinsicWidth(double.infinity) >
+              paragraph.size.width + 0.01);
+}
+
+void main() {
+  setUpAll(loadRealMetrics);
+
+  group('a workspace page', () {
+    testWidgets(
+      'given a desktop window, when drawn, then its title is in the toolbar with the theme button and the content starts under it',
+      (tester) async {
+        await _pump(tester, const Size(1280, 900), _workspace());
+
+        expect(_inAppBar(find.text('Customers')), findsOneWidget);
+        expect(find.text('Customers'), findsOneWidget);
+        expect(_inAppBar(find.byType(ThemeModeButton)), findsOneWidget);
+        expect(
+          tester.getTopLeft(find.byKey(_body)).dx,
+          tester.getTopLeft(find.text('Customers')).dx,
+        );
+        // One floating panel on the ground, and no navigation.
+        expect(find.byType(BifrostPanel), findsOneWidget);
+        expect(find.byType(NavigationRail), findsNothing);
+        expect(find.byType(NavigationBar), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'given a phone window, when drawn, then the page is edge to edge, the content at the compact inset',
+      (tester) async {
+        await _pump(tester, const Size(360, 760), _workspace());
+
+        expect(find.byType(BifrostPanel), findsNothing);
+        expect(tester.getRect(find.byType(AppBar)).left, 0);
+        expect(tester.getRect(find.byType(AppBar)).width, 360);
+        expect(tester.getTopLeft(find.byKey(_body)).dx, 16);
+        expect(
+          tester.getTopLeft(find.text('Customers')).dx,
+          tester.getTopLeft(find.byKey(_body)).dx,
+        );
+        expect(find.byType(Scaffold), findsOneWidget);
+        expect(find.byType(NavigationBar), findsNothing);
+      },
+    );
+
+    testWidgets(
+      'given a desktop window, when the content is wider than its cap, then its column starts at the inset and stops at the cap',
+      (tester) async {
+        await _pump(
+          tester,
+          const Size(1440, 900),
+          const ResponsivePage(
+            title: 'Settings',
+            children: [SizedBox(key: _body, width: 5000, height: 10)],
+          ),
+        );
+
+        final column = tester.getRect(find.byKey(_body));
+        expect(column.left, tester.getTopLeft(find.text('Settings')).dx);
+        expect(column.width, BifrostSizes.readingMax);
+      },
+    );
+
+    testWidgets(
+      'given a page that shows a snack bar, when it shows, then it shows once and the first scaffold removes it',
+      (tester) async {
+        for (final size in const [Size(1280, 900), Size(360, 760)]) {
+          await _pump(tester, size, _workspace());
+
+          ScaffoldMessenger.of(tester.element(find.byKey(_body)))
+              .showSnackBar(const SnackBar(content: Text('Saved')));
+          await tester.pumpAndSettle();
+          expect(find.text('Saved'), findsOneWidget, reason: '$size');
+
+          ScaffoldMessenger.of(tester.element(find.byType(Scaffold).first))
+              .removeCurrentSnackBar();
+          await tester.pumpAndSettle();
+          expect(find.text('Saved'), findsNothing, reason: '$size');
+        }
+      },
+    );
+
+    testWidgets(
+      'given the toolbar has room, when drawn, then the language switch and the other controls stay in it',
+      (tester) async {
+        await _pump(
+          tester,
+          const Size(1280, 900),
+          _workspace(
+            title: 'Alpha Studio',
+            actions: [
+              const LanguageSwitch(),
+              TextButton(
+                key: const Key('sign-out'),
+                onPressed: () {},
+                child: const Text('Sign out'),
+              ),
+            ],
+          ),
+        );
+
+        expect(_inAppBar(find.byType(LanguageSwitch)), findsOneWidget);
+        expect(_inAppBar(find.byKey(const Key('sign-out'))), findsOneWidget);
+      },
+    );
+
+    for (final locale in const [Locale('en'), Locale('pt')]) {
+      testWidgets(
+        'given a phone window in ${locale.languageCode}, when the title and its controls do not fit the toolbar, then the language switch gets its own row and the title is whole',
+        (tester) async {
+          final errors = await _errorsDuring(
+            () => _pump(
+              tester,
+              const Size(360, 760),
+              locale: locale,
+              theme: _realMetricsTheme(),
+              _workspace(
+                title: 'Alpha Studio',
+                actions: [
+                  const LanguageSwitch(),
+                  TextButton(
+                    key: const Key('sign-out'),
+                    onPressed: () {},
+                    child: Text(
+                      locale.languageCode == 'pt' ? 'Sair' : 'Sign out',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+
+          expect(errors, isEmpty);
+          expect(_inAppBar(find.byType(LanguageSwitch)), findsNothing);
+          expect(find.byType(LanguageSwitch), findsOneWidget);
+          expect(_inAppBar(find.byKey(const Key('sign-out'))), findsOneWidget);
+          final row = tester.getRect(find.byType(LanguageSwitch));
+          expect(row.right, 360 - 16);
+          expect(
+            row.top,
+            greaterThanOrEqualTo(tester.getRect(find.byType(AppBar)).bottom),
+          );
+          expect(
+            row.bottom,
+            lessThanOrEqualTo(tester.getTopLeft(find.byKey(_body)).dy),
+          );
+          expect(_isCut(tester, find.text('Alpha Studio')), isFalse);
+        },
+      );
+    }
+
+    // Every title a workspace page puts in its toolbar, and the longest company name in the two that name one.
+    final titles = <String Function(AppLocalizations)>[
+      (l) => l.appTitle,
+      (l) => l.customersTitle,
+      (l) => l.catalogueTitle,
+      (l) => l.couponsTitle,
+      (l) => l.disputesTitle,
+      (l) => l.historyTitle,
+      (l) => l.deliveriesTitle,
+      (l) => l.integrationsTitle,
+      (l) => l.connectTitle(companyName('pagarme')),
+      (l) => l.replaceTitle(companyName('pagarme')),
+      (l) => l.paymentAccountsTitle,
+      (l) => l.paymentOrdersTitle,
+      (l) => l.reportsTitle,
+      (l) => l.settingsTitle,
+      (l) => l.teamTitle,
+      (l) => l.platformSellersTitle,
+      (l) => l.sellerInvitationsTitle,
+    ];
+    for (final locale in const [Locale('en'), Locale('pt')]) {
+      for (final size in const [
+        Size(360, 760),
+        Size(768, 1024),
+        Size(840, 900),
+      ]) {
+        testWidgets(
+          'given every page title in ${locale.languageCode}, when drawn in a ${size.width.round()} window, then none is cut',
+          (tester) async {
+            final l10n = lookupAppLocalizations(locale);
+            for (final title in titles) {
+              final text = title(l10n);
+              await _pump(
+                tester,
+                size,
+                locale: locale,
+                theme: _realMetricsTheme(),
+                _workspace(title: text),
+              );
+
+              final drawn = _inAppBar(find.text(text));
+              expect(drawn, findsOneWidget, reason: text);
+              expect(_isCut(tester, drawn), isFalse, reason: text);
+              // Not clipped by the toolbar either.
+              final bar = tester.getRect(find.byType(AppBar));
+              final box = tester.getRect(drawn);
+              expect(box.top, greaterThanOrEqualTo(bar.top), reason: text);
+              expect(box.bottom, lessThanOrEqualTo(bar.bottom), reason: text);
+            }
+          },
+        );
+      }
+    }
+  });
+
+  group('a focused page', () {
+    testWidgets(
+      'given a desktop window, when drawn, then one centred column at most a form wide holds the mark, the name and the title on a panel, with no toolbar',
+      (tester) async {
+        await _pump(tester, const Size(1280, 900), _focused());
+
+        expect(find.byType(AppBar), findsNothing);
+        expect(find.byType(Scaffold), findsOneWidget);
+        final mark = find.byWidgetPredicate(
+          (w) =>
+              w is Image &&
+              w.image is AssetImage &&
+              (w.image as AssetImage).assetName == 'assets/brand/mark.png',
+        );
+        expect(mark, findsOneWidget);
+        expect(tester.getSize(mark), const Size(32, 32));
+        expect(find.text('Moneta'), findsOneWidget);
+        expect(find.byType(ThemeModeButton), findsOneWidget);
+        expect(find.text('Checkout'), findsOneWidget);
+
+        final panel = tester.getRect(find.byType(BifrostPanel));
+        expect(panel.width, lessThanOrEqualTo(BifrostSizes.formMax));
+        expect(panel.center.dx, 640);
+        // The mark, the title and the content on one keyline.
+        expect(
+          tester.getTopLeft(mark).dx,
+          tester.getTopLeft(find.text('Checkout')).dx,
+        );
+        expect(
+          tester.getTopLeft(find.byKey(_body)).dx,
+          tester.getTopLeft(find.text('Checkout')).dx,
+        );
+        expect(
+          tester.getTopLeft(find.text('Checkout')).dy,
+          greaterThan(panel.top),
+        );
+        expect(tester.getBottomLeft(mark).dy, lessThan(panel.top));
+      },
+    );
+
+    testWidgets(
+      'given a page that reads from a desktop window, when drawn, then its column is reading wide, and form wide in a tablet',
+      (tester) async {
+        await _pump(
+          tester,
+          const Size(1440, 900),
+          _focused(width: PageWidth.reading),
+        );
+        expect(
+          tester.getSize(find.byType(BifrostPanel)).width,
+          BifrostSizes.readingMax,
+        );
+
+        await _pump(
+          tester,
+          const Size(768, 1024),
+          _focused(width: PageWidth.reading),
+        );
+        expect(
+          tester.getSize(find.byType(BifrostPanel)).width,
+          BifrostSizes.formMax,
+        );
+      },
+    );
+
+    testWidgets(
+      'given a phone window, when drawn, then the content is edge to edge at the compact inset',
+      (tester) async {
+        await _pump(tester, const Size(360, 760), _focused());
+
+        expect(find.byType(Scaffold), findsOneWidget);
+        expect(tester.getTopLeft(find.byKey(_body)).dx, 16);
+        expect(tester.getTopLeft(find.text('Checkout')).dx, 16);
+        final panel = tester.getRect(find.byType(BifrostPanel));
+        expect(panel.left, 0);
+        expect(panel.width, 360);
+      },
+    );
+
+    for (final locale in const [Locale('en'), Locale('pt')]) {
+      testWidgets(
+        'given a phone window in ${locale.languageCode} and the language switch, when drawn, then nothing overflows and the switch has its own row under the top row',
+        (tester) async {
+          final errors = await _errorsDuring(
+            () => _pump(
+              tester,
+              const Size(360, 760),
+              locale: locale,
+              _focused(actions: const [LanguageSwitch()]),
+            ),
+          );
+
+          expect(errors, isEmpty);
+          final name = tester.getRect(find.text('Moneta'));
+          final theme = tester.getRect(find.byType(ThemeModeButton));
+          final language = tester.getRect(find.byType(LanguageSwitch));
+          expect(theme.center.dy, closeTo(name.center.dy, 0.5));
+          expect(language.top, greaterThanOrEqualTo(theme.bottom));
+          expect(language.right, 360 - 16);
+        },
+      );
+    }
+
+    testWidgets(
+      'given a tablet window and the language switch, when drawn, then the switch sits in the top row before the theme button',
+      (tester) async {
+        await _pump(
+          tester,
+          const Size(768, 1024),
+          _focused(actions: const [LanguageSwitch()]),
+        );
+
+        final theme = tester.getRect(find.byType(ThemeModeButton));
+        final language = tester.getRect(find.byType(LanguageSwitch));
+        expect(language.center.dy, closeTo(theme.center.dy, 0.5));
+        expect(language.right, lessThanOrEqualTo(theme.left));
+      },
+    );
+
+    testWidgets(
+      'given a page that shows a snack bar, when it shows, then it shows once',
+      (tester) async {
+        await _pump(tester, const Size(1280, 900), _focused());
+
+        ScaffoldMessenger.of(tester.element(find.byKey(_body)))
+            .showSnackBar(const SnackBar(content: Text('Saved')));
+        await tester.pumpAndSettle();
+
+        expect(find.text('Saved'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'given a state without a title, when drawn, then the panel starts with the content',
+      (tester) async {
+        await _pump(tester, const Size(1280, 900), _focused(title: null));
+
+        expect(find.text('Checkout'), findsNothing);
+        expect(find.byKey(_body), findsOneWidget);
+      },
+    );
+  });
+}

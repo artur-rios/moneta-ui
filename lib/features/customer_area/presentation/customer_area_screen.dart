@@ -87,22 +87,16 @@ class CustomerAreaScreen extends ConsumerWidget {
     final returnUrl = Uri.tryParse(session.returnUrl ?? '');
 
     return ResponsivePage(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(session.sellerName, style: text.headlineSmall),
-            ),
-            const LanguageSwitch(),
-            const SizedBox(width: 8),
-            TextButton(
-              key: const Key('customer-area-sign-out'),
-              onPressed: () => unawaited(_signOut(ref)),
-              child: Text(l10n.signOut),
-            ),
-          ],
+      title: session.sellerName,
+      actions: [
+        const LanguageSwitch(),
+        TextButton(
+          key: const Key('customer-area-sign-out'),
+          onPressed: () => unawaited(_signOut(ref)),
+          child: Text(l10n.signOut),
         ),
-        const SizedBox(height: 8),
+      ],
+      children: [
         Text(_greeting(l10n, session), style: text.titleMedium),
         const SizedBox(height: 4),
         Text(l10n.customerAreaIntro(session.sellerName)),

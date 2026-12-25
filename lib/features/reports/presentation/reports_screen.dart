@@ -103,9 +103,9 @@ class _ReportsScreenState extends ConsumerState<ReportsScreen> {
     final now = DateTime.now();
 
     return ResponsivePage(
+      title: l10n.reportsTitle,
+      width: PageWidth.list,
       children: [
-        Text(l10n.reportsTitle, style: text.headlineMedium),
-        const SizedBox(height: 16),
         Text(l10n.reportCharged, style: text.titleLarge),
         const SizedBox(height: 8),
         Wrap(

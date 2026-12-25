@@ -63,20 +63,19 @@ class CustomerScreen extends ConsumerWidget {
       _ => null,
     };
     final canAct = canActOnCustomers(membership);
+    final loaded = ref.watch(customerPageProvider(_ids));
 
     return ResponsivePage(
+      title: switch (loaded) {
+        AsyncData(value: final page) =>
+          page.customer.name ?? page.customer.email ?? l10n.customerErased,
+        _ => null,
+      },
       children: [
-        switch (ref.watch(customerPageProvider(_ids))) {
+        switch (loaded) {
           AsyncData(value: final page) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                page.customer.name ??
-                    page.customer.email ??
-                    l10n.customerErased,
-                style: text.headlineMedium,
-              ),
-              const SizedBox(height: 4),
               Text(
                 [
                   ?page.customer.email,

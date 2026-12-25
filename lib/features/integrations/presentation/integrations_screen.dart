@@ -74,9 +74,10 @@ class IntegrationsScreen extends ConsumerWidget {
     final integrations = ref.watch(integrationsProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.integrationsTitle,
+      width: PageWidth.list,
       children: [
         if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.integrationsTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         if (membership != null && !membership.active)
           Text(l10n.sellerSuspendedReadOnly)

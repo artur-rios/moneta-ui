@@ -72,9 +72,10 @@ class DeliveriesScreen extends ConsumerWidget {
     final deliveries = ref.watch(deliveriesProvider(ids));
 
     return ResponsivePage(
+      title: l10n.deliveriesTitle,
+      width: PageWidth.list,
       children: [
         if (name != null) Text(name, style: text.labelLarge),
-        Text(l10n.deliveriesTitle, style: text.headlineMedium),
         const SizedBox(height: 16),
         switch (deliveries) {
           AsyncData(:final value) => Column(

@@ -98,11 +98,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
         (value ?? '').trim().isEmpty ? l10n.fieldRequired : null;
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: state.awaitingCode ? l10n.twoFactorTitle : l10n.signIn,
       children: [
-        Text(
-          state.awaitingCode ? l10n.twoFactorTitle : l10n.signIn,
-          style: text.headlineMedium,
-        ),
         const SizedBox(height: 8),
         Text(
           state.awaitingCode ? l10n.twoFactorIntro : l10n.signInIntro,

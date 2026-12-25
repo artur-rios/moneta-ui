@@ -24,18 +24,15 @@ class HomeScreen extends ConsumerWidget {
       return const PublicHomeLoader();
     }
     return ResponsivePage(
-      children: [
-        Row(
-          children: [
-            Expanded(child: Text(l10n.appTitle, style: text.displaySmall)),
-            TextButton(
-              key: const Key('sign-out'),
-              onPressed: () => ref.read(sessionProvider.notifier).signOut(),
-              child: Text(l10n.signOut),
-            ),
-          ],
+      title: l10n.appTitle,
+      actions: [
+        TextButton(
+          key: const Key('sign-out'),
+          onPressed: () => ref.read(sessionProvider.notifier).signOut(),
+          child: Text(l10n.signOut),
         ),
-        const SizedBox(height: 8),
+      ],
+      children: [
         Text(l10n.tagline, style: text.titleLarge),
         const SizedBox(height: 16),
         ...[

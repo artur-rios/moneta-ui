@@ -52,9 +52,10 @@ class CatalogueScreen extends ConsumerWidget {
     final products = ref.watch(productsProvider(sellerId));
 
     return ResponsivePage(
+      title: l10n.catalogueTitle,
+      width: PageWidth.list,
       children: [
         if (membership != null) Text(membership.name, style: text.labelLarge),
-        Text(l10n.catalogueTitle, style: text.headlineMedium),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(

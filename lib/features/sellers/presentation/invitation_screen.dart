@@ -33,6 +33,13 @@ class InvitationScreen extends ConsumerWidget {
     final lookup = ref.watch(invitationProvider(token));
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: switch (lookup) {
+        AsyncData(value: InvitationFound(:final invitation)) =>
+          invitationHeading(l10n, invitation),
+        _ => null,
+      },
       children: [
         switch (lookup) {
           AsyncData(value: InvitationFound(:final invitation)) =>
@@ -48,6 +55,17 @@ class InvitationScreen extends ConsumerWidget {
       ],
     );
   }
+
+  /// The page's title for an invitation it can use: the seller and the role it joins, or creating a seller.
+  static String invitationHeading(
+    AppLocalizations l10n,
+    Invitation invitation,
+  ) => invitation.kind == InvitationKind.member
+      ? l10n.memberInvitationTitle(
+          invitation.sellerName ?? '',
+          roleName(l10n, invitation.role ?? SellerRole.viewer),
+        )
+      : l10n.invitationTitle;
 
   /// What the page says for an invitation it cannot use (AF-01, AF-02).
   static String refusalMessage(
@@ -150,15 +168,6 @@ class _OpenInvitationState extends ConsumerState<_OpenInvitation> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          joining
-              ? l10n.memberInvitationTitle(
-                  invitation.sellerName ?? '',
-                  roleName(l10n, invitation.role ?? SellerRole.viewer),
-                )
-              : l10n.invitationTitle,
-          style: text.headlineMedium,
-        ),
         const SizedBox(height: 8),
         Text(
           l10n.invitationSentTo(

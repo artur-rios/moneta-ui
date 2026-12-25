@@ -21,9 +21,10 @@ class PlatformSellersScreen extends ConsumerWidget {
     final sellers = ref.watch(platformSellersControllerProvider);
 
     return ResponsivePage(
+      title: l10n.platformSellersTitle,
+      width: PageWidth.list,
       children: [
         const PlatformHeader(),
-        Text(l10n.platformSellersTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         Text(l10n.platformSellersIntro, style: text.bodyLarge),
         const SizedBox(height: 24),

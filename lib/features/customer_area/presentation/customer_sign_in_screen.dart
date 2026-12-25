@@ -58,8 +58,10 @@ class _CustomerSignInScreenState extends ConsumerState<CustomerSignInScreen> {
     final text = Theme.of(context).textTheme;
 
     return ResponsivePage(
+      kind: PageKind.focused,
+      width: PageWidth.form,
+      title: l10n.customerSignInTitle,
       children: [
-        Text(l10n.customerSignInTitle, style: text.headlineMedium),
         const SizedBox(height: 8),
         Text(l10n.customerSignInIntro, style: text.bodyLarge),
         const SizedBox(height: 24),
