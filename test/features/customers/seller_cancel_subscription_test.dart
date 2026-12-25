@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -120,6 +121,22 @@ int _reads(FakeApi api) => api.requests
     .where((r) => r.method == 'GET' && r.path == '$_api/customers/c-1')
     .length;
 
+/// The subscription's card names its product and shows its state as a status pill.
+void _expectState(String product, String state) {
+  final card = find.byKey(const Key('customer-subscription-sub-1'));
+  expect(
+    find.descendant(of: card, matching: find.text(product)),
+    findsOneWidget,
+  );
+  expect(
+    find.descendant(
+      of: card,
+      matching: find.widgetWithText(BifrostStatusPill, state),
+    ),
+    findsOneWidget,
+  );
+}
+
 /// UC-29 from the seller area: an Owner or Admin cancels a customer's subscription on UC-40's customer page, or undoes
 /// the cancellation.
 void main() {
@@ -128,7 +145,7 @@ void main() {
     (tester) async {
       await _open(tester, _fake());
 
-      expect(find.text('Pro · Active'), findsOneWidget);
+      _expectState('Pro', 'Active');
       expect(find.text('Current period ends on 4/10/2027'), findsOneWidget);
       expect(find.text('Cancels on 4/10/2027'), findsNothing);
       expect(find.text('ID sub-1'), findsOneWidget);
@@ -270,7 +287,7 @@ void main() {
     (tester) async {
       await _open(tester, _fake(state: 'Canceled'));
 
-      expect(find.text('Pro · Canceled'), findsOneWidget);
+      _expectState('Pro', 'Canceled');
       expect(find.textContaining('4/10/2027'), findsNothing);
       expect(find.byKey(const Key('subscription-cancel-sub-1')), findsNothing);
       expect(
@@ -300,7 +317,7 @@ void main() {
     (tester) async {
       await _open(tester, _fake(role: 'Owner', sellerState: 'Suspended'));
 
-      expect(find.text('Pro · Active'), findsOneWidget);
+      _expectState('Pro', 'Active');
       expect(find.byKey(const Key('subscription-cancel-sub-1')), findsNothing);
     },
   );

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +16,8 @@ import '../../../shared/plan_change.dart';
 import '../../../shared/plan_change_messages.dart';
 import '../../../shared/save_file.dart';
 import '../../../shared/session/sellers.dart';
+import '../../../shared/widgets/flush.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../data/api_customers_repository.dart';
 import '../domain/customers.dart';
 import 'seller_cancel_subscription_dialog.dart';
@@ -117,11 +120,14 @@ class CustomerScreen extends ConsumerWidget {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              const SizedBox(height: BifrostSpace.s24),
               Text(l10n.customerSubscriptions, style: text.titleMedium),
+              const SizedBox(height: BifrostSpace.s8),
               if (page.subscriptions.isEmpty)
                 Text(l10n.customerNoSubscriptions),
-              for (final subscription in page.subscriptions)
+              for (final (index, subscription)
+                  in page.subscriptions.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 _SubscriptionCard(
                   subscription: subscription,
                   canAct: canAct,
@@ -131,10 +137,13 @@ class CustomerScreen extends ConsumerWidget {
                       unawaited(_cancel(context, ref, subscription)),
                   onUndo: () => unawaited(_undo(context, ref, subscription)),
                 ),
-              const SizedBox(height: 16),
+              ],
+              const SizedBox(height: BifrostSpace.s24),
               Text(l10n.customerBills, style: text.titleMedium),
+              const SizedBox(height: BifrostSpace.s8),
               if (page.bills.isEmpty) Text(l10n.customerNoBills),
-              for (final bill in page.bills)
+              for (final (index, bill) in page.bills.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 Card(
                   key: Key('customer-page-bill-${bill.id}'),
                   child: Padding(
@@ -142,11 +151,13 @@ class CustomerScreen extends ConsumerWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          '${formatMoney(bill.total, bill.currency, locale)} · '
-                          '${billStateLabel(l10n, bill.state)}',
+                        StateHeading(
+                          text: formatMoney(bill.total, bill.currency, locale),
+                          state: billStateLabel(l10n, bill.state),
+                          tone: billStateTone(bill.state),
                           style: text.titleSmall,
                         ),
+                        const SizedBox(height: BifrostSpace.s4),
                         Text(
                           l10n.customerAreaBillDue(
                             formatDate(bill.dueAt, locale),
@@ -201,6 +212,7 @@ class CustomerScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -416,10 +428,13 @@ class _SubscriptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${s.productName} · ${subscriptionStateLabel(l10n, s.state)}',
+            StateHeading(
+              text: s.productName,
+              state: subscriptionStateLabel(l10n, s.state),
+              tone: subscriptionStateTone(s.state),
               style: text.titleSmall,
             ),
+            const SizedBox(height: BifrostSpace.s4),
             if (s.unitAmount != null || s.couponCode != null)
               Text(
                 [
@@ -480,27 +495,32 @@ class _SubscriptionCard extends StatelessWidget {
             if (canAct && s.cancelable)
               Align(
                 alignment: AlignmentDirectional.centerEnd,
-                child: Wrap(
-                  spacing: 8,
-                  children: [
-                    if (s.changeable)
+                child: Flush(
+                  end: true,
+                  child: Wrap(
+                    spacing: 8,
+                    // Each line of actions at the card's end when they wrap, as they sit on one.
+                    alignment: WrapAlignment.end,
+                    children: [
+                      if (s.changeable)
+                        TextButton(
+                          key: Key('subscription-change-${s.id}'),
+                          onPressed: onChange,
+                          child: Text(l10n.customerChangePlan),
+                        ),
+                      if (s.cancellationPending)
+                        TextButton(
+                          key: Key('subscription-uncancel-${s.id}'),
+                          onPressed: onUndo,
+                          child: Text(l10n.customerUndoCancellation),
+                        ),
                       TextButton(
-                        key: Key('subscription-change-${s.id}'),
-                        onPressed: onChange,
-                        child: Text(l10n.customerChangePlan),
+                        key: Key('subscription-cancel-${s.id}'),
+                        onPressed: onCancel,
+                        child: Text(l10n.customerCancelSubscription),
                       ),
-                    if (s.cancellationPending)
-                      TextButton(
-                        key: Key('subscription-uncancel-${s.id}'),
-                        onPressed: onUndo,
-                        child: Text(l10n.customerUndoCancellation),
-                      ),
-                    TextButton(
-                      key: Key('subscription-cancel-${s.id}'),
-                      onPressed: onCancel,
-                      child: Text(l10n.customerCancelSubscription),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
           ],

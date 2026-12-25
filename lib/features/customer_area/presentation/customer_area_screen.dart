@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
+import '../../../shared/billing_states.dart';
 import '../../../shared/cancellation.dart';
 import '../../../shared/cancellation_messages.dart';
 import '../../../shared/dates.dart';
@@ -16,6 +18,8 @@ import '../../../shared/plan_change.dart';
 import '../../../shared/plan_change_messages.dart';
 import '../../../shared/session/customer_session.dart';
 import '../../../shared/session/customer_session_controller.dart';
+import '../../../shared/widgets/flush.dart';
+import '../../../shared/widgets/state_heading.dart';
 import '../data/api_customer_area_repository.dart';
 import '../domain/bill_payment.dart';
 import '../domain/card_setup.dart';
@@ -122,8 +126,10 @@ class CustomerAreaScreen extends ConsumerWidget {
           AsyncData(:final value) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final subscription in value)
+              for (final (index, subscription) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
                 _SubscriptionCard(subscription: subscription),
+              ],
             ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
@@ -142,7 +148,12 @@ class CustomerAreaScreen extends ConsumerWidget {
           ),
           AsyncData(:final value) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [for (final bill in value) _BillTile(bill: bill)],
+            children: [
+              for (final (index, bill) in value.indexed) ...[
+                if (index > 0) const SizedBox(height: BifrostSpace.s8),
+                _BillTile(bill: bill),
+              ],
+            ],
           ),
           AsyncError() => Text(l10n.requestUnavailable),
           _ => const Center(child: CircularProgressIndicator()),
@@ -291,12 +302,13 @@ class _SubscriptionCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(child: Text(s.productName, style: text.titleMedium)),
-                Chip(label: Text(_state(l10n, s.state))),
-              ],
+            StateHeading(
+              text: s.productName,
+              state: subscriptionStateLabel(l10n, s.state),
+              tone: subscriptionStateTone(s.state),
+              style: text.titleMedium,
             ),
+            const SizedBox(height: BifrostSpace.s4),
             Text(
               [
                 planTerms(
@@ -341,40 +353,46 @@ class _SubscriptionCard extends ConsumerWidget {
               Text(l10n.customerAreaEndsOn(formatDate(end, locale))),
             Align(
               alignment: AlignmentDirectional.centerEnd,
-              child: Wrap(
-                spacing: 8,
-                children: [
-                  if (s.state != 'Canceled') ...[
-                    TextButton(
-                      key: Key('customer-subscription-add-card-${s.id}'),
-                      onPressed: () => unawaited(_addCard(context, ref)),
-                      child: Text(l10n.customerAddCard),
-                    ),
-                    TextButton(
-                      key: Key('customer-subscription-methods-${s.id}'),
-                      onPressed: () => unawaited(_chooseMethods(context, ref)),
-                      child: Text(l10n.customerChooseMethods),
-                    ),
+              child: Flush(
+                end: true,
+                child: Wrap(
+                  spacing: 8,
+                  // Each line of actions at the card's end when they wrap, as they sit on one.
+                  alignment: WrapAlignment.end,
+                  children: [
+                    if (s.state != 'Canceled') ...[
+                      TextButton(
+                        key: Key('customer-subscription-add-card-${s.id}'),
+                        onPressed: () => unawaited(_addCard(context, ref)),
+                        child: Text(l10n.customerAddCard),
+                      ),
+                      TextButton(
+                        key: Key('customer-subscription-methods-${s.id}'),
+                        onPressed: () =>
+                            unawaited(_chooseMethods(context, ref)),
+                        child: Text(l10n.customerChooseMethods),
+                      ),
+                    ],
+                    if (s.state case 'Trialing' || 'Active' || 'PastDue')
+                      TextButton(
+                        key: Key('customer-subscription-change-${s.id}'),
+                        onPressed: () => _change(context, ref),
+                        child: Text(l10n.customerChangePlan),
+                      ),
+                    if (s.state != 'Canceled' && s.cancelAtPeriodEnd)
+                      TextButton(
+                        key: Key('customer-subscription-uncancel-${s.id}'),
+                        onPressed: () => _undo(context, ref),
+                        child: Text(l10n.customerUndoCancellation),
+                      )
+                    else if (s.state != 'Canceled')
+                      TextButton(
+                        key: Key('customer-subscription-cancel-${s.id}'),
+                        onPressed: () => _cancel(context, ref),
+                        child: Text(l10n.customerCancelSubscription),
+                      ),
                   ],
-                  if (s.state case 'Trialing' || 'Active' || 'PastDue')
-                    TextButton(
-                      key: Key('customer-subscription-change-${s.id}'),
-                      onPressed: () => _change(context, ref),
-                      child: Text(l10n.customerChangePlan),
-                    ),
-                  if (s.state != 'Canceled' && s.cancelAtPeriodEnd)
-                    TextButton(
-                      key: Key('customer-subscription-uncancel-${s.id}'),
-                      onPressed: () => _undo(context, ref),
-                      child: Text(l10n.customerUndoCancellation),
-                    )
-                  else if (s.state != 'Canceled')
-                    TextButton(
-                      key: Key('customer-subscription-cancel-${s.id}'),
-                      onPressed: () => _cancel(context, ref),
-                      child: Text(l10n.customerCancelSubscription),
-                    ),
-                ],
+                ),
               ),
             ),
           ],
@@ -382,15 +400,6 @@ class _SubscriptionCard extends ConsumerWidget {
       ),
     );
   }
-
-  static String _state(AppLocalizations l10n, String state) => switch (state) {
-    'Trialing' => l10n.subscriptionTrialing,
-    'Active' => l10n.subscriptionActive,
-    'PastDue' => l10n.subscriptionPastDue,
-    'Suspended' => l10n.subscriptionSuspended,
-    'Canceled' => l10n.subscriptionCanceled,
-    _ => state,
-  };
 }
 
 class _BillTile extends ConsumerWidget {
@@ -553,10 +562,13 @@ class _BillTile extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              '${formatMoney(bill.total, bill.currency, locale)} · ${_billState(l10n, bill.state)}',
+            StateHeading(
+              text: formatMoney(bill.total, bill.currency, locale),
+              state: billStateLabel(l10n, bill.state),
+              tone: billStateTone(bill.state),
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            const SizedBox(height: BifrostSpace.s4),
             Text(l10n.customerAreaBillDue(formatDate(bill.dueAt, locale))),
             for (final payment in bill.payments) ...[
               Text(
@@ -582,10 +594,14 @@ class _BillTile extends ConsumerWidget {
               if (payment.refundOption == 'Automatic')
                 Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    key: Key('customer-payment-refund-${payment.id}'),
-                    onPressed: () => unawaited(_refund(context, ref, payment)),
-                    child: Text(l10n.customerPaymentRefund),
+                  child: Flush(
+                    start: true,
+                    child: TextButton(
+                      key: Key('customer-payment-refund-${payment.id}'),
+                      onPressed: () =>
+                          unawaited(_refund(context, ref, payment)),
+                      child: Text(l10n.customerPaymentRefund),
+                    ),
                   ),
                 )
               else if (payment.refundOption == 'AskSeller')
@@ -595,10 +611,13 @@ class _BillTile extends ConsumerWidget {
                 when bill.receiptId != null)
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: TextButton(
-                  key: Key('customer-bill-receipt-${bill.id}'),
-                  onPressed: () => unawaited(_openReceipt(context, ref)),
-                  child: Text(l10n.receiptNumber(number)),
+                child: Flush(
+                  start: true,
+                  child: TextButton(
+                    key: Key('customer-bill-receipt-${bill.id}'),
+                    onPressed: () => unawaited(_openReceipt(context, ref)),
+                    child: Text(l10n.receiptNumber(number)),
+                  ),
                 ),
               ),
             if (bill.payable) ...[
@@ -614,14 +633,6 @@ class _BillTile extends ConsumerWidget {
       ),
     );
   }
-
-  static String _billState(AppLocalizations l10n, String state) =>
-      switch (state) {
-        'Open' => l10n.billOpen,
-        'Paid' => l10n.billPaid,
-        'Void' => l10n.billVoid,
-        _ => state,
-      };
 
   static String _refundState(AppLocalizations l10n, String state) =>
       switch (state) {

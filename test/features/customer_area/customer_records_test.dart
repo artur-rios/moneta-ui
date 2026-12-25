@@ -1,3 +1,4 @@
+import 'package:bifrost_ui/bifrost_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -249,7 +250,14 @@ void main() {
       final bill = find.byKey(const Key('customer-bill-b-1'));
       await tester.ensureVisible(bill);
       expect(
-        find.descendant(of: bill, matching: find.text('R\$18.00 · Paid')),
+        find.descendant(of: bill, matching: find.text('R\$18.00')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: bill,
+          matching: find.widgetWithText(BifrostStatusPill, 'Paid'),
+        ),
         findsOneWidget,
       );
       expect(
