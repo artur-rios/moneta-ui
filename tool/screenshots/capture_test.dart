@@ -760,7 +760,13 @@ final List<_Screen> _screens = <_Screen>[
     at: '/sellers/$_seller/members',
     session: _member(),
     act: (tester) async {
-      await _tap(tester, find.widgetWithText(TextButton, 'Revoke'));
+      await _tap(
+        tester,
+        find.descendant(
+          of: find.byKey(const Key('team-invitation-inv-1')),
+          matching: find.text('Revoke'),
+        ),
+      );
     },
   ),
   _Screen(
@@ -776,7 +782,9 @@ void main() {
     // The debug banner is not part of what the app looks like.
     WidgetsApp.debugAllowBannerOverride = false;
     await loadScreenshotFonts();
+    clearRecordedExceptions();
   });
+  tearDownAll(reportRecordedExceptions);
 
   for (final screen in _screens) {
     for (final (themeName, brightness) in _themes) {

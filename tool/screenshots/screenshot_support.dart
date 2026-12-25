@@ -82,11 +82,21 @@ Future<void> capture(WidgetTester tester, String name) async {
   await _settleImages(tester);
   final view = tester.view;
   final size = view.physicalSize / view.devicePixelRatio;
-  final navigator = find.descendant(
-    of: find.byType(MaterialApp),
-    matching: find.byType(Navigator),
-  );
-  final brightness = Theme.of(tester.element(navigator.first)).brightness;
+  // The brightness the app resolved for itself, read where the screen is
+  // drawn: the context at the end of the tree's first-child chain, which is
+  // under the app's Theme whatever the widgets in between are.
+  Element leaf = tester.binding.rootElement!;
+  var more = true;
+  while (more) {
+    more = false;
+    leaf.visitChildren((child) {
+      if (!more) {
+        leaf = child;
+        more = true;
+      }
+    });
+  }
+  final brightness = Theme.of(leaf).brightness;
   final theme = brightness == Brightness.dark ? 'dark' : 'light';
   final file = File(
     'build/screenshots/$screenshotSet/'
@@ -109,24 +119,58 @@ Future<void> capture(WidgetTester tester, String name) async {
   });
 }
 
+int _recorded = 0;
+
+File get _exceptionsFile =>
+    File('build/screenshots/$screenshotSet/exceptions.txt');
+
+/// Deletes the set's `exceptions.txt`, so an old run's is never mistaken for
+/// this one's. Call it at the start of a run.
+void clearRecordedExceptions() {
+  _recorded = 0;
+  if (_exceptionsFile.existsSync()) {
+    _exceptionsFile.deleteSync();
+  }
+}
+
 /// Records what the screen threw while it was drawn (a layout overflow, say)
-/// in `build/screenshots/<set>/exceptions.txt`, one line per exception, so
-/// the capture still happens and the fault is listed.
+/// in `build/screenshots/<set>/exceptions.txt`: the exception's first line
+/// and, for an overflow, the line describing the widget that overflowed. The
+/// capture still happens, so the fault is listed and drawn.
 void recordExceptions(WidgetTester tester, String name) {
   final view = tester.view;
   final width = (view.physicalSize / view.devicePixelRatio).width.round();
   final theme = tester.platformDispatcher.platformBrightness == Brightness.dark
       ? 'dark'
       : 'light';
-  final file = File('build/screenshots/$screenshotSet/exceptions.txt');
   Object? thrown;
 
   while ((thrown = tester.takeException()) != null) {
-    final text = thrown.toString().split('\n').first;
-    file.parent.createSync(recursive: true);
-    file.writeAsStringSync(
-      '${name}_${theme}_$width: $text\n',
-      mode: FileMode.append,
+    final lines = thrown.toString().split('\n');
+    final buffer = StringBuffer('${name}_${theme}_$width: ${lines.first}');
+    final marker = lines.indexWhere(
+      (line) => line.contains('error-causing widget was'),
+    );
+
+    if (marker >= 0 && marker + 1 < lines.length) {
+      buffer.write(' | ${lines[marker + 1].trim()}');
+    }
+
+    _exceptionsFile.parent.createSync(recursive: true);
+    _exceptionsFile.writeAsStringSync('$buffer\n', mode: FileMode.append);
+    _recorded++;
+  }
+}
+
+/// Says loudly, at the end of a run, how many exceptions screens threw and
+/// where they are listed. It does not fail the run: the "before" set exists to
+/// show the faults the app has, and every other capture is written anyway.
+void reportRecordedExceptions() {
+  if (_recorded > 0) {
+    // ignore: avoid_print
+    print(
+      '!!! $_recorded exception(s) thrown by screens while they were drawn: '
+      '${_exceptionsFile.absolute.path}',
     );
   }
 }
