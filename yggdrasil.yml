@@ -7,7 +7,7 @@
 # One catalog entry, the web app (`moneta-ui`: IR-18 of moneta-docs' Operations & Infrastructure Document). The image
 # the `moneta` system deploys (IR-17, the Dockerfile) is built by its deploy, which comes with that system (IR-26).
 #
-# Flutter 3.50.1 is pinned in ci/flutter-env.sh, not by the image: ghcr.io/cirruslabs/flutter has no tag newer than
+# Flutter 3.50.4 is pinned in ci/flutter-env.sh, not by the image: ghcr.io/cirruslabs/flutter has no tag newer than
 # 3.44.0, so the image supplies the build tools and the scripts fetch the SDK, checked against its checksum.
 #
 # Check it where the catalog is, in the yggdrasil checkout:
