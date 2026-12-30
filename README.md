@@ -9,7 +9,7 @@ document.
 The requirements, use cases and operations of the whole product live in [moneta-docs](https://git.techcraftsmen.net/artur-rios/moneta-docs/src/branch/develop/docs/requirements); this repository's part
 is the web app.
 
-- Flutter 3.50.1 for the web (an Android build comes later from the same code), Riverpod, go_router, dio and
+- Flutter 3.50.4 for the web (an Android build comes later from the same code), Riverpod, go_router, dio and
   retrofit.
 - Portuguese (Brazil) and English, responsive from a phone to a desktop.
 - Money arrives in minor units and is shown exactly; it never passes through floating point.
@@ -43,7 +43,7 @@ The public home page at `/` is static HTML in both languages, written after `flu
 
 ## Build and test
 
-Requires Flutter 3.50.1 (`ci/flutter-env.sh` pins it).
+Requires Flutter 3.50.4 (`ci/flutter-env.sh` pins it).
 
 ```bash
 flutter pub get

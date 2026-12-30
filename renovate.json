@@ -22,6 +22,16 @@
       "schedule": [
         "on monday"
       ]
+    },
+    {
+      "description": "packages/moneta_api_client is generated from the API's OpenAPI document: its pubspec is the generator's, not edited by hand.",
+      "matchManagers": [
+        "pub"
+      ],
+      "matchFileNames": [
+        "packages/**"
+      ],
+      "enabled": false
     }
   ],
   "enabledManagers": [
