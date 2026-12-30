@@ -6,7 +6,7 @@ the [Development Workflow Document](https://git.techcraftsmen.net/artur-rios/mon
 
 ## Prerequisites
 
-- Flutter 3.50.1 (`ci/flutter-env.sh`).
+- Flutter 3.50.4 (`ci/flutter-env.sh`).
 - Chrome, for `flutter run -d chrome`; the integration journeys run through `ci-check integration` or with
   `CHROME_BINARY` and `CHROMEDRIVER` set (`ci/integration.sh`).
 
