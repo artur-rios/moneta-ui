@@ -1,12 +1,36 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["local>artur-rios/yggdrasil//renovate/default"],
+  "extends": [
+    "local>artur-rios/yggdrasil//renovate/default"
+  ],
   "packageRules": [
     {
       "description": "packages/moneta_api_client is generated (tool/generate_api_client.dart) and pins what the generator emits, so only the application pubspec is updated.",
-      "matchManagers": ["pub"],
-      "matchFileNames": ["packages/**"],
+      "matchManagers": [
+        "pub"
+      ],
+      "matchFileNames": [
+        "packages/**"
+      ],
       "enabled": false
+    },
+    {
+      "description": "The app's Dart packages (pubspec.yaml) had no Renovate manager: the shared preset does not enable pub. Weekly, like the preset's nuget and npm.",
+      "matchManagers": [
+        "pub"
+      ],
+      "schedule": [
+        "on monday"
+      ]
     }
+  ],
+  "enabledManagers": [
+    "nuget",
+    "npm",
+    "github-actions",
+    "dockerfile",
+    "docker-compose",
+    "custom.regex",
+    "pub"
   ]
 }
