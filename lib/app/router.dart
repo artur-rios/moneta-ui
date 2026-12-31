@@ -16,6 +16,7 @@ import '../features/disputes/presentation/disputes_screen.dart';
 import '../features/history/presentation/history_screen.dart';
 import '../features/integrations/presentation/deliveries_screen.dart';
 import '../features/integrations/presentation/integrations_screen.dart';
+import '../features/manual_pix_payments/presentation/manual_pix_payments_screen.dart';
 import '../features/payment_accounts/presentation/connect_payment_account_screen.dart';
 import '../features/payment_accounts/presentation/manual_pix_screen.dart';
 import '../features/payment_accounts/presentation/payment_accounts_screen.dart';
@@ -178,6 +179,12 @@ final routerProvider = Provider<GoRouter>((ref) {
         path: '/sellers/:sellerId/manual-pix',
         builder: (context, state) =>
             ManualPixScreen(sellerId: state.pathParameters['sellerId']!),
+      ),
+      GoRoute(
+        path: '/sellers/:sellerId/manual-pix-payments',
+        builder: (context, state) => ManualPixPaymentsScreen(
+          sellerId: state.pathParameters['sellerId']!,
+        ),
       ),
       GoRoute(
         path: '/sellers/:sellerId/coupons',

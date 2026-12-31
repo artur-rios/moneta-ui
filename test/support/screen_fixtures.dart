@@ -56,6 +56,8 @@ Map<String, Object?> _checkout({
   String state = 'Open',
   String? currency,
   int? trialDays,
+  bool pixOffered = false,
+  bool pix = false,
 }) => {
   'id': _checkoutId,
   'state': state,
@@ -87,6 +89,18 @@ Map<String, Object?> _checkout({
   'couponCodesAllowed': true,
   'methods': currency == null ? <String>[] : ['Card'],
   'failureCode': null,
+  'manualPixOffered': pixOffered,
+  // A code as long as a seller's longest key, name and city make it.
+  'manualPix': pix
+      ? {
+          'code':
+              '00020126580014br.gov.bcb.pix0136123e4567-e12b-12d1-a456-426655440000'
+              '520400005303986540549.905802BR5925Alpha Studio Comercio Ltd'
+              '6015Sao Bernardo do62140510K7M2Q9XA4B6304ABCD',
+          'reference': 'K7M2Q9XA4B',
+          'amount': 4990,
+        }
+      : null,
   'successUrl': 'https://app.example.com/ok',
   'cancelUrl': 'https://app.example.com/back',
   'expiresAt': '2026-12-14T12:00:00Z',
@@ -686,6 +700,18 @@ final List<Screen> mainScreens = <Screen>[
     },
   ),
   Screen(
+    'checkout-pix-offered',
+    () => _checkoutApiFake(_checkout(currency: 'BRL', pixOffered: true)),
+    at: '/checkout/$_checkoutId',
+  ),
+  Screen(
+    'checkout-pix',
+    () => _checkoutApiFake(
+      _checkout(state: 'Processing', currency: 'BRL', pix: true),
+    ),
+    at: '/checkout/$_checkoutId',
+  ),
+  Screen(
     'checkout-paid',
     () => _checkoutApiFake(_checkout(state: 'Paid', currency: 'BRL')),
     at: '/checkout/$_checkoutId',
@@ -947,6 +973,42 @@ FakeApi _disputesFake() => _sellerFake(role: 'Viewer')
     ),
   );
 
+Map<String, Object?> _manualPixPayment(
+  String id, {
+  String? email = 'ada@example.com',
+  String checkoutState = 'Processing',
+}) => {
+  'id': id,
+  'amount': 4990,
+  'currency': 'BRL',
+  'reference': 'K7M2Q9XA4B',
+  'state': 'Pending',
+  'createdAt': '2026-12-12T10:00:00Z',
+  'settledAt': null,
+  'customerId': 'c-$id',
+  'customerName': email == null ? null : 'Ada Lovelace',
+  'customerEmail': email,
+  'productName': 'Pro plan',
+  'checkoutState': checkoutState,
+  'checkoutExpiresAt': '2026-12-14T12:00:00Z',
+  'returnOutsideMoneta': false,
+};
+
+FakeApi _manualPixPaymentsFake() => _sellerFake()
+  ..on(
+    'GET $_sellerApi/manual-pix-payments',
+    FakeResponse(
+      200,
+      envelope({
+        'payments': [
+          _manualPixPayment('m-1', email: _longEmail),
+          _manualPixPayment('m-2', email: null, checkoutState: 'Expired'),
+        ],
+        'more': true,
+      }),
+    ),
+  );
+
 Map<String, Object?> _change(
   String id,
   String kind, {
@@ -1092,7 +1154,7 @@ FakeApi _platformSellersFake() => FakeApi()
     ),
   );
 
-/// Six more of the seller's pages, the two platform pages and the product form, in the harness's extra set.
+/// Seven more of the seller's pages, the two platform pages and the product form, in the harness's extra set.
 final List<Screen> extraScreens = <Screen>[
   Screen(
     'settings',
@@ -1116,6 +1178,12 @@ final List<Screen> extraScreens = <Screen>[
     'disputes',
     _disputesFake,
     at: '/sellers/$_seller/disputes',
+    session: _member(),
+  ),
+  Screen(
+    'manual-pix-payments',
+    _manualPixPaymentsFake,
+    at: '/sellers/$_seller/manual-pix-payments',
     session: _member(),
   ),
   Screen(

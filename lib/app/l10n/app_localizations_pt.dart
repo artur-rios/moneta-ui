@@ -676,6 +676,98 @@ class AppLocalizationsPt extends AppLocalizations {
   String get manualPixSaved => 'Pix manual salvo.';
 
   @override
+  String get manualPixPaymentsTitle => 'Pagamentos por Pix manual';
+
+  @override
+  String get manualPixPaymentsIntro =>
+      'Os clientes que escolhem Pix num checkout pagam na sua própria chave Pix. Procure cada pagamento na sua conta bancária pelo valor e pela referência e então confirme. Rejeite se o dinheiro não chegou.';
+
+  @override
+  String get manualPixPaymentsReadOnly =>
+      'Só Owners e Admins podem confirmar ou rejeitar pagamentos.';
+
+  @override
+  String get manualPixPaymentsEmpty =>
+      'Nenhum pagamento por Pix manual está aguardando.';
+
+  @override
+  String get manualPixPaymentsMore =>
+      'Só os 200 pagamentos que aguardam há mais tempo são mostrados.';
+
+  @override
+  String manualPixPaymentSummary(String customer, String amount) {
+    return '$customer · $amount';
+  }
+
+  @override
+  String get manualPixPaymentCustomerUnknown => 'Cliente';
+
+  @override
+  String manualPixPaymentReference(String reference) {
+    return 'Referência $reference';
+  }
+
+  @override
+  String manualPixPaymentProduct(String product) {
+    return 'Para $product';
+  }
+
+  @override
+  String manualPixPaymentWaitingSince(String date) {
+    return 'Aguardando desde $date';
+  }
+
+  @override
+  String get manualPixPaymentCheckoutEnded =>
+      'O checkout deste pagamento já terminou. Confirmá-lo registra o pagamento e não inicia nada: você mesmo terá de devolver o dinheiro ao cliente.';
+
+  @override
+  String get manualPixPaymentConfirm => 'Confirmar';
+
+  @override
+  String get manualPixPaymentReject => 'Rejeitar';
+
+  @override
+  String get manualPixPaymentConfirmTitle => 'Confirmar este pagamento?';
+
+  @override
+  String manualPixPaymentConfirmBody(String amount, String reference) {
+    return 'Confirme só depois de ver $amount com a referência $reference na sua conta bancária. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String manualPixPaymentConfirmEndedBody(String amount) {
+    return 'O checkout deste pagamento já terminou, então confirmá-lo não inicia nada: você mesmo terá de devolver $amount ao cliente. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String get manualPixPaymentRejectTitle => 'Rejeitar este pagamento?';
+
+  @override
+  String manualPixPaymentRejectBody(String amount, String reference) {
+    return 'Rejeite só se $amount com a referência $reference não chegou à sua conta bancária. O cliente pode pagar de novo enquanto o checkout estiver aberto. Isso não pode ser desfeito.';
+  }
+
+  @override
+  String get manualPixPaymentConfirmed => 'Pagamento confirmado.';
+
+  @override
+  String get manualPixPaymentRejected => 'Pagamento rejeitado.';
+
+  @override
+  String manualPixPaymentReturn(String amount, String customer) {
+    return 'Pagamento confirmado depois que o checkout terminou, então nada foi iniciado. Devolva $amount a $customer você mesmo, pelo seu banco: o Moneta não reembolsa um pagamento por Pix manual.';
+  }
+
+  @override
+  String get manualPixPaymentAlreadyAnswered =>
+      'Este pagamento já foi confirmado ou rejeitado, ou mudou nesse meio-tempo. A lista foi atualizada.';
+
+  @override
+  String get manualPixPaymentForbidden =>
+      'Você não pode confirmar ou rejeitar pagamentos agora.';
+
+  @override
   String get moveUp => 'Subir';
 
   @override
@@ -1328,6 +1420,44 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get checkoutProcessing => 'Confirmando seu pagamento…';
+
+  @override
+  String get checkoutPayByPix => 'Pagar com Pix';
+
+  @override
+  String checkoutPixTitle(String amount) {
+    return 'Pague $amount com Pix';
+  }
+
+  @override
+  String get checkoutPixInstructions =>
+      'Leia o QR code com o app do seu banco, ou copie o código e cole nele. Confira o valor e o recebedor antes de pagar.';
+
+  @override
+  String get checkoutPixQr => 'QR code do pagamento Pix';
+
+  @override
+  String get checkoutPixCode => 'Pix copia e cola';
+
+  @override
+  String get checkoutPixCopy => 'Copiar código';
+
+  @override
+  String get checkoutPixCopied => 'Código copiado.';
+
+  @override
+  String checkoutPixWaiting(String seller) {
+    return '$seller confirma o pagamento manualmente quando ele chega, o que pode levar algum tempo. Esta página verifica sozinha: você pode deixá-la aberta ou voltar depois.';
+  }
+
+  @override
+  String checkoutPixRejected(String seller) {
+    return '$seller não encontrou o seu pagamento Pix, então ele não foi confirmado. Você pode pagar de novo. Se você pagou, fale com $seller com o comprovante do seu banco.';
+  }
+
+  @override
+  String get checkoutPixNotOffered =>
+      'O Pix não está mais disponível para este pagamento.';
 
   @override
   String get checkoutExpired =>

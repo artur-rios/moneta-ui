@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:moneta_ui/features/checkout/data/api_checkout_repository.dart';
@@ -6,6 +7,7 @@ import 'package:moneta_ui/features/checkout/presentation/card_fields.dart';
 import 'package:moneta_ui/features/checkout/presentation/checkout_screen.dart';
 import 'package:moneta_ui/shared/leave.dart';
 import 'package:moneta_ui/shared/preferences.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../support/fake_api.dart';
 import '../../support/pump_app.dart';
@@ -13,6 +15,11 @@ import '../../support/pump_app.dart';
 const _id = 'c0ffee00-0000-4000-8000-000000000001';
 const _api = '/api/checkouts/$_id';
 const _page = '/checkout/$_id';
+
+/// A manual Pix payment's code, as the API builds it (UC-24 step 3).
+const _pixCode =
+    '00020126330014br.gov.bcb.pix01115299822472552040000530398654051'
+    '0.005802BR5914Jose Conceicao6009Sao Paulo62140510K7M2Q9XA4B6304ABCD';
 
 /// The checkout as the API shows it: a monthly plan, R$ 10,00 or US$ 3.00, before or after the customer's details.
 Map<String, Object?> _view({
@@ -28,6 +35,10 @@ Map<String, Object?> _view({
   bool emailFixed = false,
   bool emailCodeSent = false,
   int? emailCodeTriesLeft,
+  bool card = true,
+  bool pixOffered = false,
+  bool pix = false,
+  String? failureCode,
 }) => {
   'id': _id,
   'state': state,
@@ -57,8 +68,12 @@ Map<String, Object?> _view({
   'billingCountry': currency == null ? null : (currency == 'BRL' ? 'BR' : 'US'),
   'taxNumberRequired': false,
   'couponCodesAllowed': couponCodesAllowed,
-  'methods': currency == null ? <String>[] : ['Card'],
-  'failureCode': null,
+  'methods': currency == null || !card ? <String>[] : ['Card'],
+  'failureCode': failureCode,
+  'manualPixOffered': pixOffered,
+  'manualPix': pix
+      ? {'code': _pixCode, 'reference': 'K7M2Q9XA4B', 'amount': total}
+      : null,
   'successUrl': 'https://app.example.com/ok',
   'cancelUrl': 'https://app.example.com/back',
   'expiresAt': '2026-12-14T12:00:00Z',
@@ -842,6 +857,286 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(const Key('checkout-pay-by-card')), findsNothing);
+    },
+  );
+  // UC-24: manual Pix.
+
+  testWidgets(
+    'given Pix offered beside the card, when the customer pays with Pix, then the QR code and the code to copy show and the page waits for the seller',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(view: _view(currency: 'BRL', pixOffered: true));
+      harness.api
+        ..on(
+          'POST $_api/payments',
+          FakeResponse(
+            202,
+            _answer(
+              _view(state: 'Processing', currency: 'BRL', pix: true),
+              messages: [
+                "Pay with Pix from your bank's app; the seller confirms the payment.",
+              ],
+            ),
+          ),
+        )
+        ..on(
+          'POST $_api/refresh',
+          FakeResponse(
+            200,
+            _answer(_view(state: 'Processing', currency: 'BRL', pix: true)),
+          ),
+        );
+      await harness.pump(tester);
+      final offered = (
+        find.byKey(const Key('checkout-pay-by-card')).evaluate().length,
+        find.byKey(const Key('checkout-pay-by-pix')).evaluate().length,
+      );
+
+      await _tap(tester, const Key('checkout-pay-by-pix'));
+
+      expect(offered, (1, 1));
+      expect(harness.requests('POST $_api/payments').single.body, {
+        'method': 'ManualPix',
+      });
+      expect(find.byKey(const Key('checkout-pix-qr')), findsOneWidget);
+      expect(
+        tester.widget<QrImageView>(find.byType(QrImageView)).semanticsLabel,
+        'QR code of the Pix payment',
+      );
+      expect(find.text(_pixCode), findsOneWidget);
+      expect(find.textContaining('with Pix'), findsOneWidget);
+      expect(
+        find.textContaining('Alpha confirms the payment by hand'),
+        findsOneWidget,
+      );
+      expect(find.text('Confirming your payment…'), findsNothing);
+      expect(find.byKey(const Key('checkout-pay-by-pix')), findsNothing);
+
+      // Asked again more slowly than a card's confirmation: the seller answers by hand.
+      await tester.pump(checkoutPollInterval);
+      final early = harness.requests('POST $_api/refresh').length;
+      await tester.pump(manualPixPollInterval);
+      await tester.pump();
+
+      expect(early, 0);
+      expect(harness.requests('POST $_api/refresh').length, 1);
+      expect(find.byKey(const Key('checkout-pix-qr')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given the Pix code, when the customer copies it, then it is on the clipboard and they are told',
+    (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      final harness = _Harness()
+        ..detailsGiven(
+          view: _view(state: 'Processing', currency: 'BRL', pix: true),
+        );
+      await harness.pump(tester);
+
+      await _tap(tester, const Key('checkout-pix-copy'));
+
+      expect(copied, [_pixCode]);
+      expect(find.text('Code copied.'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a checkout waiting for a Pix payment, when the seller confirms it, then the page returns to the app',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(
+          view: _view(state: 'Processing', currency: 'BRL', pix: true),
+        );
+      var refreshes = 0;
+      harness.api.route('POST $_api/refresh', (_) {
+        refreshes++;
+        return switch (refreshes) {
+          // A lost answer does not stop the page from asking again.
+          1 => const FakeResponse(500),
+          2 => FakeResponse(
+            200,
+            _answer(_view(state: 'Processing', currency: 'BRL', pix: true)),
+          ),
+          _ => FakeResponse(
+            200,
+            _answer(_view(state: 'Paid', currency: 'BRL')),
+          ),
+        };
+      });
+      await harness.pump(tester);
+      final waiting = find
+          .byKey(const Key('checkout-pix-qr'))
+          .evaluate()
+          .length;
+
+      await tester.pump(manualPixPollInterval);
+      await tester.pump();
+      final afterLost = find
+          .byKey(const Key('checkout-pix-qr'))
+          .evaluate()
+          .length;
+      await tester.pump(manualPixPollInterval);
+      await tester.pump();
+      await tester.pump(manualPixPollInterval);
+      await tester.pumpAndSettle();
+
+      expect((waiting, afterLost), (1, 1));
+      expect(refreshes, 3);
+      expect(find.byKey(const Key('checkout-paid')), findsOneWidget);
+      expect(harness.left, [Uri.parse('https://app.example.com/ok')]);
+    },
+  );
+
+  testWidgets(
+    'given a Pix payment the seller rejected, when the page shows it, then it says so and the customer may pay again',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(
+          view: _view(
+            state: 'Failed',
+            currency: 'BRL',
+            pixOffered: true,
+            failureCode: 'manual_pix_rejected',
+          ),
+        );
+
+      await harness.pump(tester);
+
+      expect(
+        find.textContaining('Alpha did not find your Pix payment'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('checkout-pay-by-pix')), findsOneWidget);
+      expect(find.byKey(const Key('checkout-pay-by-card')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a checkout waiting for a Pix payment, when the seller rejects it, then the page says so and offers to pay again',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(
+          view: _view(state: 'Processing', currency: 'BRL', pix: true),
+        );
+      harness.api.on(
+        'POST $_api/refresh',
+        FakeResponse(
+          200,
+          _answer(
+            _view(
+              state: 'Failed',
+              currency: 'BRL',
+              pixOffered: true,
+              failureCode: 'manual_pix_rejected',
+            ),
+          ),
+        ),
+      );
+      await harness.pump(tester);
+
+      await tester.pump(manualPixPollInterval);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('checkout-pix-qr')), findsNothing);
+      expect(
+        find.textContaining('Alpha did not find your Pix payment'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('checkout-pay-by-pix')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given Pix offered and no card account, when the page shows, then Pix is the way to pay',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(
+          view: _view(currency: 'BRL', card: false, pixOffered: true),
+        );
+
+      await harness.pump(tester);
+
+      expect(find.byKey(const Key('checkout-pay-by-pix')), findsOneWidget);
+      expect(find.byKey(const Key('checkout-pay-by-card')), findsNothing);
+      expect(
+        find.text('Card payment is not available in this currency.'),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'given Pix not offered, when the page shows, then only the card is',
+    (tester) async {
+      final harness = _Harness()..detailsGiven();
+
+      await harness.pump(tester);
+
+      expect(find.byKey(const Key('checkout-pay-by-card')), findsOneWidget);
+      expect(find.byKey(const Key('checkout-pay-by-pix')), findsNothing);
+    },
+  );
+
+  testWidgets(
+    'given Pix turned off meanwhile, when the customer pays with Pix, then they are told and Pix is no longer offered',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(view: _view(currency: 'BRL', pixOffered: true));
+      harness.api.on(
+        'POST $_api/payments',
+        FakeResponse(
+          409,
+          _answer(
+            _view(currency: 'BRL'),
+            errors: [CheckoutMessages.manualPixNotOffered],
+          ),
+        ),
+      );
+      await harness.pump(tester);
+
+      await _tap(tester, const Key('checkout-pay-by-pix'));
+
+      expect(
+        find.text('Pix is no longer offered for this checkout.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const Key('checkout-pay-by-pix')), findsNothing);
+      expect(find.byKey(const Key('checkout-pay-by-card')), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'given a checkout waiting for a Pix payment, when a Portuguese browser opens it, then it reads in Portuguese',
+    (tester) async {
+      final harness = _Harness()
+        ..detailsGiven(
+          view: _view(state: 'Processing', currency: 'BRL', pix: true),
+        );
+
+      await harness.pump(tester, locale: const Locale('pt', 'BR'));
+
+      expect(find.textContaining('com Pix'), findsOneWidget);
+      expect(find.text('Copiar código'), findsOneWidget);
+      expect(
+        find.textContaining('Alpha confirma o pagamento manualmente'),
+        findsOneWidget,
+      );
     },
   );
 }

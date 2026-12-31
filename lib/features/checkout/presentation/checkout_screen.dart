@@ -1,8 +1,10 @@
 import 'dart:async';
 
 import 'package:bifrost_ui/bifrost_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:qr_flutter/qr_flutter.dart';
 
 import '../../../app/l10n/app_localizations.dart';
 import '../../../app/responsive_page.dart';
@@ -19,8 +21,14 @@ import 'card_fields.dart';
 /// How often a payment being confirmed is asked about again.
 const checkoutPollInterval = Duration(seconds: 3);
 
+/// How often a manual Pix payment is asked about again: the seller confirms it by hand, which takes minutes or hours,
+/// not the seconds a company takes.
+const manualPixPollInterval = Duration(seconds: 15);
+
 /// The checkout page (UC-20), open to anyone holding its address (FR-AU-13): the customer gives their details, which
 /// set the currency, then types their card into the payment company's own fields, and returns to the app once paid.
+/// When the seller takes Pix on their own key (UC-24), the customer may pay with Pix instead: the page shows the QR
+/// code and the code to copy, and waits for the seller to confirm the payment by hand.
 class CheckoutScreen extends ConsumerStatefulWidget {
   const CheckoutScreen({required this.checkoutId, super.key});
 
@@ -212,6 +220,19 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     await _settle(await _repository.pay(widget.checkoutId, token));
   });
 
+  // UC-24 step 3: Pix, offered as manual Pix. The answer's page has the code, and the page waits for the seller.
+  Future<void> _payByPix() => _run(() async {
+    _dropCard();
+    await _settle(await _repository.payByManualPix(widget.checkoutId));
+  });
+
+  Future<void> _copyPixCode(String code) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    await Clipboard.setData(ClipboardData(text: code));
+    messenger.showSnackBar(SnackBar(content: Text(l10n.checkoutPixCopied)));
+  }
+
   bool _cardFieldsFailed = false;
 
   /// What a payment came to: paid, the bank's step, still being confirmed, or a problem to show.
@@ -261,17 +282,25 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
 
   void _startPolling() {
     _poll?.cancel();
-    _poll = Timer.periodic(checkoutPollInterval, (_) async {
-      final answer = await _repository.refresh(widget.checkoutId);
-      if (!mounted || answer.page?.state == CheckoutStatus.processing) {
-        return;
-      }
-      _poll?.cancel();
-      _take(answer);
-      if (answer.page?.state == CheckoutStatus.paid) {
-        await _returnToApp();
-      }
-    });
+    // A manual Pix payment waits for a person: the page asks less often, and goes on asking after an answer that
+    // did not come, since the wait outlasts a network's bad moment.
+    final manualPix = _page?.manualPix != null;
+    _poll = Timer.periodic(
+      manualPix ? manualPixPollInterval : checkoutPollInterval,
+      (_) async {
+        final answer = await _repository.refresh(widget.checkoutId);
+        if (!mounted ||
+            answer.page?.state == CheckoutStatus.processing ||
+            (manualPix && answer.page == null)) {
+          return;
+        }
+        _poll?.cancel();
+        _take(answer);
+        if (answer.page?.state == CheckoutStatus.paid) {
+          await _returnToApp();
+        }
+      },
+    );
   }
 
   /// Step 14 (FR-CK-27).
@@ -368,11 +397,14 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         return [Notice(message: l10n.checkoutCanceled), ..._receipt(page)];
       case CheckoutStatus.processing:
         return [
-          Notice(
-            message: l10n.checkoutProcessing,
-            tone: BifrostTone.neutral,
-            busy: true,
-          ),
+          if (page.manualPix case final charge?)
+            ..._pix(l10n, page, charge)
+          else
+            Notice(
+              message: l10n.checkoutProcessing,
+              tone: BifrostTone.neutral,
+              busy: true,
+            ),
           ..._receipt(page),
         ];
       case CheckoutStatus.open || CheckoutStatus.failed:
@@ -390,6 +422,13 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
     return [
       if (_message(l10n) case final message?) ...[
         Notice(key: const Key('checkout-notice'), message: message),
+        const SizedBox(height: BifrostSpace.s24),
+      ] else if (page.manualPixRejected) ...[
+        // UC-24 AF-02: the seller did not find the money; the checkout may be paid again.
+        Notice(
+          key: const Key('checkout-pix-rejected'),
+          message: l10n.checkoutPixRejected(page.sellerName),
+        ),
         const SizedBox(height: BifrostSpace.s24),
       ],
       ..._details(l10n, page),
@@ -424,6 +463,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
       CheckoutProblem.cardCurrencyMismatch => l10n.checkoutCardCurrencyMismatch,
       CheckoutProblem.couponRejected => l10n.checkoutCouponRejected,
       CheckoutProblem.sellerCannotTakePayments => l10n.checkoutSellerSuspended,
+      CheckoutProblem.pixNotOffered => l10n.checkoutPixNotOffered,
       CheckoutProblem.emailFixed => l10n.checkoutEmailFixedRefused,
       CheckoutProblem.emailCodeWrong => l10n.checkoutCodeWrong(
         _page?.emailCodeTriesLeft ?? 0,
@@ -622,11 +662,23 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
         ),
       ];
     }
+    // UC-24 step 2: Pix, when the seller takes it on their own key; under the card, or alone when no account takes
+    // cards in the currency or none is left.
+    final pix = page.manualPixOffered
+        ? _Primary(
+            OutlinedButton.icon(
+              key: const Key('checkout-pay-by-pix'),
+              onPressed: _busy ? null : _payByPix,
+              icon: const Icon(Icons.pix),
+              label: Text(l10n.checkoutPayByPix),
+            ),
+          )
+        : null;
     if (!page.cardOffered) {
-      return [Text(l10n.checkoutCardNotOffered)];
+      return [pix ?? Text(l10n.checkoutCardNotOffered)];
     }
     if (_problem == CheckoutProblem.cardUnavailable) {
-      return const [];
+      return [?pix];
     }
 
     final (entry, fields) = (_entry, _fields);
@@ -640,6 +692,7 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
             label: Text(l10n.checkoutPayByCard),
           ),
         ),
+        if (pix != null) ...[const SizedBox(height: BifrostSpace.s12), pix],
       ];
     }
 
@@ -669,6 +722,66 @@ class _CheckoutScreenState extends ConsumerState<CheckoutScreen> {
                 : l10n.checkoutSaveCard,
           ),
         ),
+      ),
+      if (pix != null) ...[const SizedBox(height: BifrostSpace.s12), pix],
+    ];
+  }
+
+  /// UC-24 step 4: the QR code and the copy-and-paste code of the manual Pix payment the checkout waits for, and that
+  /// the seller confirms the payment by hand.
+  List<Widget> _pix(
+    AppLocalizations l10n,
+    CheckoutPage page,
+    ManualPixCharge charge,
+  ) {
+    final language = Localizations.localeOf(context).languageCode;
+    final text = Theme.of(context).textTheme;
+    return [
+      Text(
+        l10n.checkoutPixTitle(formatMoney(charge.amount, 'BRL', language)),
+        style: text.titleMedium,
+      ),
+      const SizedBox(height: BifrostSpace.s8),
+      Text(l10n.checkoutPixInstructions),
+      const SizedBox(height: BifrostSpace.s16),
+      Center(
+        // Dark on white in either theme, with the quiet zone a bank's camera needs around it.
+        child: Container(
+          key: const Key('checkout-pix-qr'),
+          color: Colors.white,
+          padding: const EdgeInsets.all(BifrostSpace.s16),
+          child: QrImageView(
+            data: charge.code,
+            size: 232,
+            padding: EdgeInsets.zero,
+            backgroundColor: Colors.white,
+            errorCorrectionLevel: QrErrorCorrectLevel.M,
+            semanticsLabel: l10n.checkoutPixQr,
+          ),
+        ),
+      ),
+      const SizedBox(height: BifrostSpace.s16),
+      Text(l10n.checkoutPixCode, style: text.labelMedium),
+      const SizedBox(height: BifrostSpace.s4),
+      SelectableText(
+        charge.code,
+        key: const Key('checkout-pix-code'),
+        style: text.bodySmall?.copyWith(fontFamily: 'monospace'),
+      ),
+      const SizedBox(height: BifrostSpace.s8),
+      _Primary(
+        FilledButton.icon(
+          key: const Key('checkout-pix-copy'),
+          onPressed: () => unawaited(_copyPixCode(charge.code)),
+          icon: const Icon(Icons.copy),
+          label: Text(l10n.checkoutPixCopy),
+        ),
+      ),
+      const SizedBox(height: BifrostSpace.s24),
+      Notice(
+        key: const Key('checkout-pix-waiting'),
+        message: l10n.checkoutPixWaiting(page.sellerName),
+        tone: BifrostTone.neutral,
       ),
     ];
   }

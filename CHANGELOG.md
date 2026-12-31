@@ -15,8 +15,18 @@ All notable changes to this project are documented here. The format follows
 - **Payment accounts → Manual Pix** (UC-11): a page that says the payments of the last-resort Pix must be confirmed by
   hand, shows whether it is on, and takes the seller's Pix key, the receiver's name (up to 25 characters) and city (up
   to 15). An Owner turns it on, changes the three while it is on, and turns it off with **Turn off**, which keeps
-  them. Admins and Viewers, and every member of a suspended seller, see it read-only. No checkout offers manual Pix
-  yet. The API client is regenerated from the API's document, which has the manual Pix routes.
+  them. Admins and Viewers, and every member of a suspended seller, see it read-only. A checkout offers it as the
+  next entry says. The API client is regenerated from the API's document, which has the manual Pix routes.
+- Paying by manual Pix (UC-24). On the checkout page, **Pay with Pix** shows when the seller takes Pix on their own
+  key: under **Pay with card**, or alone when no account takes cards. The page then shows the QR code and the
+  copy-and-paste code with **Copy code**, says the seller confirms the payment by hand, and checks every 15 seconds
+  until the seller answers: it returns to the app once the payment is confirmed, and says so and offers to pay again
+  when the seller rejects it. In the seller area, the new **Manual Pix payments** page lists the payments waiting,
+  each with the customer, the amount and the reference to look for in the bank account. An Owner or Admin confirms or
+  rejects one after a confirmation dialog; Viewers, and every member of a suspended seller, only read the list. A
+  payment whose checkout has ended says so, and confirming it leaves a notice to return the money to the customer
+  outside Moneta: recording that return in Moneta is not built yet. The API client is regenerated from the API's
+  document, which has the manual Pix payment routes.
 
 ### Changed
 

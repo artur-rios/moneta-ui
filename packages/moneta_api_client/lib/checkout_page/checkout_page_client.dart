@@ -299,10 +299,15 @@ abstract class CheckoutPageClient {
     );
   }
 
-  /// Pays with the card the fields gave. 200 when paid; 202 while the bank asks the customer to confirm (with the
-  /// step for the widget) or the company has not settled; 402 when the card was declined, or a card issued in
-  /// Brazil was used on a USD checkout; 503 when the company did not act. A declined checkout may be tried again
-  /// with new card fields until it expires.
+  /// Pays with the card the fields gave, or, with `method` set to `ManualPix`, starts a manual Pix payment.
+  /// By card: 200 when paid; 202 while the bank asks the customer to confirm (with the step for the widget) or
+  /// the company has not settled; 402 when the card was declined, or a card issued in Brazil was used on a USD
+  /// checkout; 503 when the company did not act. A declined checkout may be tried again with new card fields
+  /// until it expires. By manual Pix: 202, and `checkout.manualPix` has the Pix code to show as a QR code
+  /// and as text to copy; the checkout is Processing until a member of the seller confirms the payment (Paid) or
+  /// rejects it (Failed, with the failure code `manual_pix_rejected`, and it may be paid again). 409 when
+  /// `checkout.manualPixOffered` is false, or for a method that is not taken yet; 403 when the seller cannot
+  /// take payments.
   @POST('/api/checkouts/{id}/payments')
   @Headers({'Content-Type': 'application/json'})
   Future<CheckoutPageCommandOutputDataOutput$Response> checkoutPagePay({

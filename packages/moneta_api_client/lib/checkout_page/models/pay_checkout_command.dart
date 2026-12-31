@@ -2,6 +2,8 @@
 
 import 'package:json_annotation/json_annotation.dart';
 
+import '../../app_customers/models/payment_kind.dart';
+
 part 'pay_checkout_command.g.dart';
 
 @JsonSerializable(
@@ -10,13 +12,25 @@ part 'pay_checkout_command.g.dart';
   disallowUnrecognizedKeys: true,
 )
 class PayCheckoutCommand {
-  const PayCheckoutCommand({this.entryToken});
+  const PayCheckoutCommand({this.method, this.entryToken});
 
   factory PayCheckoutCommand.fromJson(Map<String, Object?> json) =>
       _$PayCheckoutCommandFromJson(json);
 
+  @JsonKey(
+    includeIfNull: false,
+    fromJson: PayCheckoutCommand._read_method,
+    toJson: PayCheckoutCommand._write_method,
+  )
+  final PaymentKind? method;
+
   @JsonKey(includeIfNull: false)
   final String? entryToken;
+
+  static PaymentKind? _read_method(Object? value) =>
+      value == null ? null : PaymentKind.fromJson(value);
+
+  static Object? _write_method(PaymentKind? value) => value?.toJson();
 
   Map<String, Object?> toJson() => _$PayCheckoutCommandToJson(this);
 }

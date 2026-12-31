@@ -40,6 +40,8 @@ CheckoutPageView _$CheckoutPageViewFromJson(Map<String, dynamic> json) {
       'successUrl',
       'cancelUrl',
       'expiresAt',
+      'manualPixOffered',
+      'manualPix',
     ],
     disallowNullValues: const [
       'id',
@@ -53,6 +55,7 @@ CheckoutPageView _$CheckoutPageViewFromJson(Map<String, dynamic> json) {
       'taxNumberRequired',
       'couponCodesAllowed',
       'expiresAt',
+      'manualPixOffered',
     ],
   );
   return CheckoutPageView(
@@ -90,6 +93,12 @@ CheckoutPageView _$CheckoutPageViewFromJson(Map<String, dynamic> json) {
     successUrl: json['successUrl'] as String?,
     cancelUrl: json['cancelUrl'] as String?,
     expiresAt: CheckoutPageView._read_expiresAt(json['expiresAt']),
+    manualPixOffered: json['manualPixOffered'] as bool?,
+    manualPix: json['manualPix'] == null
+        ? null
+        : ManualPixChargeView.fromJson(
+            json['manualPix'] as Map<String, dynamic>,
+          ),
   );
 }
 
@@ -127,4 +136,6 @@ Map<String, dynamic> _$CheckoutPageViewToJson(CheckoutPageView instance) =>
       'successUrl': ?instance.successUrl,
       'cancelUrl': ?instance.cancelUrl,
       'expiresAt': ?CheckoutPageView._write_expiresAt(instance.expiresAt),
+      'manualPixOffered': ?instance.manualPixOffered,
+      'manualPix': ?instance.manualPix?.toJson(),
     };
