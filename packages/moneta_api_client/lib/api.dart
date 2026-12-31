@@ -21,6 +21,7 @@ import 'exports.dart'
         IntegrationsClient,
         InvitationsClient,
         ManualPixClient,
+        ManualPixPaymentsClient,
         MeClient,
         NotificationsClient,
         PaymentAccountsClient,
@@ -86,6 +87,8 @@ final class Api {
   late final clients.ManualPixClient manualPix = clients.ManualPixClient(
     _client,
   );
+  late final clients.ManualPixPaymentsClient manualPixPayments =
+      clients.ManualPixPaymentsClient(_client);
   late final clients.MeClient me = clients.MeClient(_client);
   late final clients.NotificationsClient notifications =
       clients.NotificationsClient(_client);

@@ -14,6 +14,9 @@ class CheckoutPage {
     required this.cardOffered,
     required this.successUrl,
     required this.cancelUrl,
+    this.manualPixOffered = false,
+    this.manualPix,
+    this.failureCode,
     this.productDescription,
     this.interval,
     this.trialDays,
@@ -77,6 +80,23 @@ class CheckoutPage {
 
   /// An account takes cards in the checkout's currency (FR-CK-09).
   final bool cardOffered;
+
+  /// UC-24 step 2: Pix is offered as manual Pix, paid to the seller's own key and confirmed by hand (FR-CK-19).
+  final bool manualPixOffered;
+
+  /// UC-24 step 4: the Pix code of the manual Pix payment the checkout waits for, while it waits for one.
+  final ManualPixCharge? manualPix;
+
+  /// Why the last payment failed, as the API names it; [manualPixRejectedCode] when the seller rejected a manual Pix
+  /// payment (UC-24 AF-02).
+  final String? failureCode;
+
+  /// The failure code of a manual Pix payment the seller did not find in their bank account.
+  static const manualPixRejectedCode = 'manual_pix_rejected';
+
+  /// UC-24 AF-02: the seller rejected the customer's manual Pix payment, and the checkout may be paid again.
+  bool get manualPixRejected =>
+      state == CheckoutStatus.failed && failureCode == manualPixRejectedCode;
   final String successUrl;
   final String cancelUrl;
 
@@ -87,6 +107,22 @@ class CheckoutPage {
 }
 
 enum CheckoutStatus { open, processing, paid, failed, expired, canceled }
+
+/// A manual Pix payment waiting to be made and confirmed (UC-24 step 4): the Pix code (a BR Code), which is both the
+/// text to copy into a bank's app and the content of the QR code, with the reference and the amount it carries.
+class ManualPixCharge {
+  const ManualPixCharge({
+    required this.code,
+    required this.reference,
+    required this.amount,
+  });
+
+  final String code;
+  final String reference;
+
+  /// In centavos.
+  final int amount;
+}
 
 /// What a company's card fields need (FR-CK-11, FR-CK-33): the company, which picks the widget, its public key and
 /// options, and what the entry is for.
@@ -141,6 +177,9 @@ enum CheckoutProblem {
 
   /// AF-13.
   sellerCannotTakePayments,
+
+  /// UC-24 AF-01: Pix was chosen, and manual Pix is no longer offered for the checkout.
+  pixNotOffered,
 
   /// AF-17: the app gave the email, and another was sent (FR-CK-36).
   emailFixed,
@@ -212,6 +251,9 @@ abstract interface class CheckoutRepository {
   Future<CheckoutAnswer> prepareCard(String checkoutId);
 
   Future<CheckoutAnswer> pay(String checkoutId, String entryToken);
+
+  /// UC-24 step 3: the customer chose Pix, offered as manual Pix; the answer's page has the code to pay.
+  Future<CheckoutAnswer> payByManualPix(String checkoutId);
 
   Future<CheckoutAnswer> refresh(String checkoutId);
 }

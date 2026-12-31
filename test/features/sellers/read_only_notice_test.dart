@@ -21,6 +21,7 @@ void main() {
     'payment-accounts',
     'payment-orders',
     'manual-pix',
+    'manual-pix-payments',
     'members',
   ]) {
     testWidgets(

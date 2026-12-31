@@ -141,6 +141,7 @@ final _titles = <String Function(AppLocalizations)>[
   (l) => l.paymentAccountsTitle,
   (l) => l.paymentOrdersTitle,
   (l) => l.manualPixTitle,
+  (l) => l.manualPixPaymentsTitle,
   (l) => l.reportsTitle,
   (l) => l.settingsTitle,
   (l) => l.teamTitle,

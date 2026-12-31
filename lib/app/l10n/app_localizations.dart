@@ -1242,6 +1242,144 @@ abstract class AppLocalizations {
   /// **'Manual Pix saved.'**
   String get manualPixSaved;
 
+  /// The seller area's page of manual Pix payments waiting to be confirmed (UC-24 step 6).
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Pix payments'**
+  String get manualPixPaymentsTitle;
+
+  /// UC-24 step 6: how a member answers a payment.
+  ///
+  /// In en, this message translates to:
+  /// **'Customers who choose Pix on a checkout pay to your own Pix key. Look for each payment in your bank account by its amount and reference, then confirm it. Reject it if the money did not arrive.'**
+  String get manualPixPaymentsIntro;
+
+  /// UC-24 AF-03.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Owners and Admins can confirm or reject payments.'**
+  String get manualPixPaymentsReadOnly;
+
+  /// The page with none.
+  ///
+  /// In en, this message translates to:
+  /// **'No manual Pix payment is waiting.'**
+  String get manualPixPaymentsEmpty;
+
+  /// The list was cut.
+  ///
+  /// In en, this message translates to:
+  /// **'Only the 200 payments waiting longest are shown.'**
+  String get manualPixPaymentsMore;
+
+  /// A payment's heading: who pays and how much.
+  ///
+  /// In en, this message translates to:
+  /// **'{customer} · {amount}'**
+  String manualPixPaymentSummary(String customer, String amount);
+
+  /// A payment whose customer's personal data was deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get manualPixPaymentCustomerUnknown;
+
+  /// The reference the Pix code carries, as the seller's bank shows it.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference {reference}'**
+  String manualPixPaymentReference(String reference);
+
+  /// What the payment is for.
+  ///
+  /// In en, this message translates to:
+  /// **'For {product}'**
+  String manualPixPaymentProduct(String product);
+
+  /// When the customer chose Pix.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting since {date}'**
+  String manualPixPaymentWaitingSince(String date);
+
+  /// UC-24 AF-06, before the member answers.
+  ///
+  /// In en, this message translates to:
+  /// **'Its checkout has ended. Confirming this payment records it and starts nothing: you will have to return the money to the customer yourself.'**
+  String get manualPixPaymentCheckoutEnded;
+
+  /// UC-24 step 6.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get manualPixPaymentConfirm;
+
+  /// UC-24 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject'**
+  String get manualPixPaymentReject;
+
+  /// The confirmation's dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm this payment?'**
+  String get manualPixPaymentConfirmTitle;
+
+  /// UC-24 step 6: what confirming means.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm only after you see {amount} with the reference {reference} in your bank account. This cannot be undone.'**
+  String manualPixPaymentConfirmBody(String amount, String reference);
+
+  /// UC-24 AF-06: what confirming means once the checkout ended.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment\'s checkout has ended, so confirming it starts nothing: you will have to return {amount} to the customer yourself. This cannot be undone.'**
+  String manualPixPaymentConfirmEndedBody(String amount);
+
+  /// The rejection's dialog.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject this payment?'**
+  String get manualPixPaymentRejectTitle;
+
+  /// UC-24 AF-02: what rejecting means.
+  ///
+  /// In en, this message translates to:
+  /// **'Reject only if {amount} with the reference {reference} did not arrive in your bank account. The customer can pay again while the checkout is open. This cannot be undone.'**
+  String manualPixPaymentRejectBody(String amount, String reference);
+
+  /// UC-24 step 7.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed.'**
+  String get manualPixPaymentConfirmed;
+
+  /// UC-24 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment rejected.'**
+  String get manualPixPaymentRejected;
+
+  /// UC-24 AF-06 (FR-CK-31): the money must be returned outside Moneta.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment confirmed after its checkout ended, so nothing was started. Return {amount} to {customer} yourself, through your bank: Moneta does not refund a manual Pix payment.'**
+  String manualPixPaymentReturn(String amount, String customer);
+
+  /// UC-24 AF-04 and AF-05.
+  ///
+  /// In en, this message translates to:
+  /// **'This payment was already confirmed or rejected, or changed meanwhile. The list was updated.'**
+  String get manualPixPaymentAlreadyAnswered;
+
+  /// UC-24 AF-03 and AF-07, answered by the API.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t confirm or reject payments now.'**
+  String get manualPixPaymentForbidden;
+
   /// Moves an item up a list.
   ///
   /// In en, this message translates to:
@@ -2333,6 +2471,66 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Confirming your payment…'**
   String get checkoutProcessing;
+
+  /// UC-24 step 2: Pix, offered as manual Pix.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay with Pix'**
+  String get checkoutPayByPix;
+
+  /// UC-24 step 4: the heading over the QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount} with Pix'**
+  String checkoutPixTitle(String amount);
+
+  /// UC-24 steps 4 and 5.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan the QR code with your bank\'s app, or copy the code and paste it there. Check the amount and the receiver before you pay.'**
+  String get checkoutPixInstructions;
+
+  /// What a screen reader says of the QR code.
+  ///
+  /// In en, this message translates to:
+  /// **'QR code of the Pix payment'**
+  String get checkoutPixQr;
+
+  /// The label of the code to copy.
+  ///
+  /// In en, this message translates to:
+  /// **'Pix copy-and-paste code'**
+  String get checkoutPixCode;
+
+  /// UC-24 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy code'**
+  String get checkoutPixCopy;
+
+  /// The code is on the clipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'Code copied.'**
+  String get checkoutPixCopied;
+
+  /// UC-24 step 4: the seller confirms by hand (BR-15).
+  ///
+  /// In en, this message translates to:
+  /// **'{seller} confirms the payment by hand once it arrives, which can take some time. This page checks on its own: you can keep it open or come back later.'**
+  String checkoutPixWaiting(String seller);
+
+  /// UC-24 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'{seller} did not find your Pix payment, so it was not confirmed. You can pay again. If you did pay, contact {seller} with the proof from your bank.'**
+  String checkoutPixRejected(String seller);
+
+  /// UC-24 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Pix is no longer offered for this checkout.'**
+  String get checkoutPixNotOffered;
 
   /// AF-02.
   ///

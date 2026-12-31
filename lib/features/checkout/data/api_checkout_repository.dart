@@ -26,6 +26,7 @@ abstract final class CheckoutMessages {
       'Card payment is not offered for this currency.';
   static const sellerCannotTakePayments =
       'This seller cannot take payments now.';
+  static const manualPixNotOffered = 'Pix is not offered for this checkout.';
   static const nameInvalid = 'Your name is required, at most 200 characters.';
   static const countryInvalid = 'Choose a known billing country.';
   static const taxNumberRequired = 'Your CPF or CNPJ is required.';
@@ -111,6 +112,14 @@ class ApiCheckoutRepository implements CheckoutRepository {
   );
 
   @override
+  Future<CheckoutAnswer> payByManualPix(String checkoutId) => _command(
+    () => _page.checkoutPagePay(
+      id: checkoutId,
+      body: const api.PayCheckoutCommand(method: api.PaymentKind.manualPix),
+    ),
+  );
+
+  @override
   Future<CheckoutAnswer> refresh(String checkoutId) =>
       _command(() => _page.checkoutPageRefresh(id: checkoutId));
 
@@ -192,6 +201,8 @@ class ApiCheckoutRepository implements CheckoutRepository {
         CheckoutProblem.noAmountInCurrency,
       _ when failure.has(CheckoutMessages.cardNotOffered) =>
         CheckoutProblem.cardNotOffered,
+      _ when failure.has(CheckoutMessages.manualPixNotOffered) =>
+        CheckoutProblem.pixNotOffered,
       _ when failure.has(CheckoutMessages.emailFixed) =>
         CheckoutProblem.emailFixed,
       _ when failure.has(CheckoutMessages.emailCodeRequired) =>
@@ -246,6 +257,17 @@ class ApiCheckoutRepository implements CheckoutRepository {
       taxNumberRequired: view.taxNumberRequired ?? false,
       couponCodesAllowed: view.couponCodesAllowed ?? false,
       cardOffered: view.methods?.contains(api.PaymentMethodKind.card) ?? false,
+      manualPixOffered: view.manualPixOffered ?? false,
+      manualPix: switch (view.manualPix) {
+        api.ManualPixChargeView(
+          :final code?,
+          :final reference?,
+          :final amount?,
+        ) =>
+          ManualPixCharge(code: code, reference: reference, amount: amount),
+        _ => null,
+      },
+      failureCode: view.failureCode,
       successUrl: view.successUrl ?? '',
       cancelUrl: view.cancelUrl ?? '',
     );

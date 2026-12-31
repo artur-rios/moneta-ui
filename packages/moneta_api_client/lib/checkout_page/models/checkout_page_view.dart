@@ -6,6 +6,7 @@ import '../../app_checkouts/models/checkout_state.dart';
 import '../../app_products/models/app_amount.dart';
 import '../../app_products/models/price_interval.dart';
 import '../../app_products/models/product_kind.dart';
+import 'manual_pix_charge_view.dart';
 import 'payment_method_kind.dart';
 
 part 'checkout_page_view.g.dart';
@@ -47,6 +48,8 @@ class CheckoutPageView {
     this.successUrl,
     this.cancelUrl,
     this.expiresAt,
+    this.manualPixOffered,
+    this.manualPix,
   });
 
   factory CheckoutPageView.fromJson(Map<String, Object?> json) =>
@@ -189,6 +192,12 @@ class CheckoutPageView {
     toJson: CheckoutPageView._write_expiresAt,
   )
   final DateTime? expiresAt;
+
+  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  final bool? manualPixOffered;
+
+  @JsonKey(includeIfNull: false)
+  final ManualPixChargeView? manualPix;
 
   static CheckoutState? _read_state(Object? value) =>
       value == null ? null : CheckoutState.fromJson(value);
