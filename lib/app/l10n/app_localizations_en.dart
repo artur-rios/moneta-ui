@@ -617,6 +617,63 @@ class AppLocalizationsEn extends AppLocalizations {
       'The payment accounts changed meanwhile. Here they are again.';
 
   @override
+  String get manualPixTitle => 'Manual Pix';
+
+  @override
+  String get manualPixIntro =>
+      'Manual Pix is the last resort of a checkout in BRL when no payment account can take Pix: the customer pays to your own Pix key, outside any payment company. Moneta cannot see the money arrive, so each payment waits until you confirm it by hand.';
+
+  @override
+  String get manualPixReadOnly => 'Only Owners can turn manual Pix on and off.';
+
+  @override
+  String get manualPixOn => 'On';
+
+  @override
+  String get manualPixOff => 'Off';
+
+  @override
+  String get manualPixKeyLabel => 'Pix key';
+
+  @override
+  String get manualPixKeyHelp =>
+      'A CPF, a CNPJ, an email, a phone with its country code (+5511987654321) or a random key.';
+
+  @override
+  String get manualPixKeyInvalid =>
+      'Enter a valid CPF, CNPJ, email, phone (+55…) or random key.';
+
+  @override
+  String get manualPixReceiverNameLabel => 'Receiver\'s name';
+
+  @override
+  String get manualPixReceiverHelp =>
+      'The name and the city go in the payment\'s QR code, which carries at most 25 characters of the name and 15 of the city.';
+
+  @override
+  String get manualPixReceiverCityLabel => 'Receiver\'s city';
+
+  @override
+  String manualPixTooLong(int max) {
+    return 'At most $max characters';
+  }
+
+  @override
+  String get manualPixTurnOn => 'Turn on';
+
+  @override
+  String get manualPixTurnOff => 'Turn off';
+
+  @override
+  String get manualPixTurnedOn => 'Manual Pix turned on.';
+
+  @override
+  String get manualPixTurnedOff => 'Manual Pix turned off.';
+
+  @override
+  String get manualPixSaved => 'Manual Pix saved.';
+
+  @override
   String get moveUp => 'Move up';
 
   @override

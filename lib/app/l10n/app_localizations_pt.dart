@@ -618,6 +618,64 @@ class AppLocalizationsPt extends AppLocalizations {
       'As contas de pagamento mudaram enquanto isso. Aqui estão de novo.';
 
   @override
+  String get manualPixTitle => 'Pix manual';
+
+  @override
+  String get manualPixIntro =>
+      'O Pix manual é o último recurso de um checkout em BRL quando nenhuma conta de pagamento pode receber por Pix: o cliente paga direto na sua chave Pix, fora de qualquer empresa de pagamento. O Moneta não vê o dinheiro chegar, então cada pagamento fica aguardando até você confirmar manualmente.';
+
+  @override
+  String get manualPixReadOnly =>
+      'Só Proprietários podem ativar e desativar o Pix manual.';
+
+  @override
+  String get manualPixOn => 'Ativado';
+
+  @override
+  String get manualPixOff => 'Desativado';
+
+  @override
+  String get manualPixKeyLabel => 'Chave Pix';
+
+  @override
+  String get manualPixKeyHelp =>
+      'CPF, CNPJ, email, telefone com o código do país (+5511987654321) ou chave aleatória.';
+
+  @override
+  String get manualPixKeyInvalid =>
+      'Digite um CPF, CNPJ, email, telefone (+55…) ou chave aleatória válida.';
+
+  @override
+  String get manualPixReceiverNameLabel => 'Nome do recebedor';
+
+  @override
+  String get manualPixReceiverHelp =>
+      'O nome e a cidade vão no QR code do pagamento, que leva no máximo 25 caracteres do nome e 15 da cidade.';
+
+  @override
+  String get manualPixReceiverCityLabel => 'Cidade do recebedor';
+
+  @override
+  String manualPixTooLong(int max) {
+    return 'No máximo $max caracteres';
+  }
+
+  @override
+  String get manualPixTurnOn => 'Ativar';
+
+  @override
+  String get manualPixTurnOff => 'Desativar';
+
+  @override
+  String get manualPixTurnedOn => 'Pix manual ativado.';
+
+  @override
+  String get manualPixTurnedOff => 'Pix manual desativado.';
+
+  @override
+  String get manualPixSaved => 'Pix manual salvo.';
+
+  @override
   String get moveUp => 'Subir';
 
   @override

@@ -12,6 +12,11 @@ All notable changes to this project are documented here. The format follows
   system's setting until one is chosen, and the browser remembers the choice. The public home page has no switch and
   follows the system's setting.
 - Moneta's own logo and web icons (the favicon and the icons for installing the app) replace Flutter's placeholders.
+- **Payment accounts → Manual Pix** (UC-11): a page that says the payments of the last-resort Pix must be confirmed by
+  hand, shows whether it is on, and takes the seller's Pix key, the receiver's name (up to 25 characters) and city (up
+  to 15). An Owner turns it on, changes the three while it is on, and turns it off with **Turn off**, which keeps
+  them. Admins and Viewers, and every member of a suspended seller, see it read-only. No checkout offers manual Pix
+  yet. The API client is regenerated from the API's document, which has the manual Pix routes.
 
 ### Changed
 
