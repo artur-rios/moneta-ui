@@ -20,6 +20,7 @@ void main() {
     'integrations',
     'payment-accounts',
     'payment-orders',
+    'manual-pix',
     'members',
   ]) {
     testWidgets(

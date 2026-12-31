@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:material_ui/material_ui.dart' show GlobalMaterialLocalizations;
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/intl.dart' as intl;
 
 import 'app_localizations_en.dart';
@@ -78,7 +78,8 @@ abstract class AppLocalizations {
   /// delegates.
   ///
   /// Returns a list of localizations delegates containing this delegate along with
-  /// GlobalMaterialLocalizations.delegates.
+  /// GlobalMaterialLocalizations.delegate, GlobalCupertinoLocalizations.delegate,
+  /// and GlobalWidgetsLocalizations.delegate.
   ///
   /// Additional delegates can be added by appending to this list in
   /// MaterialApp. This list does not have to be used at all if a custom list
@@ -86,7 +87,9 @@ abstract class AppLocalizations {
   static const List<LocalizationsDelegate<dynamic>> localizationsDelegates =
       <LocalizationsDelegate<dynamic>>[
         delegate,
-        ...GlobalMaterialLocalizations.delegates,
+        GlobalMaterialLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
       ];
 
   /// A list of this localizations delegate's supported locales.
@@ -1139,6 +1142,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The payment accounts changed meanwhile. Here they are again.'**
   String get paymentOrdersStale;
+
+  /// A seller's manual Pix page (UC-11).
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Pix'**
+  String get manualPixTitle;
+
+  /// UC-11 step 1: the payments must be confirmed by hand (BR-15).
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Pix is the last resort of a checkout in BRL when no payment account can take Pix: the customer pays to your own Pix key, outside any payment company. Moneta cannot see the money arrive, so each payment waits until you confirm it by hand.'**
+  String get manualPixIntro;
+
+  /// UC-11 AF-01.
+  ///
+  /// In en, this message translates to:
+  /// **'Only Owners can turn manual Pix on and off.'**
+  String get manualPixReadOnly;
+
+  /// Manual Pix's state: checkouts may offer it.
+  ///
+  /// In en, this message translates to:
+  /// **'On'**
+  String get manualPixOn;
+
+  /// Manual Pix's state: no checkout offers it.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get manualPixOff;
+
+  /// UC-11 step 2: the seller's own key.
+  ///
+  /// In en, this message translates to:
+  /// **'Pix key'**
+  String get manualPixKeyLabel;
+
+  /// The kinds of Pix key.
+  ///
+  /// In en, this message translates to:
+  /// **'A CPF, a CNPJ, an email, a phone with its country code (+5511987654321) or a random key.'**
+  String get manualPixKeyHelp;
+
+  /// UC-11 AF-02.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid CPF, CNPJ, email, phone (+55…) or random key.'**
+  String get manualPixKeyInvalid;
+
+  /// UC-11 step 2: who the customer's bank names as the receiver.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver\'s name'**
+  String get manualPixReceiverNameLabel;
+
+  /// Why the name and the city are short.
+  ///
+  /// In en, this message translates to:
+  /// **'The name and the city go in the payment\'s QR code, which carries at most 25 characters of the name and 15 of the city.'**
+  String get manualPixReceiverHelp;
+
+  /// UC-11 step 2.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiver\'s city'**
+  String get manualPixReceiverCityLabel;
+
+  /// UC-11 AF-02: a name over 25 characters or a city over 15.
+  ///
+  /// In en, this message translates to:
+  /// **'At most {max} characters'**
+  String manualPixTooLong(int max);
+
+  /// UC-11 step 2: the form's button while manual Pix is off.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on'**
+  String get manualPixTurnOn;
+
+  /// UC-11 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn off'**
+  String get manualPixTurnOff;
+
+  /// UC-11 step 3.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Pix turned on.'**
+  String get manualPixTurnedOn;
+
+  /// UC-11 step 4.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Pix turned off.'**
+  String get manualPixTurnedOff;
+
+  /// UC-11: the key, the name or the city changed while it is on.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual Pix saved.'**
+  String get manualPixSaved;
 
   /// Moves an item up a list.
   ///

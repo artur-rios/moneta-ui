@@ -87,16 +87,27 @@ class PaymentAccountsScreen extends ConsumerWidget {
                   canManage: canManage,
                 ),
               ],
-              if (value.isNotEmpty)
-                Align(
-                  alignment: AlignmentDirectional.centerStart,
-                  child: TextButton(
-                    key: const Key('open-payment-orders'),
-                    onPressed: () =>
-                        context.go('/sellers/$sellerId/payment-orders'),
-                    child: Text(l10n.paymentOrdersTitle),
-                  ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Wrap(
+                  children: [
+                    if (value.isNotEmpty)
+                      TextButton(
+                        key: const Key('open-payment-orders'),
+                        onPressed: () =>
+                            context.go('/sellers/$sellerId/payment-orders'),
+                        child: Text(l10n.paymentOrdersTitle),
+                      ),
+                    // UC-11: manual Pix needs no payment account, so a seller without one reaches it too.
+                    TextButton(
+                      key: const Key('open-manual-pix'),
+                      onPressed: () =>
+                          context.go('/sellers/$sellerId/manual-pix'),
+                      child: Text(l10n.manualPixTitle),
+                    ),
+                  ],
                 ),
+              ),
               if (canManage)
                 ..._connectable(context, l10n, text, value, companies),
             ],

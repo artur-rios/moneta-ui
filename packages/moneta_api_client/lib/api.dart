@@ -20,6 +20,7 @@ import 'exports.dart'
         HealthCheckClient,
         IntegrationsClient,
         InvitationsClient,
+        ManualPixClient,
         MeClient,
         NotificationsClient,
         PaymentAccountsClient,
@@ -80,6 +81,9 @@ final class Api {
   late final clients.IntegrationsClient integrations =
       clients.IntegrationsClient(_client);
   late final clients.InvitationsClient invitations = clients.InvitationsClient(
+    _client,
+  );
+  late final clients.ManualPixClient manualPix = clients.ManualPixClient(
     _client,
   );
   late final clients.MeClient me = clients.MeClient(_client);
